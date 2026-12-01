@@ -1,0 +1,64 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <div class="row">
+        <div class="col-sm-2">
+            <label>Tabla:</label>
+        </div>
+        <div class="col-sm-5">
+            <span>{{model.tabla}}</span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-2">
+            <label>Descripcion</label>
+        </div>
+        <div class="col-sm-5">
+            <span>{{model.descripcion}}</span>
+        </div>
+    </div>
+    
+    <div class="row content-flex-center">
+        <div class="div-tableLookup" style="width: 70%">
+            <table class="table table-td-vcenter">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Argumento</th>
+                        <th style="text-align: left;">Valor Alfanumérico</th>
+                        <th style="text-align: left;">Valor Numérico</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="fila in model.filas" ng-click="seleccionarTabla(fila[0])" class="row-clickeable">
+                        <td ng-repeat="valor in fila" ng-if="$index>0">
+                            <div class="row text-left">
+                                <span>{{valor.text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr ng-hide="true">
+                        <td colspan="3">
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row" style="padding-bottom: 15px;">
+        <button type="button" class="btn btn-primary" ng-click="doBack('MODAL_OPC_TRANSFERIR')">Volver</button>
+    </div>
+</form>

@@ -1,0 +1,12 @@
+<Context>
+    <Resource name="jdbc/sv"
+              auth="Container"
+              type="javax.sql.DataSource"
+              maxTotal="100"
+              maxIdle="20"
+              maxWaitMillis="10000"
+              username="COMPLETAR_USERNAME"
+              password="COMPLETAR_PASSWORD"
+              driverClassName="com.mysql.jdbc.Driver"
+              url="COMPLETAR_URL"/>
+</Context>

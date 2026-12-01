@@ -1,0 +1,165 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space p-2" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Trabajar con Tablas
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body" ng-hide="editaLista || editaCampos">
+            <form name="formNewTabla" class="form-horizontal separar">
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tabla" class="control-label">Tabla:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tabla" ng-model="model.tabla.text" style="width: 250px;" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="descrip" class="control-label">Descripción:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="descrip" ng-model="model.descripcion.text" style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="seguridad" class="control-label">Seguridad de Definición:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="number" name="seguridad" ng-model="model.seguridad.text" min="0" max="8" style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tipo" class="control-label">Tipo:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.tipo.text" style="width: 250px" disabled>
+                            <option value="A">A</option>
+                            <option value="N">N</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="panel-body" ng-show="editaLista && !editaCampos">
+            <label>Tabla:</label>
+            <span>{{model.tabla.text}}</span>
+            <br>
+            <label>Descripción:</label>
+            <span>{{model.descripcion.text}}</span>
+            <br>
+            <label>Tipo:</label>
+            <span>{{model.tipo.text}}</span>
+            <form class="form-inline">
+                <div class="row vertical-align-row pb-1">
+                    <div class="col-sm-6 text-center">
+                        <label for="nuevo" class="separar">Nuevo Argumento: </label>
+                        <input name="nuevo" type="text" ng-model="nuevoArgumento" class="form-control" ng-keyup="doNewArgumento(nuevoArgumento, $event)">
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="posicionar" class="separar">Posicionar en: </label>
+                        <input name="posicionar" type="text" ng-model="codSearch" class="form-control" ng-keyup="search(codSearch, $event)">
+                    </div>
+                </div>
+            </form>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Argumento</th>
+                        <th>Valor Alfanúmerico</th>
+                        <th>Valor Númerico</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="fila in model.filas">
+                        <td ng-repeat="dato in fila" ng-show="!$first">
+                            <span>{{dato["text"]}}</span>
+                        </td>
+                        <td>
+                            <span class="glyphicon glyphicon-pencil" aria-hidden="true" ng-click="doCambiar(fila[0])" title="Editar"></span>&nbsp;
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDelete(fila[0])" title="Suprimir"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="panel-footer">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li>
+                            <a href="#" aria-label="Previous" ng-click="doPaginate('prev')">
+                                <span aria-hidden="true">Previo</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" aria-label="Next" ng-click="doPaginate('next')">
+                                <span aria-hidden="true">Siguiente</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <div class="panel-body" ng-show="editaCampos">
+            <form name="formNewTablaCampos" class="form-horizontal separar">
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tabla" class="control-label">Tabla:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tabla" ng-model="model.tabla.text" disabled style="width: 250px;" ng-disabled="true">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="descrip" class="control-label">Descripción:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="descrip" ng-model="model.descripcion.text" disabled style="width: 250px;" ng-disabled="true">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tipo" class="control-label">Tipo:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tipo" ng-model="model.tipo.text" disabled style="width: 250px" ng-disabled="true">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="argumento" class="control-label">Argumento:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="argumento" ng-model="model.argumento.text" style="width: 250px" ng-disabled="true">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="valorAlf" class="control-label">Valor Alfanúmerico:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="valorAlf" ng-model="model.valorAlf.text" style="width: 250px" ng-disabled="model.tipo.text == '*N'">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="valorNum" class="control-label">Valor Númerico:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="valorNum" ng-model="model.valorNum.text" style="width: 250px" ng-disabled="model.tipo.text == '*A' || model.tipo.text == '*N'">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="container pb-2">
+            <button type="button" class="btn btn-primary" ng-hide="editaLista && !editaCampos" ng-click="doBack()">Volver</button>
+            <button type="button" class="btn btn-primary" ng-show="editaLista && !editaCampos" ng-click="doBackForm()">Volver</button>
+            <button type="button" class="btn btn-primary" ng-click="doConfirm()" ng-hide="editaLista && !editaCampos">Confirmar</button>
+        </div>
+    </div>
+</div>
+<div ng-include="deleteTemplate"></div>

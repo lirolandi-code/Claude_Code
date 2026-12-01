@@ -1,0 +1,70 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space p-2" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Workflow
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+
+        <div class="panel-body content-tareas">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="row form-group flex-v-center">
+                        <div class="col-sm-2">
+                            <label for="nivel" class="control-label">Tipo:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select class="form-control" ng-model="tipo" style="width: 240px" ng-change="changeTipo(tipo)" ng-disabled="workflow.length > 0">
+                                <option ng-repeat="tipo in tiposLiquidacion" value="{{tipo.id}}">{{tipo.descripcion}}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 text-right">
+                    <i class="fa fa-lg fa-trash pointer" data-toggle="modal" data-target="#confirmDelete" ng-if="!isLiquidacionCerrada()"></i>
+                    <span class="font-9 label-importancia bg-red" ng-if="isLiquidacionCerrada() && tipo">Liquidación cerrada</span>
+                </div>
+            </div>
+            <div class="app-scrollable-content">
+                <ul class="task-items list-unstyled">
+                    <li class="task-item flex-v-center" ng-repeat="tarea in workflow | orderBy:'liquidacionTarea.posicion'">
+                        <input type="checkbox" name="chk{{$index}}" id="chk{{$index}}" class="task-chk mr-1" ng-model="tarea.checked" ng-checked="tarea.estado=='C'" ng-click="changeTarea(tarea)" ng-disabled="isLiquidacionCerrada()" />
+                        <span ng-if="!tarea.liquidacionTarea.url">{{tarea.liquidacionTarea.descripcion}}</span>
+                        <a ng-if="tarea.liquidacionTarea.url" href="{{tarea.liquidacionTarea.url}}" target="_blank">{{tarea.liquidacionTarea.descripcion}}</a>
+                        <ul class="task-action list-unstyled" ng-if="tarea.estado=='C'">
+                            <!--<li class="pt-1 font-10">
+                                <a href="{{tarea.liquidacionTarea.url}}" target="_blank">{{tarea.liquidacionTarea.descripcion}}</a>
+                            </li>-->
+                            <li class="tooltip-gray pt-1 font-10">
+                                {{tarea.usuario}}
+                            </li>
+                            <li class="tooltip-gray pt-1 font-10">
+                                {{tarea.fechaActualizacion | date:'dd/MM/yyyy HH:mm'}}
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="confirmDelete">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title">Atenci&oacute;n!</h5>
+            </div>
+            <div class="modal-body">
+                <p>Seguro que desea eliminar todo el progreso?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" ng-click="eliminarProgreso()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>

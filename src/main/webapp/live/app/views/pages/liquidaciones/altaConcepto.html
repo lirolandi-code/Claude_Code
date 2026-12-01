@@ -1,0 +1,101 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Actualización de Movimientos a Liquidar - Alta
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body ficha">
+            <div class="media">
+                <div class="media-left media-left">
+                    <a href="#">
+                        <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                        <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                    </a>
+                </div>
+                <div class="media-body">
+                    <h5 class="media-heading"><strong class="text-primary">{{model.apeNom.value}}</strong></h5>
+                    <h6>Legajo: <strong>{{model.legajo.value}}</strong> </h6>
+                </div>
+            </div>
+        </div>
+        <hr class="divison">
+        <div class="panel-body">
+            <form name="myForm" class="separarForm form-horizontal" ng-class="{'soloVista': puedeEditar == false}">
+                <div class="row row-form-vertical-center form-group">
+                    <div class="col-sm-3">
+                        <label for="codConcepto" class="control-label">Código de Concepto:</label>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" name="codConcepto" ng-model="model.codConcepto.value">
+                    </div>
+                    <div class="col-sm-2">
+                        <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(model.codConcepto, false)"></span>
+                    </div>
+                </div>
+                <div class="row row-form-vertical-center form-group">
+                    <div class="col-sm-3">
+                        <label for="codSubConcepto" class="control-label">Código de SubConcepto:</label>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" name="codSubConcepto" ng-model="model.codSubConcepto.value">
+                    </div>
+                    <div class="col-sm-2">
+                        <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(model.codSubConcepto, true)"></span>
+                    </div>
+                </div>
+                <div class="row form-group row-form-vertical-center" ng-class="{'has-error' : unidadesError == true}">
+                    <div class="col-sm-3">
+                        <label for="unidades" class="control-label">Unidades:</label>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" placeholder="Ej: 1234567,12" ng-model="model.unidadCompleto" ng-change="validarUnidad(model.unidadCompleto)" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 44 || event.charCode == 45"
+                            style="text-align: right;">
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="alertError" ng-show="unidadesError">El valor ingresado es incorrecto! Ej: 1234567,12</span>
+                    </div>
+                </div>
+                <div class="row form-group row-form-vertical-center" ng-class="{'has-error' : importeError == true}">
+                    <div class="col-sm-3">
+                        <label for="importe" class="control-label">Importe:</label>
+                    </div>
+                    <div class="col-sm-4">
+                        <!-- <input type="number" class="form-control" ng-model="model.importeUno.value" min="0" ng-change="validarValorNum({{model.importeUno.length}}, 99999999999, 'importeUno')" onkeypress="return event.charCode >= 48 && event.charCode <= 57" style="width:145px; margin-right: 10px">
+                        <span style="margin-right: 10px">,</span>
+                        <input type="number" class="form-control" ng-model="model.importeDos.value" min="0" ng-change="validarValorNum({{model.importeDos.length}}, 99, 'importeDos')" onkeypress="return event.charCode >= 48 && event.charCode <= 57" style="width: 80px;"> -->
+                        <input type="text" class="form-control" placeholder="Ej: 1234567890,12" ng-model="model.importeCompleto" ng-change="validarImporte(model.importeCompleto)" onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 44 || event.charCode == 45"
+                            style="text-align: right;">
+                    </div>
+                    <!-- <div class="col-sm-1">
+                        <select class="form-control" ng-model="model.importeTres.value">
+                            <option value="+">+</option>
+                            <option value="-">-</option>
+                        </select>
+                    </div> -->
+                    <div class="col-sm-4">
+                        <span class="alertError" ng-show="importeError">El valor ingresado es incorrecto! Ej: 1234567890,12</span>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-3">
+                        <label for="retroactivo" class="control-label">Mes / Anio Retroactivo:</label>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="month" class="form-control" ng-model="model.fecha.value">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-3">
+                        <label for="quincena" class="control-label">Quincena:</label>
+                    </div>
+                    <div class="col-sm-1">
+                        <input type="text" ng-model="model.quincena.value" class="form-control" id="quincena" aria-describedby="emailHelp">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <button type="button" class="btn btn-primary" ng-click="doFormBack()">Previo</button>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="saveForm()" ng-disabled="unidadesError || importeError">Guardar</button>
+    </div>
+</div>

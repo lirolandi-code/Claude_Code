@@ -1,0 +1,820 @@
+.div-calendar,
+.div-tareas {
+    background-color: white;
+    margin: -20px;
+    padding: 1.5em;
+}
+
+.fc-toolbar {
+    text-transform: capitalize;
+}
+
+
+/* TAREAS */
+
+.tareaCerrada .fc-title {
+    text-decoration: line-through;
+}
+
+.page-header {
+    border-bottom: none;
+    position: relative;
+    font-size: 24px;
+    margin: 0;
+    background-color: #fff;
+    padding: 25px 20px;
+}
+
+.checkbox .custom-checkbox {
+    padding-left: 20px;
+}
+
+.custom-checkbox {
+    display: inline;
+}
+
+.custom-checkbox label {
+    position: relative;
+    padding-left: 20px;
+    cursor: pointer;
+    margin-left: -20px;
+    font-weight: 400;
+    display: inherit;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+.custom-checkbox label:before,
+.custom-checkbox label:after {
+    font-family: FontAwesome;
+    font-size: 18px;
+    position: absolute;
+    top: -3px;
+    left: 0;
+    text-align: left;
+}
+
+.custom-checkbox label:before {
+    content: '\f096';
+    color: #d0d6d9;
+}
+
+.custom-checkbox label:after {
+    content: '\f046';
+    width: 0;
+    overflow: hidden;
+    opacity: 0.5;
+    transition: all 0.35s;
+    -webkit-transition: all 0.35s;
+}
+
+.custom-checkbox.no-animation label:after {
+    transition: none !important;
+    -webkit-transition: none !important;
+}
+
+.custom-checkbox.checkbox-green input[type="checkbox"]:checked+label:after {
+    color: #56cf87;
+}
+
+.custom-checkbox.checkbox-red input[type="checkbox"]:checked+label:after {
+    color: #fd7a7b;
+}
+
+.custom-checkbox.checkbox-yellow input[type="checkbox"]:checked+label:after {
+    color: #ffb038;
+}
+
+.custom-checkbox input[type="checkbox"] {
+    display: none;
+}
+
+.custom-checkbox input[type="checkbox"]:checked+label:after {
+    width: 25px;
+    opacity: 1;
+    color: #5090f7;
+}
+
+.custom-checkbox input[type="checkbox"].disabled+label:before,
+.custom-checkbox input[type="checkbox"][disabled]+label:before {
+    opacity: 0.6;
+}
+
+.custom-checkbox.font-12 label:before,
+.custom-checkbox.font-12 label:after {
+    top: -4px;
+}
+
+.content-tareas {
+    .app-col-header {
+        position: relative;
+        height: 50px;
+        padding: 10px 15px;
+        .input-link-in {
+            position: relative;
+            width: 60%;
+            .form-control {
+                padding-right: 40px;
+                border-color: #e4eef0;
+                font-size: 12px;
+                background-color: #f9fafb;
+            }
+            .input-rounded {
+                border-radius: 50em;
+            }
+            .input-sm {
+                height: 30px;
+                padding: 5px 10px;
+                line-height: 1.5;
+            }
+            .form-control:not(select) {
+                -webkit-appearance: none;
+            }
+            .link-in {
+                top: 7px;
+                position: absolute;
+                right: 13px;
+                color: #c6cbd7;
+                text-decoration: none;
+            }
+        }
+    }
+    .app-scrollable-content {
+        //position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: 50px;
+        overflow: auto;
+        overflow-x: hidden;
+        .text-muted {
+            color: #c6cbd7;
+        }
+        .task-items {
+            margin-bottom: 0;
+            .task-header {
+                position: relative;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                padding: 10px 35px 10px 60px !important;
+                font-size: 10px;
+                font-weight: 600;
+                background-color: #f6f9fa;
+                div {
+                    display: flex;
+                    align-items: center;
+                    padding: 6px;
+                    a {
+                        margin-left: 16px;
+                    }
+                }
+                .task-id {
+                    position: absolute;
+                    left: 7px;
+                    top: 10px;
+                    width: 30px;
+                    height: 30px;
+                    line-height: 30px;
+                    border-radius: 50em;
+                    background-color: #5090f7;
+                    color: #fff;
+                    text-align: center;
+                    margin-right: 10px;
+                    font-size: 16px;
+                }
+                .completeness {
+                    float: right;
+                    margin-top: 2px;
+                    clear: right;
+                }
+            }
+            .task-item {
+                position: relative;
+                padding: 9px 30px 9px 44px;
+                font-size: 12px;
+                color: #7f888f;
+                text-decoration: none;
+                border-top: 1px solid #f0f3f5;
+                .task-chk-wrap {
+                    position: absolute;
+                    left: 15px;
+                    top: 0;
+                    bottom: 0;
+                    padding-top: 9px;
+                }
+                .checkbox-inline {
+                    .custom-checkbox {
+                        display: inline;
+                    }
+                    .custom-checkbox input[type="checkbox"] {
+                        display: none;
+                    }
+                    label {
+                        position: relative;
+                        padding-left: 20px;
+                        cursor: pointer;
+                        margin-left: -20px;
+                        font-weight: 400;
+                        display: inherit;
+                        transform: translateZ(0);
+                        -webkit-transform: translateZ(0);
+                    }
+                }
+                .task-action {
+                    position: absolute;
+                    top: 10px;
+                    right: 30px;
+                    font-size: 14px;
+                    li {
+                        position: relative;
+                        float: left;
+                        display: block;
+                        color: #c6cbd7;
+                        padding: 5px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.list-tasks {
+    width: 80%;
+    border: 1px solid #dbdbdb;
+    box-shadow: 3px -2px 6px rgba(0, 0, 0, 0.05);
+}
+
+
+/* TAREAS */
+
+
+/* CALENDAR */
+
+.calendar {
+    padding: 2px 1px 2px 1px !important;
+}
+
+.calendarImp1 {
+    background-color: #d5ebb7 !important;
+    border: 1px solid #d5ebb7 !important;
+    color: #3c763d !important;
+}
+
+.calendarImp2 {
+    background-color: #FFF4BD !important;
+    border: 1px solid #FFF4BD !important;
+    color: #8a6d3b !important;
+}
+
+.calendarImp3 {
+    background-color: #ea7777 !important;
+    border: 1px solid #ea7777 !important;
+    color: #e4e0e0 !important;
+}
+
+.dropdown-importancia {
+    button {
+        width: 100%;
+        justify-content: space-between;
+        display: flex;
+        align-items: center;
+    }
+    .dropdown-menu {
+        width: 100%;
+        padding-left: 10px;
+        li {
+            cursor: pointer;
+        }
+    }
+}
+
+
+/* END CALENDAR */
+
+
+/* CHAT */
+
+.border-radius-xs {
+    border-radius: 5px;
+}
+
+.right-sidebar-opened {
+    //left: -275px !important;
+}
+
+.right-sidebar-wrap {
+    position: absolute;
+    top: 50px;
+    right: -275px;
+    width: 275px;
+    color: #9cabba;
+    height: 100%;
+    z-index: 11;
+    box-shadow: -1px 0 1px rgba(0, 0, 0, 0.05);
+    transition: right 0.2s;
+    -webkit-transition: right 0.2s;
+    overflow-y: auto;
+}
+
+.right-sidebar-wrap.no-transition {
+    transition: none;
+    -webkit-transition: none;
+}
+
+.right-sidebar-wrap.sidebar-fixed {
+    position: fixed;
+}
+
+.right-sidebar-wrap .chat-friend-list>li {
+    border-bottom-color: #485d71;
+}
+
+.right-sidebar-wrap .chat-friend-list>li:hover {
+    color: #ffffff;
+    background-color: #2d3e51;
+}
+
+.right-sidebar-wrap .chat-friend-list .profile-pic:before {
+    border-color: $blue_primary;
+}
+
+.right-sidebar-wrap .list-group>.list-group-item {
+    border-radius: 0 !important;
+    background: transparent;
+    border-color: #485d71;
+    color: #9cabba;
+}
+
+.right-sidebar-wrap .list-group>.list-group-item:hover {
+    color: #ffffff;
+}
+
+.right-sidebar-wrap .sidenav-inner {
+    height: calc(100% - 50px) !important;
+}
+
+.sidebar-tab {
+    margin-bottom: 0;
+}
+
+.sidebar-tab>li {
+    float: left;
+    width: 33.333333333333336%;
+}
+
+.sidebar-tab>li a {
+    display: block;
+    padding: 17px 10px 18px;
+    text-align: center;
+    color: #9cabba;
+}
+
+.sidebar-tab>li a:hover,
+.sidebar-tab>li a:focus {
+    text-decoration: none;
+}
+
+.sidebar-tab>li a:hover {
+    color: #fff;
+}
+
+.sidebar-tab>.active>a {
+    color: #fff;
+}
+
+.chat-friend-list>li {
+    position: relative;
+    padding: 12px;
+    padding-left: 60px;
+    border-bottom: 1px solid #f0f3f5;
+    cursor: pointer;
+}
+
+.chat-friend-list>li:hover {
+    background-color: #f6f9fa;
+}
+
+.chat-friend-list>li .profile-pic {
+    position: absolute;
+    top: 11px;
+    left: 12px;
+    padding: 2px;
+    border-radius: 50em;
+    border: 1px solid #95a4b8;
+}
+
+.chat-friend-list>li .profile-pic:before {
+    position: absolute;
+    content: '';
+    width: 11px;
+    height: 11px;
+    top: 0;
+    right: 0;
+    border: 2px solid #fff;
+    background-color: #95a4b8;
+    border-radius: 50em;
+}
+
+.chat-friend-list>li .profile-pic img {
+    width: 35px;
+    height: 35px;
+}
+
+.chat-friend-list>li.online .profile-pic {
+    border-color: #56cf87;
+}
+
+.chat-friend-list>li.online .profile-pic:before {
+    background-color: #56cf87;
+}
+
+.chat-friend-list>li.away .profile-pic {
+    border-color: #ffb038;
+}
+
+.chat-friend-list>li.away .profile-pic:before {
+    background-color: #ffb038;
+}
+
+.chat-friend-list>li.block .profile-pic {
+    border-color: #fd7a7b;
+}
+
+.chat-friend-list>li.block .profile-pic:before {
+    background-color: #fd7a7b;
+}
+
+.chat-friend-list>li.active {
+    background-color: #5090f7;
+    color: #fff;
+}
+
+.chat-friend-list>li.active .profile-pic {
+    border-color: #fff;
+}
+
+.chat-friend-list>li.active .chat-time {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.chat-friend-list>li.active .badge {
+    background-color: #fff;
+    color: #7f888f;
+}
+
+.chat-friend-list>li.divider {
+    border-bottom: 0;
+    margin-top: 10px;
+}
+
+.chat-friend-list>li.divider:hover {
+    background-color: transparent;
+    cursor: default;
+}
+
+.chat-friend-list>li.divider:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 20px;
+    border-top: 1px dashed #f0f3f5;
+}
+
+.chat-friend-list>li.divider span {
+    position: relative;
+    border-radius: 6px;
+    background-color: #f6f9fa;
+    border: 1px solid #f0f3f5;
+    padding: 5px 10px;
+    z-index: 2;
+}
+
+.chat-heading {
+    padding-right: 75px;
+}
+
+.chat-heading .chat-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-heading .chat-time {
+    float: right;
+    font-size: 10px;
+    color: #c6cbd7;
+    margin-top: 2px;
+    margin-right: -75px;
+}
+
+.chat-preview {
+    margin-top: 5px;
+    padding-right: 35px;
+}
+
+.chat-preview .badge {
+    float: right;
+    margin-right: -35px;
+}
+
+.chat-preview p {
+    padding-bottom: 0 !important;
+    margin-bottom: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-item {
+    position: relative;
+    padding: 10px;
+    padding-left: 55px;
+}
+
+.chat-item .profile-pic {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+}
+
+.chat-item .profile-pic img {
+    width: 35px;
+    height: 35px;
+}
+
+.chat-item .chat-bubble {
+    display: inline-block;
+    position: relative;
+    padding: 12px 15px;
+    border: 1px solid #dee5e7;
+    border-radius: 6px;
+    text-align: left;
+    background-color: #fff;
+}
+
+.chat-item .chat-bubble:before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: -7px;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 7px solid #e1e7eb;
+}
+
+.chat-item .chat-bubble:after {
+    content: '';
+    position: absolute;
+    top: 11px;
+    left: -6px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-right: 6px solid #fff;
+}
+
+.chat-item .chat-sent {
+    margin-top: 3px;
+    margin-left: 5px;
+}
+
+.chat-item.right {
+    padding-left: 10px;
+    padding-right: 55px;
+    text-align: right;
+}
+
+.chat-item.right .profile-pic {
+    left: auto;
+    right: 10px;
+}
+
+.chat-item.right .chat-sent {
+    margin-left: 0;
+    margin-right: 5px;
+}
+
+.chat-item.right .chat-bubble:before,
+.chat-item.right .chat-bubble:after {
+    left: auto;
+}
+
+.chat-item.right .chat-bubble:before {
+    border-left: 7px solid #e1e7eb;
+    border-right: 0;
+    right: -7px;
+}
+
+.chat-item.right .chat-bubble:after {
+    border-left: 7px solid #fff;
+    border-right: 0;
+    right: -6px;
+}
+
+.chat-item.chat-main .chat-bubble {
+    background-color: #5090f7;
+    border-color: #5090f7;
+    color: #fff;
+}
+
+.chat-item.chat-main .chat-bubble:before,
+.chat-item.chat-main .chat-bubble:after {
+    border-right-color: #5090f7;
+}
+
+.chat-item.chat-main.right .chat-bubble:before,
+.chat-item.chat-main.right .chat-bubble:after {
+    border-left-color: #5090f7;
+}
+
+.chat-item.chat-dark .chat-bubble {
+    background-color: $blue_primary;
+    border-color: $blue_primary;
+    color: #fff;
+}
+
+.chat-item.chat-dark .chat-bubble:before,
+.chat-item.chat-dark .chat-bubble:after {
+    border-right-color: $blue_primary;
+}
+
+.chat-item.chat-dark.right .chat-bubble:before,
+.chat-item.chat-dark.right .chat-bubble:after {
+    border-left-color: $blue_primary;
+}
+
+.chat-item .chat-image-shared {
+    max-width: 200px;
+}
+
+.chat-reply {
+    padding: 10px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-top: 1px solid #f0f3f5;
+}
+
+
+/* END CHAT */
+
+
+/* ORGCHART */
+
+.orgchart .node .fa-chevron-down {
+    font-size: 24px;
+    position: absolute;
+    right: 45%;
+    top: 84%;
+    color: rgba(68, 157, 68, .5);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.orgchart .node .cantHijos {
+    color: rgba(68, 157, 68, .5);
+    cursor: 12px;
+}
+
+.orgchart .node .edge {
+    display: none;
+}
+
+.orgchart-zoom {
+    position: fixed;
+    right: 1%;
+    top: 16%;
+    z-index: 999;
+    .container-icons {
+        display: flex;
+        flex-direction: column;
+        font-size: 17px;
+        border: 1px solid;
+        padding: 4px;
+        border-radius: 5px;
+        background: white;
+        .fa-circle {
+            font-size: 11px;
+            text-align: center;
+        }
+    }
+}
+
+%orgchart-move {
+    position: fixed;
+    z-index: 999;
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 3px;
+    background: white;
+    font-size: 24px;
+    .container-icons-move {
+        text-align: center;
+        font-size: 14px;
+        td {
+            padding: 2px;
+        }
+    }
+}
+
+.orgchart-move-up {
+    @extend %orgchart-move;
+    top: 16%;
+    left: 59%;
+}
+
+.orgchart-move-left {
+    @extend %orgchart-move;
+    top: 50%;
+    left: 235px;
+}
+
+.orgchart-move-right {
+    @extend %orgchart-move;
+    top: 50%;
+    right: 1%;
+}
+
+.orgchart-move-down {
+    @extend %orgchart-move;
+    top: 93%;
+    left: 59%;
+}
+
+.orgchart {
+    background-image: none !important;
+    max-height: 100%;
+    margin-left: 235px;
+    .node {
+        width: 250px !important;
+        box-shadow: 3px 5px 18px #888888;
+        margin: 0 20px 0 20px !important;
+        img {
+            width: 70px;
+        }
+        .title {
+            height: 75px !important;
+            padding: 10px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            direction: rtl;
+            background-color: #3379b76e !important;
+            white-space: normal !important;
+            .symbol {
+                align-self: flex-start;
+            }
+        }
+        .content {
+            height: 70px !important;
+            padding: 4px !important;
+            border: 1px solid rgba(100, 149, 237, 0.32) !important;
+            background-color: white !important;
+            //background: linear-gradient(white, #eaeaea);
+        }
+    }
+    .lines {
+        .downLine {
+            background-color: #337ab7 !important;
+        }
+        .rightLine {
+            border-right: 1px solid #337ab7 !important;
+        }
+        .leftLine {
+            border-left: 1px solid #337ab7 !important;
+        }
+        .topLine {
+            border-top: 2px solid #337ab7 !important;
+        }
+    }
+}
+
+.treeview {
+    position: fixed;
+    z-index: 999;
+    top: 11%;
+    left: -12px;
+    overflow-y: auto;
+    max-height: 89%;
+    width: 235px;
+    max-width: 235px;
+    overflow-x: auto;
+    background-color: #31465b;
+    color: #9fbfdb;
+    .node_tree {
+        cursor: pointer;
+        &:hover {
+            color: white;
+        }
+    }
+}
+
+.fichaHijo {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+}
+
+
+/* END ORGCHART */

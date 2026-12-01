@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Consultas">
+  <title>Consultas</title>
+  <rect width="48" height="48" rx="12" fill="#529126" fill-opacity="0.15"/>
+  <g transform="translate(12 12)" fill="none" stroke="#529126" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></g>
+</svg>

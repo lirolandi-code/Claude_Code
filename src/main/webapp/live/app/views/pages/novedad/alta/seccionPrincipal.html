@@ -1,0 +1,64 @@
+<div growl>
+</div>
+<div class="panel panel-default mb-0">
+    <div class="panel-body ficha">
+        <div class="media">
+            <div class="media-left media-left">
+                <a href="#">
+                    <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                    <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                </a>
+            </div>
+            <div class="media-body">
+                <h5 class="media-heading flex-content-space">
+                    <strong class="text-primary">{{apeNom}}</strong>
+                    <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+                </h5>
+                <h6>Legajo: <strong>{{ novedad.getAgente()}}</strong> </h6>
+                <h6>Novedad: <strong>{{novedad.getCodigoNovedad()}}</strong> </h6>
+                <h6>Dependencia: <strong> {{ novedad.getDependencia()}}</strong> </h6>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="tab-paneles">
+    <div class="panel with-nav-tabs panel-primary">
+        <div class="panel-heading">
+            <ul class="nav nav-tabs">
+                <li class="active"><a class="deshabilitarTab" href="#tab{{$index}}" data-toggle="tab">Elegir Novedad</a></li>
+            </ul>
+        </div>
+        <div class="panel-body">
+            <form class="form-horizontal">
+                <div class="form-group">
+                    <label for="fecha" class="col-sm-2 control-label">Fecha(*)</label>
+                    <div class="col-sm-4">
+                        <input type="date" ng-model="model.fecha" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="novedad" class="col-sm-2 control-label">Novedad(*) </label>
+                    <div class="col-sm-4">
+                        <div class="input-group">
+                            <input type="text" ng-model="model.codigoNovedad" class="form-control" id="novedad">
+                            <span class="input-group-addon" ng-click="showLookUp()"><span class="glyphicon glyphicon-search"></span></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label>{{descripcionSeleccionado}}</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="nombre" class="col-sm-2 control-label">Observación</label>
+                    <div class="col-sm-4">
+                        <textarea type="text" class="form-control" id="observacion" ng-model="model.observacion"></textarea>
+                    </div>
+                    
+                </div>
+                <button class="btn btn-primary pull-right" ng-click="doNext()" ng-disabled="!model.codigoNovedad">Siguiente</button>
+                <button class="btn btn-primary" ng-click="doVolver()">Volver</button>
+                </form>
+        </div>
+    </div>
+</div>
+

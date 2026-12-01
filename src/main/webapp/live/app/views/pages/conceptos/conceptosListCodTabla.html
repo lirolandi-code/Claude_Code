@@ -1,0 +1,53 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <label>Seleccionar Tabla</label>
+    <div class="row content-flex-center">
+        <div class="div-tableLookup" style="width: 70%">
+            <table class="table table-td-vcenter">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Código</th>
+                        <th style="text-align: left;">Nombre de Tabla</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="tabla in model.getListado()" ng-click="seleccionarTabla(tabla[0])" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{tabla[1].text}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row text-left">
+                                <span>{{tabla[2].text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row pb-2">
+        <button type="button" class="btn btn-primary" ng-click="doBack('MODAL_OPC_TRANSFERIR')">Volver</button>
+        <button type="button" class="btn btn-primary" ng-click="doCrearTabla()">Crear</button>
+    </div>
+</form>

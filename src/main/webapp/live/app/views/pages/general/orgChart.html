@@ -1,0 +1,95 @@
+<div class="orgchart-zoom" ng-show="mostrarZoom">
+    <div class="container-icons">
+        <i class="fa fa-search-plus pointer mb-2" ng-click="zoomIn()"></i>
+        <i class="fa fa-circle pointer mb-2" ng-click="zoomInit()"></i>
+        <i class="fa fa-search-minus pointer" ng-click="zoomOut()"></i>
+    </div>
+</div>
+
+<div class="orgchart-move-up pointer" ng-show="mostrarZoom" ng-mousedown="addMove('up')" ng-mouseup="clearIntervalMove('up')" ng-mouseleave="clearIntervalMove('up')">
+    <i class="fa fa-chevron-up"></i>
+</div>
+<div class="orgchart-move-left pointer" ng-show="mostrarZoom" ng-mousedown="addMove('left')" ng-mouseup="clearIntervalMove('left')" ng-mouseleave="clearIntervalMove('left')">
+    <i class="fa fa-chevron-left"></i>
+</div>
+<div class="orgchart-move-right pointer" ng-show="mostrarZoom" ng-mousedown="addMove('right')" ng-mouseup="clearIntervalMove('right')" ng-mouseleave="clearIntervalMove('right')">
+    <i class="fa fa-chevron-right"></i>
+</div>
+<div class="orgchart-move-down pointer" ng-show="mostrarZoom" ng-mousedown="addMove('down')" ng-mouseup="clearIntervalMove('down')" ng-mouseleave="clearIntervalMove('down')">
+    <i class="fa fa-chevron-down"></i>
+</div>
+<div id="chart-container" class="text-center table-responsive" style="max-height: 600px;">
+</div>
+
+<div class="treeview" ng-bind-html="treeview" ng-if="false">
+
+</div>
+
+
+<!-- Modal -->
+<div class="modal fade" id="listModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="close()">&times;</button>
+                <h4 class="modal-title">{{(mostrarFicha) ? "Ficha" : listDependencia}}</h4>
+            </div>
+            <div class="modal-body" style="max-height: 450px; overflow-y: auto;" ng-if="listHijos.length>0">
+                <table class="table" ng-show="!mostrarFicha">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Legajo</th>
+                            <th>Nombre y Apellido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="hijo in listHijos" class="row-clickeable" ng-click="verFicha(hijo.legajo)">
+                            <td ng-if="hijo.foto!=null"><img class="media-object" ng-src="data:image/JPEG;base64,{{hijo.foto}}" alt="...">
+                            </td>
+                            <td ng-if="hijo.foto==null"><img class="media-object" src="imgs/default_avatar_male.png" alt="...">
+                            </td>
+                            <td>{{hijo.legajo}}</td>
+                            <td>{{hijo.nombre}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="ficha fichaHijo" ng-show="mostrarFicha">
+                    <div class="media-left media-left">
+                        <a href="#">
+                            <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                            <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                        </a>
+                    </div>
+                    <div class="media-body">
+                        <h5 class="media-heading flex-content-space">
+                            <strong class="text-primary">{{hijoSelected.nombre}}</strong>
+                            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverListado()"></span>
+                        </h5>
+                        <h6>Legajo: <strong>{{hijoSelected.legajo}}</strong> </h6>
+                    </div>
+                    <div class="row mt-2" style="background: white; border-radius: 5px; padding: 2px 10px;">
+                        <!-- <h6>Puesto: <strong>{{hijoSelected.puesto}}</strong></h6> -->
+                        <h6>Documento: <strong>{{hijoSelected.nrodocumento}}</strong></h6>
+                        <h6>Fecha de Nacimiento: <strong>{{hijoSelected.fechaNacimiento}}</strong></h6>
+                        <h6>Ubicación Física: <strong>{{hijoSelected.ubicacionfisica_1}}</strong></h6>
+                        <h6>Fecha de Ingreso: <strong>{{hijoSelected.fechaingreso}}</strong></h6>
+                    </div>
+                </div>
+                <div class="row" ng-show="mostrarFicha">
+                    <div class="col-sm-12 text-center">
+                        <a href="#">Información Adicional</a>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 text-right">
+                        <button class="btn btn-primary" ng-click="close()">Volver</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body text-center" ng-if="listHijos.length==0">
+                <strong>No hay registros para mostrar</strong>
+            </div>
+        </div>
+    </div>
+</div>

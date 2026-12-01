@@ -1,0 +1,857 @@
+<div class="div-tareas">
+
+    <div class="flex-space pr-1">
+
+        <div class="page-header">
+            Tareas
+        </div>
+
+        <span class="glyphicon glyphicon-remove-circle font-16"
+              aria-hidden="true"
+              ng-click="volverDesdeTareas()">
+        </span>
+
+    </div>
+
+
+    <div class="content-tareas flex-column flex-v-center">
+
+        <div class="app-col-header flex-content-space"
+             style="width: 80%">
+
+
+            <!-- ========================================= -->
+            <!-- FILTROS -->
+            <!-- ========================================= -->
+
+            <div style="display: flex; align-items: center; gap: 10px;"
+                 ng-style="modoConsultaDirector && {'width': '100%'}">
+
+
+                <!-- BUSCADOR -->
+
+                <div class="input-link-in"
+                     ng-style="modoConsultaDirector && {'width': '200px'}">
+
+                    <input class="form-control input-rounded input-sm"
+                           placeholder="Buscar..."
+                           ng-model="textSearch"
+                           ng-model-options="{ debounce: 300 }"
+                           ng-change="search(textSearch)">
+
+                    <a href="#"
+                       class="link-in">
+
+                        <i class="fa fa-search"></i>
+
+                    </a>
+
+                </div>
+
+
+                <!-- MES -->
+
+                <select class="form-control input-sm"
+                        style="width: 150px;"
+                        ng-model="mesSeleccionado"
+                        ng-change="aplicarFiltros()"
+                        ng-show="!modoConsultaDirector">
+
+                    <option ng-repeat="mes in meses"
+                            value="{{mes.id}}">
+
+                        {{mes.nombre}}
+
+                    </option>
+
+                </select>
+
+
+                <!-- AÑO -->
+
+                <select class="form-control input-sm"
+                        style="width: 150px;"
+                        ng-model="anioSeleccionado"
+                        ng-change="aplicarFiltros()"
+                        ng-show="!modoConsultaDirector">
+
+                    <option value="">
+                        Todos los años
+                    </option>
+
+                    <option ng-repeat="anio in anios"
+                            value="{{anio}}">
+
+                        {{anio}}
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- NUEVA -->
+
+            <button class="btn btn-sm btn-primary"
+                    ng-click="new()"
+                    ng-show="!modoConsultaDirector">
+
+                Nueva
+
+            </button>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- LISTADO -->
+        <!-- ========================================= -->
+
+        <div class="app-scrollable-content mt-1 ml-1 mr-1 list-tasks">
+
+
+            <ul class="task-items list-unstyled"
+                ng-repeat="categoria in categoriasSearch">
+
+
+                <!-- CABECERA CATEGORIA -->
+
+                <li class="task-item task-header">
+
+                    <div>
+
+                        <a href="#"
+                           class="task-id tooltip-gray">
+
+                            {{categoria.nombre | firstChar}}
+
+                        </a>
+
+                        <span class="task-title text-upper font-12">
+
+                            {{categoria.nombre}}
+
+                        </span>
+
+                    </div>
+
+
+                    <span class="completeness font-10">
+
+                        {{categoria.tareas.length}}/{{totalTareas}}
+
+                    </span>
+
+                </li>
+
+
+                <!-- TAREAS -->
+
+                <li class="task-item flex-v-center"
+                    ng-repeat="tarea in categoria.tareas"
+                    ng-class="{'completar' : tarea.estado=='C'}"
+                    style="height: 50px;">
+
+
+                    <!-- CHECKBOX -->
+
+                    <input type="checkbox"
+                           name="chk{{$index}}"
+                           id="chk{{$index}}"
+                           class="task-chk mr-1"
+                           ng-model="tarea.checked"
+                           ng-click="completar(tarea, categoria.id)"
+                           ng-checked="tarea.estado=='C'"
+                           ng-disabled="categoria.id==3"
+                           ng-show="!modoConsultaDirector" />
+
+
+                    <span for="chk{{$index}}"
+                          ng-show="!modoConsultaDirector">
+                    </span>
+
+
+                    <!-- TITULO -->
+
+                    <span>
+                        {{tarea.titulo}}
+                    </span>
+
+
+                    <!-- IMPORTANCIA -->
+
+                    <span class="font-9 ml-1 label-importancia"
+                          ng-class="{
+                              'bg-red' : tarea.importancia == 3,
+                              'bg-yellow' : tarea.importancia == 2,
+                              'bg-green' : tarea.importancia == 1
+                          }">
+
+                        {{getImportancia(tarea.importancia)}}
+
+                    </span>
+
+
+                    <!-- FECHA -->
+
+                    <span class="font-10 ml-2 tooltip-gray">
+
+                        <i class="fa fa-calendar"></i>
+
+                        {{tarea.fechaFormateada}}
+
+                    </span>
+
+
+                    <!-- ACCIONES -->
+
+                    <ul class="task-action list-unstyled">
+
+
+                        <!-- OJO -->
+
+                        <li class="tooltip-gray pointer"
+                            title="Visualizar"
+                            ng-click="getModel(tarea.id)"
+                            ng-show="modoConsultaDirector || categoria.id==3  || esTareaDeOtroUsuario(tarea)">
+
+                            <i class="fa fa-eye"></i>
+
+                        </li>
+
+
+                        <!-- EDITAR -->
+
+                        <li class="tooltip-gray pointer"
+                            title="Editar"
+                            ng-click="getModel(tarea.id)"
+                            ng-show="!modoConsultaDirector && categoria.id!=3  && !esTareaDeOtroUsuario(tarea)">
+
+                            <i class="fa fa-edit"></i>
+
+                        </li>
+
+
+                        <!-- ELIMINAR -->
+
+                        <li class="tooltip-gray pointer"
+                            title="Eliminar"
+                            ng-click="showConfirmEliminar(tarea.id)"
+                            ng-show="!modoConsultaDirector && categoria.id!=3  &&!esTareaDeOtroUsuario(tarea)">
+
+                            <i class="fa fa-trash"></i>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- MODAL -->
+    <!-- ================================================= -->
+
+    <div class="modal fade"
+         id="modal"
+         role="dialog">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+
+                <!-- ===================================== -->
+                <!-- CABECERA MODAL -->
+                <!-- ===================================== -->
+
+                <div class="modal-header">
+
+                    <button type="button"
+                            class="close"
+                            ng-click="close()">
+
+                        &times;
+
+                    </button>
+
+
+                    <!-- SOLO LECTURA -->
+
+                    <h4 class="modal-title"
+                        ng-if="esSoloLectura()">
+
+                        Visualizar tarea
+
+                    </h4>
+
+
+                    <!-- EDICION -->
+
+                    <h4 class="modal-title"
+                        ng-if="!esSoloLectura()">
+
+                        {{tipoModal}} tarea
+
+                    </h4>
+
+                </div>
+
+
+                <!-- ===================================== -->
+                <!-- CUERPO -->
+                <!-- ===================================== -->
+
+                <div class="modal-body">
+
+                    <form name="formTarea"
+                          novalidate>
+
+
+                        <!-- ================================= -->
+                        <!-- TITULO -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Título:
+                                </label>
+
+                            </div>
+
+                            <div class="col-sm-6">
+
+                                <input class="form-control"
+                                       type="text"
+                                       name="titulo"
+                                       ng-model="tarea.titulo"
+                                       maxlength="50"
+                                       required
+                                       ng-disabled="esSoloLectura()">
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- DESCRIPCION -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Descripción:
+                                </label>
+
+                            </div>
+
+                            <div class="col-sm-6">
+
+                                <input class="form-control"
+                                       type="text"
+                                       name="descripcion"
+                                       ng-model="tarea.descripcion"
+                                       maxlength="100"
+                                       ng-disabled="esSoloLectura()">
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- CATEGORIA -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Categoría:
+                                </label>
+
+                            </div>
+
+                            <div class="col-sm-6">
+
+                                <select class="form-control"
+                                        name="cat"
+                                        ng-model="tarea.categoriaId"
+                                        ng-disabled="esSoloLectura()">
+
+                                    <option ng-repeat="categoria in categorias"
+                                            value="{{categoria.id}}"
+                                            ng-hide="categoria.id==3">
+
+                                        {{categoria.nombre}}
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- OBSERVACION -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Observación:
+                                </label>
+
+                            </div>
+
+                            <div class="col-sm-6">
+
+                                <textarea class="form-control"
+                                          ng-model="tarea.observacion"
+                                          rows="4"
+                                          maxlength="1000"
+                                          ng-disabled="esSoloLectura()">
+                                </textarea>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- ARCHIVOS -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Archivos:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-6">
+
+
+                                <!-- AGREGAR ARCHIVOS -->
+
+                                <button type="button"
+                                        class="btn btn-default"
+                                        ng-click="seleccionarArchivosTarea()"
+                                        ng-show="!esSoloLectura()">
+
+                                    <i class="fa fa-paperclip"></i>
+
+                                    Agregar archivos
+
+                                </button>
+
+
+                                <!-- ARCHIVOS EXISTENTES -->
+
+                                <div ng-show="archivosTareaExistentes.length > 0"
+                                     style="margin-top: 8px;">
+
+
+                                    <div ng-repeat="archivo in archivosTareaExistentes"
+                                         style="margin-bottom: 4px;">
+
+
+                                        <i class="fa fa-paperclip"></i>
+
+
+                                        {{archivo.archivoNombre}}
+
+
+                                        <!-- ELIMINAR -->
+
+                                        <i class="fa fa-times pointer"
+                                           ng-show="!esSoloLectura()"
+                                           style="
+                                               margin-left: 8px;
+                                               color: #d9534f;
+                                           "
+                                           title="Eliminar archivo"
+                                           ng-click="eliminarArchivoTareaExistente(
+                                               archivo,
+                                               $index
+                                           )">
+                                        </i>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- INPUT ARCHIVOS -->
+
+                                <input type="file"
+                                       id="archivosTarea"
+                                       name="archivosTarea"
+                                       multiple
+                                       style="display:none;"
+                                       onchange="
+                                           angular.element(this)
+                                               .scope()
+                                               .agregarArchivosTarea(this.files)
+                                       ">
+
+
+                                <!-- ARCHIVOS NUEVOS -->
+
+                                <div ng-show="archivosTarea.length > 0"
+                                     style="margin-top: 8px;">
+
+
+                                    <div ng-repeat="archivo in archivosTarea"
+                                         style="margin-bottom: 4px;">
+
+
+                                        <i class="fa fa-paperclip"></i>
+
+
+                                        {{archivo.name}}
+
+
+                                        <i class="fa fa-times pointer"
+                                           ng-show="!esSoloLectura()"
+                                           style="
+                                               margin-left: 8px;
+                                               color: #d9534f;
+                                               cursor: pointer;
+                                           "
+                                           title="Quitar archivo"
+                                           ng-click="quitarArchivoTarea($index)">
+                                        </i>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- SIN ARCHIVOS -->
+
+                                <div ng-show="
+                                        archivosTarea.length == 0 &&
+                                        archivosTareaExistentes.length == 0
+                                     "
+                                     class="font-10 text-muted"
+                                     style="margin-top: 7px;">
+
+                                    No hay archivos agregados.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- FECHA -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Fecha:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-6">
+
+                                <div class="input-group date datePicker"
+                                     data-date-format="dd/mm/yyyy">
+
+
+                                    <input class="form-control"
+                                           type="text"
+                                           name="fecha"
+                                           ng-model="tarea.fecha"
+                                           mask="39/19/9999"
+                                           required
+                                           ng-disabled="esSoloLectura()">
+
+
+                                    <span class="input-group-addon"
+                                          ng-show="!esSoloLectura()">
+
+                                        <span class="glyphicon glyphicon-calendar">
+                                        </span>
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- REPETICION -->
+                        <!-- SOLO COORDINADOR -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow"
+                             ng-show="esCoordinador == 'S'">
+
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Repetición:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-6">
+
+
+                                <!-- TAREA ORIGINAL / NUEVA -->
+
+                                <label style="font-weight: normal;"
+                                       ng-if="tarea.tareaOrigenId == null">
+
+
+                                    <input type="checkbox"
+                                           ng-model="tarea.repiteMensual"
+                                           ng-true-value="'S'"
+                                           ng-false-value="'N'"
+                                           ng-disabled="esSoloLectura()">
+
+
+                                    Repetir esta tarea todos los meses
+
+                                </label>
+
+
+                                <!-- TAREA GENERADA POR CRON -->
+
+                                <label style="font-weight: normal;"
+                                       ng-if="tarea.tareaOrigenId != null">
+
+
+                                    <input type="checkbox"
+                                           ng-model="tarea.repeticionActiva"
+                                           ng-true-value="'S'"
+                                           ng-false-value="'N'"
+                                           ng-disabled="esSoloLectura()">
+
+
+                                    Repetir esta tarea todos los meses
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- USUARIOS ASIGNADOS -->
+                        <!-- SOLO COORDINADOR -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow"
+                             ng-show="esCoordinador == 'S'">
+
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Usuarios asignados:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-6">
+
+
+                                <div ng-repeat="usuario in usuariosEquipo"
+                                     style="margin-bottom: 6px;">
+
+
+                                    <label style="font-weight: normal;">
+
+
+                                        <input type="checkbox"
+                                               ng-checked="usuarioEstaAsignado(usuario.id)"
+                                               ng-click="cambiarUsuarioAsignado(usuario.id)"
+                                               ng-disabled="esSoloLectura()">
+
+
+                                        {{usuario.nombre}}
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- IMPORTANCIA -->
+                        <!-- ================================= -->
+
+                        <div class="row separarRow">
+
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Importancia:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-6">
+
+
+                                <div class="dropdown dropdown-importancia">
+
+
+                                    <button class="btn btn-default dropdown-toggle"
+                                            type="button"
+                                            data-toggle="dropdown"
+                                            ng-bind-html="importanciaSelected"
+                                            ng-disabled="esSoloLectura()">
+                                    </button>
+
+
+                                    <ul class="dropdown-menu">
+
+
+                                        <li ng-click="seleccionarImportancia('baja')">
+
+                                            <i class="fa fa-circle text-success"></i>
+
+                                            Baja
+
+                                        </li>
+
+
+                                        <li ng-click="seleccionarImportancia('media')">
+
+                                            <i class="fa fa-circle text-warning"></i>
+
+                                            Media
+
+                                        </li>
+
+
+                                        <li ng-click="seleccionarImportancia('alta')">
+
+                                            <i class="fa fa-circle text-danger"></i>
+
+                                            Alta
+
+                                        </li>
+
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- BOTONES EDICION -->
+                        <!-- ================================= -->
+
+                        <div class="row"
+                             ng-if="!esSoloLectura()">
+
+                            <div class="col-sm-12 text-right">
+
+
+                                <button class="btn btn-primary"
+                                        ng-click="close()">
+
+                                    Cancelar
+
+                                </button>
+
+
+                                <button class="btn btn-primary"
+                                        ng-click="save()"
+                                        ng-disabled="formTarea.$invalid">
+
+                                    Guardar
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ================================= -->
+                        <!-- BOTON SOLO LECTURA -->
+                        <!-- ================================= -->
+
+                        <div class="row"
+                             ng-if="esSoloLectura()">
+
+                            <div class="col-sm-12 text-right">
+
+
+                                <button class="btn btn-primary"
+                                        ng-click="close()">
+
+                                    Cerrar
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div ng-include="deleteTemplate">
+    </div>
+
+</div>

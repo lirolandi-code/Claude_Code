@@ -1,0 +1,79 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        {{nombreMenu}}
+        <span ng-show="CommonUtility.getTypeConnection()!='cors'" class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPaneles()"></span>
+    </div>
+    <button ng-show="puedeAlta" type="button" class="btn btn-primary pull-right m-1" ng-click="doAlta()" data-toggle="tooltip" title="Alta">Crear</button>
+    <div class="panel-body">
+        <form class="form-inline">
+            <div class="form-group pb-1" ng-repeat="campoBusqueda in model.getCamposBusqueda()">
+                <label for="exampleInputName2" class="separar">{{campoBusqueda.name}}</label>
+                <div class="input-group">
+                    <input id="input{{$index}}" ng-init="focusElement($index, campoBusqueda)" ng-if="campoBusqueda.name != 'Justificado:' && campoBusqueda.name != 'Fecha Desde:'" type="text" ng-model="campoBusqueda.value" class="form-control" ng-keyup="search(campoBusqueda,$event)"
+                        onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="{{(campoBusqueda.name == 'Actualizar Legajo:' || campoBusqueda.name == 'Situar en Legajo:' ) && 'Ingresar legajo' || 'Ingresar valor'}}">
+                    <input ng-if="campoBusqueda.name == 'Justificado:' || campoBusqueda.name == 'Fecha Desde:'" type="text" ng-model="campoBusqueda.value" class="form-control" ng-keyup="search(campoBusqueda,$event)">
+                    <span ng-if="campoBusqueda.name != 'Actualizar Legajo:'" ng-show="campoBusqueda.hasLook" class="input-group-addon" ng-click="showLookUp(campoBusqueda)"><span class="glyphicon glyphicon-search"></span>
+                    </span>
+                    <span class="input-group-btn" ng-if="campoBusqueda.name == 'Actualizar Legajo:'">
+                        <button  type="button" class="btn btn-primary" ng-click="showLookUp(campoBusqueda)">Busqueda avanzada</button>
+                   </span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel-body">
+        <!-- Table -->
+        <div class="table-responsive panel panel-default">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><span ng-show="puedeBorrar" class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDeleteMultiple()" ng-class="{'disabled-span': isDisabled() == true}"></span>
+                        </th>
+                        <th ng-repeat="columna in model.getColumnas()">{{columna}}</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="firmaNovedades in model.getListado()">
+                        <th scope="row">
+                            <input ng-show="puedeBorrar" type="checkbox" ng-model="firmaNovedades.isSelected">
+                        </th>
+                        <td ng-repeat="dato in firmaNovedades" ng-show="!$first && dato.text != undefined">
+                            <span>{{dato["text"]}}</span>
+                        </td>
+                        <td>
+                            <span ng-show="puedeEditar" class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="doView(firmaNovedades[0],firmaNovedades[1],firmaNovedades[2])" title="Editar"></span>
+                            <span ng-show="puedeBorrar" class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDelete(firmaNovedades[0])" title="Eliminar"></span>
+                            <span ng-show="puedeAnular" class="glyphicon glyphicon-remove" aria-hidden="true" ng-click="showConfirmAnular(firmaNovedades[0])" title="Anular" style="color: red;"></span>
+                            <span ng-show="puedeJustificar" class="glyphicon glyphicon-ok" aria-hidden="true" ng-click="doJustificar(firmaNovedades[0])" title="Justificar" style="margin-left:3px; color: green;"></span>
+                            <span ng-show="puedeAnular" class="glyphicon glyphicon-ok-tachado" aria-hidden="true" ng-click="doInjustificar(firmaNovedades[0])" title="Injustificar" style="margin-left:3px;"></span>
+                            <span ng-show="puedeVisualizarConsultaNovedades" class="glyphicon glyphicon-eye-open" aria-hidden="true" ng-click="doViewConsultaNovedades(firmaNovedades[0])" title="Ver"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+<div ng-include="showListadoEspecial"></div>
+<div ng-include="deleteTemplate"></div>
+<div ng-include="anularTemplate"></div>

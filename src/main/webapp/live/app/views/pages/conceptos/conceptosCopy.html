@@ -1,0 +1,63 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Trabajar con {{(tipo == 'concepto') ? 'Conceptos' : 'Auxiliares'}}
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="container">
+            <form name="myForm" class="separarForm form-horizontal" ng-class="{'soloVista': puedeEditar == false}">
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-sm-2">
+                            <label for="codigo" class="control-label">Código de {{tipo}}:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <input class="form-control" type="text" name="codigo" ng-model="model.codigo.text" style="width: 120px;" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-sm-2">
+                            <label for="descripcion" class="control-label">Descripción:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <input class="form-control" type="text" name="descripcion" ng-model="model.descripcion.text" style="width: 230px;" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 pl-0">
+                        <strong><u>Copiar en:</u></strong>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-sm-2">
+                            <label for="codigoNuevo" class="control-label">Código de {{tipo}}:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <input class="form-control" type="number" id="codCopyNew" name="codigoNuevo" ng-model="model.codigoNuevo.text" min="0" ng-change="validarCod()" style="width: 120px;" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                            <span class="text-danger" ng-if="errorCod">Ingrese un código entre 0 y 999</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-sm-2">
+                            <label for="descripcionNuevo" class="control-label">Descripción:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <input class="form-control" type="text" name="descripcionNuevo" ng-model="model.descripcionNuevo.text" style="width: 230px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <button type="button" class="btn btn-primary" ng-click="doBackToList()">Volver</button>
+                    <button type="button" class="btn btn-primary" ng-click="saveCopiar()">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

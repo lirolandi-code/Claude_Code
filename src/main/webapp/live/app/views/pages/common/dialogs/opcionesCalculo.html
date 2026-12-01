@@ -1,0 +1,42 @@
+<modal visible="modal.showModalOpcionesCalculo" ng-init="deshabilitarBtn=true">
+    <modal-header title="Tipo de Operadores Disponibles"></modal-header>
+    <modal-body>
+        <div class="modal-opciones-calculo">
+            <div style="align-self: flex-start;">
+                <label for="opt">Opciones: </label>
+            </div>
+            <div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'1'" ng-click="modal.deshabilitarBtn=false">Datos del Legajo</label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'2'" ng-click="modal.deshabilitarBtn=false">Valores de Tabla</label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'3'" ng-click="modal.deshabilitarBtn=false">Período Retroactivo</label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'4'" ng-click="modal.deshabilitarBtn=false">Valores del Sistema</label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'5'" ng-click="modal.deshabilitarBtn=false">Conceptos</label>
+                </div>
+                <div class="radio">
+                    <label>
+                        <input type="radio" name="opt" ng-model="optCalculo" ng-value="'6'" ng-click="modal.deshabilitarBtn=false">Auxiliares</label>
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-primary" ng-click="continueOpcionesCalculo(optCalculo)" ng-disabled="modal.deshabilitarBtn">Continuar</button>
+            </div>
+        </div>
+    </modal-body>
+    <!--<modal-footer>
+        <button class="btn btn-primary" ng-click="">Cancelar</button>
+    </modal-footer>-->
+</modal>

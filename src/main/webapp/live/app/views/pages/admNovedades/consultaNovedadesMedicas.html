@@ -1,0 +1,279 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading p-2"
+        data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Mantenimiento Maestro de Novedades Médicas
+    </div>
+    <div class="panel-body ficha">
+        <div class="media">
+            <div class="media-left media-left">
+                <a href="#">
+                    <img class="media-object" src="imgs/default_avatar_male.png" alt="..."
+                        ng-if="legajoTieneFoto==false">
+                    <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto"
+                        onerror="this.src='imgs/default_avatar_male.png'">
+                </a>
+            </div>
+            <div class="media-body">
+                <h5 class="media-heading"><strong class="text-primary">{{model.apeNom}}</strong></h5>
+                <h6>Legajo: <strong>{{model.legajo}}</strong> </h6>
+            </div>
+        </div>
+    </div>
+    <hr class="divison">
+    <div class="panel-body">
+        <div class="separar pt-1">
+            <div class="row">
+                <ul class="nav nav-tabs mr-1">
+                    <li ng-class="{'active':tabActiva == 'DATOS'}" ng-click="tabActiva = 'DATOS'">
+                        <a href="#">Datos</a>
+                    </li>
+                    <li ng-class="{'active':tabActiva == 'DOCS'}" ng-click="tabActiva = 'DOCS'">
+                        <a href="#">Documentos</a>
+                    </li>
+                    <li ng-class="{'active':tabActiva == 'NOV_MED'}" ng-click="getNovedadPatologia(2)">
+                        <a href="#">Novedades Médicas</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div ng-show="tabActiva == 'DATOS'">
+            <form class="form-con-tabs form-horizontal separar">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="codNovedad">Código Novedad: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.codNovedad}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="numNovedad">Número Novedad: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.numNovedad}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="fecha">Fecha: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.fecha}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="documento">Documento Agente: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.documento}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="nomFamiliar">Nombre Familiar: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.nomFamiliar}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <hr>
+                        <b style="font-size: 14px;">NOVEDAD</b>
+                        <hr>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="fecha2">Fecha: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.fecha2}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="delDia">Del día: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.delDia}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="confirmo">Confirmo: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.confirmo}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="desde">Desde: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.desde}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="dias">Días: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.dias}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="firmo">Firmo: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.firmo}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="hasta">Hasta: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.hasta}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="dependencia">Dependencia: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.dependencia}}</span>
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="hora">Hora: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.hora}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-8">
+                    </div>
+                    <div class="col-sm-2">
+                        <label for="aprobo">Aprobó: </label>
+                    </div>
+                    <div class="col-sm-2">
+                        <span>{{model.aprobo}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <label for="observacion">Observación: </label>
+                    </div>
+                    <div class="col-sm-10">
+                        <span>{{model.observacion}}</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div ng-show="tabActiva == 'DOCS'">
+            <form class="form-con-tabs form-horizontal separar">
+                <div class="row">
+                    <div class="input-group mb-2" style="width: 60%;">
+                        <input type="file" class="form-control" name="files" id="subirDoc" multiple>
+                        <span class="input-group-btn">
+                            <button class="btn btn-primary" type="button" ng-click="agregar()">Agregar</button>
+                        </span>
+                    </div>
+                </div>
+                <div class="content-flex-center" ng-if="listadoArchivosNuevos.length > 0">
+                    <table class="table mr-1" style="background-color: #f3f3f3;">
+                        <tr>
+                            <th style="width: 33%;">Documentos por guardar</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                        <tr ng-repeat="x in listadoArchivosNuevos">
+                            <td>
+                                <i>{{x["name"]}}</i>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control input-sm" placeholder="*Opcional"
+                                    ng-model="x.descripcion">
+                            </td>
+                            <td class="pt-2">
+                                <span class="glyphicon glyphicon-trash" aria-hidden="true"
+                                    ng-click="eliminarDocumentoNuevo($index)"></span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="content-flex-center" ng-if="documentosGuardados.length > 0">
+                    <table class="table mr-1">
+                        <tr>
+                            <th>Documentos</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                        <tr ng-repeat="y in documentosGuardados">
+                            <td>
+                                <a href=""
+                                    ng-click="openFile(y.nombreDocumento, y.idDocumento)">{{y["nombreDocumento"]}}</a>
+                            </td>
+                            <td>
+                                <span>{{y["descripcion"]}}</span>
+                            </td>
+                            <td>
+                                <span class="glyphicon glyphicon-trash" aria-hidden="true"
+                                    ng-click="eliminarDocumentoGuardado($index,y.idDocumento)"></span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </form>
+        </div>
+        <div ng-show="tabActiva == 'NOV_MED'">
+            <form class="form-con-tabs form-horizontal separar">
+                <div class="row separarRow">
+                    <div class="col-sm-2 text-right">
+                        <label class="control-label" for="patologia">Patología</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="novedadPatologia.patologiaSelected">
+                            <option ng-repeat="patologia in novedadPatologia.patologias" value="{{patologia.id}}"
+                                ng-selected="patologia.id==novedadPatologia.patologiaSelected">{{patologia.nombre}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row separarRow">
+                    <div class="col-sm-2 text-right">
+                        <label class="control-label" for="observacion">Observación</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <textarea class="form-control" name="observacion" rows="10"
+                            ng-model="novedadPatologia.observacion">{{novedadPatologia.observacion}}</textarea>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 text-right">
+                        <label class="control-label" for="files">Documento</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="input-group mb-2" style="width: 100%;">
+                            <input type="file" class="form-control" name="files" id="subirDocPatologia"
+                                onchange="angular.element(this).scope().uploadDocumentoPatologia(this)">
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <a href=" " ng-click="openFilePatologia()" class="ml-1"
+                            ng-if="novedadPatologia.nombreDocumento!=''">{{novedadPatologia.nombreDocumento}}</a>
+                        <span ng-click="deleteFilePatologia()" class="glyphicon glyphicon-remove" aria-hidden="true"
+                            ng-if="novedadPatologia.nombreDocumento && novedadPatologia.nombreDocumento!=''"
+                            style="margin-left: 10px;"></span>
+                    </div>
+                </div>
+                <div class="row mb-2"
+                    ng-show="archivoDocumentoPatologia.length>0 || novedadPatologia.descripcion!=null">
+                    <div class="col-sm-2 text-right">
+                        <label for="descripcion" class="control-label">Descripción</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="descripcion" autocomplete="off"
+                            ng-model="novedadPatologia.descripcion">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <button type="button" ng-style="{color: myColor}" class="btn btn-primary siempreActivo m-1"
+        ng-click="doBackNovMedicas()">Volver</button>
+    <button type="button" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="guardarArchivos()"
+        ng-show="tabActiva == 'DOCS'">Guardar Archivos</button>
+    <button type="button" ng-style="{color: myColor}" class="btn btn-primary siempreActivo"
+        ng-click="guardarNovPatologia()" ng-show="tabActiva == 'NOV_MED'">Guardar</button>
+</div>

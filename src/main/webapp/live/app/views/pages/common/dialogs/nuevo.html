@@ -1,0 +1,27 @@
+
+<modal visible="modal.showModalNuevo">
+    <modal-header title="Crear Nuevo"></modal-header>
+    <modal-body>
+        <div class="row vertical-align-row">
+            <div class="col-sm-4 text-right">
+                <label for="codigo" class="separar">Código: </label>
+            </div>
+            <div class="col-sm-4">
+                <input type="number" ng-model="modal.codigoNew" id="codNew" class="form-control" min="0" ng-change="validarCodNew()" focus-me="modal.showModalNuevo" onkeypress="return event.charCode >= 48 && event.charCode <= 57" >
+            </div>
+            <div class="col-sm-4">
+                <button class="btn btn-primary" ng-click="continueNuevo(modal.codigoNew)">Crear</button>
+            </div>
+        </div>
+        <div class="row" ng-if="errorCod">
+            <div class="col-sm-4">
+            </div>
+            <div class="col-sm-4">
+                <span class="text-danger">Ingrese un código entre 0 y 999</span>
+            </div>
+        </div>
+    </modal-body>
+
+
+
+    

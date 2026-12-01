@@ -1,0 +1,86 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <div class="row form-group">
+        <div class="col-sm-3 text-right">
+            <label for="infEspeciales" class="control-label">Se usa en informes especiales:</label>
+        </div>
+        <div class="col-sm-5">
+            <select name="infEspeciales" class="form-control" ng-model="model.infEspeciales.text" style="width: 250px" ng-options="op.value as op.text for op in opInfEspeciales" ng-disabled="soloVisualiza">
+                <option value="" disabled=""></option>
+            </select>
+        </div>
+    </div>
+    <div class="row form-group">
+        <div class="col-sm-3 text-right">
+            <label for="obraSocial" class="control-label">Es obra social:</label>
+        </div>
+        <div class="col-sm-5">
+            <select name="obraSocial" class="form-control" ng-model="model.obraSocial.text" style="width: 250px" ng-options="op.value as op.text for op in opObraSocial" ng-disabled="soloVisualiza">
+                <option value="" disabled=""></option>
+            </select>
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-sm-6 pad-left-off" style="border-right: 1px solid #ddd;">
+            <div class="row row-table-calculo form-group">
+                <div class="col-sm-10">
+                    <label for="transImpCampo" class="control-label">Transferir importe a campo:</label>
+                    <input type="transImpCampo" name="transImpCampo" ng-model="model.transImpCampo.text" class="form-control" ng-disabled="soloVisualiza">
+                </div>
+                <div class="col-sm-2">
+                    <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showOpcionesTransferir(model.transImpCampo)" style="cursor: pointer; top: 10px;" ng-hide="soloVisualiza"></span>
+                </div>
+            </div>
+            <div class="row row-table-calculo form-group">
+                <div class="col-sm-9">
+                    <label for="transImpEstructura" class="control-label">Estructura:</label>
+                    <input type="transImpEstructura" name="transImpEstructura" ng-model="model.transImpEstructura.text" class="form-control" ng-disabled="soloVisualiza">
+                </div>
+                <div class="col-sm-3 pad-left-off">
+                    <label for="transImpOperacion" class="control-label">Operación:</label>
+                    <select name="transImpOperacion" class="form-control" ng-model="model.transImpOperacion.text" ng-options="op.value as op.text for op in operaciones" ng-disabled="soloVisualiza">
+                      <option value=""> </option>
+
+                    </select>  
+                </div>
+            </div>            
+        </div>
+        <div class="col-sm-6">
+            <div class="row row-table-calculo form-group">
+                <div class="col-sm-10">
+                    <label for="transUniCampo" class="control-label">Transferir unidades a campo:</label>
+                    <input type="transUniCampo" name="transUniCampo" ng-model="model.transUniCampo.text" class="form-control" ng-disabled="soloVisualiza">
+                </div>
+                <div class="col-sm-2">
+                    <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showOpcionesTransferir(model.transUniCampo)" style="cursor: pointer; top: 10px;" ng-hide="soloVisualiza"></span>
+                </div>
+            </div>
+            <div class="row row-table-calculo form-group">
+                <div class="col-sm-9">
+                    <label for="transUniEstructura" class="control-label">Estructura:</label>
+                    <input type="transUniEstructura" name="transUniEstructura" ng-model="model.transUniEstructura.text" class="form-control" ng-disabled="soloVisualiza">
+                </div>
+                <div class="col-sm-3 pad-left-off">
+                    <label for="transUniOperacion" class="control-label">Operación:</label>
+                    <select name="transUniOperacion" class="form-control" ng-model="model.transUniOperacion.text" ng-options="op.value as op.text for op in operaciones" ng-disabled="soloVisualiza">
+                        <option value=""> </option>
+                    </select> 
+                </div>
+            </div>                
+        </div>
+    </div>
+    <hr>
+    <div class="row form-group">
+        <div class="col-sm-3 text-right">
+            <label for="uniAux" class="control-label">Obtener unidades según auxiliar:</label>
+        </div>
+        <div class="col-sm-3 row-table-calculo">
+            <input type="uniAux" name="uniAux" ng-model="model.uniAux.text" class="form-control" ng-disabled="soloVisualiza">
+            <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(model.uniAux)" style="cursor: pointer;padding-left: 25px;" ng-hide="soloVisualiza"></span>
+        </div>
+    </div>
+    <div class="row" style="padding-bottom: 15px;">
+        <button type="button" class="btn btn-primary" ng-click="doBack('DEF')">Volver</button>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="doSiguiente()">Confirmar</button>
+    </div>
+</form>

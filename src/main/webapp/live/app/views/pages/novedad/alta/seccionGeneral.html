@@ -1,0 +1,43 @@
+<div growl>
+</div>
+<div class="panel panel-default mb-0">
+    <div class="panel-body ficha">
+        <div class="media">
+            <div class="media-left media-left">
+                <a href="#">
+                    <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                    <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                </a>
+            </div>
+            <div class="media-body">
+                <h5 class="media-heading flex-content-space">
+                    <strong class="text-primary">{{apeNom}}</strong>
+                    <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+                </h5>
+                <h6>Legajo: <strong>{{ novedad.getAgente()}}</strong> </h6>
+                <h6>Novedad: <strong>{{novedad.getCodigoNovedad()}}</strong> </h6>
+                <h6>Dependencia: <strong> {{ novedad.getDependencia()}}</strong> </h6>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-12 tab-paneles">
+    <div class="panel with-nav-tabs panel-primary">
+        <div class="panel-heading">
+            <ul class="nav nav-tabs">
+                <li><a class="deshabilitarTab">Elegir Novedad</a></li>
+                <li ng-repeat="seccion in secciones"><a class="deshabilitarTab" href="#tab{{$index}}" data-toggle="tab">{{seccion.name}}</a></li>
+            </ul>
+        </div>
+        <div class="panel-body">
+            <div class="tab-content">
+                <div class="tab-pane" id="tab{{$index}}" ng-repeat="seccion in secciones">
+                    <div ng-include="seccion.url" onload="index = $index"></div>
+                </div>
+            </div>
+        </div>
+        <!-- <div class="panel-footer">
+            <button class="btn btn-primary" ng-click="doVolver()">Volver</button>
+        </div> -->
+    </div>
+</div>

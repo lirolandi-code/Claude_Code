@@ -1,0 +1,11 @@
+# Compilación
+target/
+*.war
+
+# Archivos del sistema operativo
+.DS_Store
+
+# Configuración con credenciales de la base de datos: no se versiona.
+# Use las copias .ejemplo como base y complete los valores en cada servidor.
+src/main/webapp/WEB-INF/context.xml
+src/main/webapp/WEB-INF/spring/app-config.xml

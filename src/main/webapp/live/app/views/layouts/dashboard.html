@@ -1,0 +1,2225 @@
+<style>
+
+    /* ==============================
+       LISTADO DE TAREAS
+       ============================== */
+
+    .listaTareas .tarea-ojo {
+       width: 45px;
+       text-align: center;
+       display: inline-block;
+       flex-shrink: 0;
+    }
+
+   .listaTareas .tarea-ojo button {
+        width: 38px;
+        height: 22px;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center
+          }
+
+   .listaTareas .tarea-fila {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .listaTareas .tarea-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .listaTareas .tarea-datos-derecha {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .listaTareas .tarea-fecha {
+        width: 120px;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .listaTareas .tarea-btn-avance {
+        width: 102px;
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+
+
+    /* ==============================
+       ARCHIVOS DEL AVANCE
+       ============================== */
+
+    .archivos-avance-lista {
+        margin-top: 10px;
+    }
+
+    .archivo-avance-item {
+        padding: 4px 0;
+        font-size: 12px;
+    }
+
+    .archivo-avance-item i {
+        margin-right: 5px;
+    }
+
+</style>
+
+
+<div growl limit-messages="1"></div>
+
+<div class="row">
+
+    <!-- ======================================== -->
+    <!-- SIDE NAVIGATION -->
+    <!-- ======================================== -->
+
+    <aside class="side-navigation-wrap scrollable-menu"
+           ng-class="{'side-navigation-wrap-hidden' : !sidebarVisible}"
+           style="background-color: {{colorSidebarSelected}};">
+
+        <div class="sidenav-inner">
+
+            <ul class="side-nav magic-nav">
+
+
+                <!-- COLOR CONFIG -->
+                <div ng-show="showColorSidebar">
+
+                    <li class="color-config">
+
+                        <small>
+                            Color seleccionado:
+                        </small>
+
+                        <input type="color"
+                               ng-model="colorSidebarSelected"
+                               ng-change="saveColor('sidebar', colorSidebarSelected)">
+
+                    </li>
+
+                </div>
+
+
+                <!-- PORTAL ACTUAL (Equipe): al hacer clic vuelve a la lista de portales -->
+                <li class="eq-nav-portal-li" ng-if="isHome() && eqPortalActual(portales)">
+                    <a class="eq-nav-portal pointer" ng-click="volverPortales()" title="Cambiar de portal">
+                        <span class="pi {{eqColorPortal(eqPortalActual(portales).nombre)}} {{eqImagenPortal(eqPortalActual(portales)) ? 'con-imagen' : ''}}">
+                            <span eq-icono="eqIconoPortal(eqPortalActual(portales).nombre)"></span>
+                            <img ng-if="eqImagenPortal(eqPortalActual(portales))" ng-src="{{eqImagenPortal(eqPortalActual(portales))}}" alt=""
+                                 onerror="this.parentNode.className=this.parentNode.className.replace('con-imagen','');this.parentNode.removeChild(this)">
+                        </span>
+                        <span class="tx">
+                            <b>{{eqPortalActual(portales).nombre}}</b>
+                            <small>Cambiar de portal</small>
+                        </span>
+                        <span class="sw" eq-icono="'grid'"></span>
+                    </a>
+                </li>
+
+                <!-- GENERAL: Inicio vuelve a la pantalla de entrada del portal -->
+                <li class="side-nav-header" ng-if="isHome()">General</li>
+                <li class="eq-nav-item" ng-if="isHome()"
+                    ng-class="{'eq-activo': mostrarPaneles && !mostrarContentURLInterna && eqEnInicio()}">
+                    <a class="pointer" ng-click="volverPaneles()">
+                        <span eq-icono="'home'"></span>
+                        <span class="nav-text">Inicio</span>
+                    </a>
+                </li>
+
+                <li class="side-nav-header" ng-show="menuesUsuario.length > 0">
+                    Menús del portal
+                </li>
+
+
+                <li class="profile-xs">
+
+                    <img ng-src="myImg"
+                         onerror="this.src='imgs/default_avatar_male.png'"
+                         alt="">
+
+                    <small>
+                        {{eqNombre(usuarioLogueado)}}
+                    </small>
+
+                </li>
+
+
+                <!-- MENUES -->
+                <li class="has-submenu"
+                    ng-repeat="menu in menuesUsuario"
+                    ng-class="{'first-link' : $first}">
+
+                    <a href="#submenu_{{$index}}"
+                       data-toggle="collapse"
+                       aria-expanded="false">
+
+                        <span eq-icono="eqIconoMenu(menu.menuForm.nombre)"></span>
+
+                        <span class="nav-text">
+                            {{menu.menuForm.nombre}}
+                        </span>
+
+                    </a>
+
+
+                    <div class="sub-menu collapse secondary list-style-circle"
+                         id="submenu_{{$index}}"
+                         style="background-color: {{colorSidebarSelected}};">
+
+                        <ul>
+
+                            <li ng-repeat="menuItem in menu.menuForm.menuesItems"
+                                ng-class="{ 'active': menuItem.selected==true }">
+
+                                <a class="habilitarCursor"
+                                   id="menuItem_{{menuItem.id}}"
+                                   ng-click="beforeGenerarAccion(menuItem)">
+
+                                    {{menuItem.nombre}}
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </li>
+
+
+                <li class="side-nav-header">
+                    Sistema
+
+                    <small ng-init="showColorSidebar=false"
+                           ng-show="isAdmin">
+
+                        <a href="#"
+                           title="Color del menú"
+                           ng-click="$event.preventDefault(); showColorSidebar=!showColorSidebar">
+
+                            <i class="fa fa-cog"></i>
+
+                        </a>
+
+                    </small>
+                </li>
+
+                <li ng-show="isHome()">
+
+                    <a ng-click="volverPortales()"
+                       class="pointer">
+
+                        <span eq-icono="'grid'"></span>
+
+                        <span class="nav-text">
+                            Volver a Portales
+                        </span>
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a id="btnSalir"
+                       ng-click="salir()"
+                       class="pointer">
+
+                        <span eq-icono="'out'"></span>
+
+                        <span class="nav-text">
+                            Salir
+                        </span>
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ======================================== -->
+    <!-- HEADER -->
+    <!-- ======================================== -->
+
+    <header class="header-top navbar">
+
+
+        <div class="top-bar">
+
+            <div class="container">
+
+                <div class="main-search">
+
+                    <div class="input-wrap">
+
+                        <input class="form-control"
+                               type="text"
+                               placeholder="Search Here...">
+
+                        <a href="#">
+                            <i class="icon-search"></i>
+                        </a>
+
+                    </div>
+
+                    <span class="close-search search-toggle">
+                        Cancel
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="navbar-header">
+
+            <button type="button"
+                    class="navbar-toggle side-nav-toggle"
+                    ng-click="showSidebar()">
+
+                <span class="sr-only">
+                    Toggle navigation
+                </span>
+
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+
+            </button>
+
+
+            <a class="navbar-brand"
+               href="index.html">
+                <span class="eq-logo">E</span>
+                <span class="eq-marca"><b>EQUIPE</b><small>RECURSOS HUMANOS</small></span>
+            </a>
+
+        </div>
+
+
+        <div class="collapse navbar-collapse"
+             id="headerNavbarCollapse"
+             style="height: 50px !important;
+                    background-color: {{colorHeaderSelected}};">
+
+
+            <ul class="nav navbar-nav">
+
+
+                <li class="hidden-xs">
+
+                    <a href="#"
+                       class="font-lg">
+
+                        <i class="fa"
+                           ng-click="showSidebar()"
+                           ng-class="{
+                                'fa-caret-square-left' : sidebarVisible,
+                                'fa-caret-square-right' : !sidebarVisible
+                           }"
+                           title="Ocultar menú">
+                        </i>
+
+                    </a>
+
+                </li>
+
+
+                <!-- CALENDARIO -->
+                <li>
+
+                    <a href="#"
+                       class="font-lg">
+
+                        <i class="fa fa-calendar-alt"
+                           ng-click="verCalendario()"
+                           title="Calendario">
+                        </i>
+
+                    </a>
+
+                    <span class="badge-notify pointer"
+                          ng-click="verCalendario()"
+                          ng-show="cantidadTareasHoy>0">
+
+                        {{cantidadTareasHoy}}
+
+                    </span>
+
+                </li>
+
+
+                <!-- TAREAS -->
+                <li>
+
+                    <a href="#"
+                       class="font-lg">
+
+                        <i class="fa fa-tasks"
+                           ng-click="verTareas()"
+                           title="Tareas">
+                        </i>
+
+                    </a>
+
+                </li>
+
+
+                <!-- MODO CLARO U OSCURO (Equipe) -->
+                <li>
+                    <a href="#"
+                       class="font-lg"
+                       ng-click="$event.preventDefault(); eqCambiarTema()"
+                       title="{{eqOscuro() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}}"
+                       aria-label="Cambiar entre modo claro y oscuro">
+                        <i class="fa" ng-class="eqOscuro() ? 'fa-sun' : 'fa-moon'"></i>
+                    </a>
+                </li>
+
+
+                <!-- COLOR HEADER -->
+                <li ng-init="showColorHeader=false"
+                    ng-show="isAdmin">
+
+                    <a href="#"
+                       class="font-lg">
+
+                        <i class="fa fa-palette"
+                           ng-click="showColorHeader=!showColorHeader"
+                           title="Color encabezado">
+                        </i>
+
+                    </a>
+
+                </li>
+
+
+                <li ng-show="showColorHeader"
+                    class="pt-2 flex-v-center">
+
+                    <small>
+                        Color seleccionado:
+                    </small>
+
+                    <input type="color"
+                           ng-model="colorHeaderSelected"
+                           ng-change="saveColor('header', colorHeaderSelected)">
+
+                </li>
+
+            </ul>
+
+
+            <ul class="nav navbar-nav navbar-right">
+
+
+                <!-- USUARIO -->
+                <li class="user-profile dropdown">
+
+                    <a href="#"
+                       class="clearfix dropdown-toggle"
+                       data-toggle="dropdown">
+
+                        <img ng-src="{{myImg}}"
+                             onerror="this.src='imgs/default_avatar_male.png'"
+                             alt=""
+                             class="hidden-sm">
+
+                        <div class="user-name">
+
+                            {{eqNombre(usuarioLogueado)}}
+
+                            <span class="caret m-l-5"></span>
+
+                        </div>
+
+                    </a>
+
+
+                    <ul class="dropdown-menu dropdown-animated pop-effect"
+                        role="menu">
+
+                        <li ng-click="changePassword()">
+
+                            <a href="#">
+                                Cambiar clave
+                            </a>
+
+                        </li>
+
+                        <li ng-click="salir()">
+
+                            <a href="#">
+                                Salir
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+
+                <!-- CHAT -->
+                <li>
+
+                    <a href="#"
+                       class="font-lg"
+                       title="Chat">
+
+                        <i class="fa fa-comments toggle-right-sidebar" ng-click="cargarFotosChat()"></i>
+
+
+                        <span class="badge-unread-messages"
+                              ng-show="$root.unreadMessages>0">
+
+                            {{$root.unreadMessages}}
+
+                        </span>
+
+
+                        <span class="badge-notify-alerts"
+                              ng-show="existenNotificacionesSinLeer()">
+
+                            {{countNotificacionesSinLeer()}}
+
+                        </span>
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </header>
+
+
+    <!-- ======================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ======================================== -->
+
+    <div class="container-fluid"
+         style="margin-top: 60px;">
+
+
+        <div class="side-body"
+             ng-class="{'margin-sidebar' : sidebarVisible}">
+
+
+            <div ui-view
+                 class="contentDashboard"
+                 ng-show="!mostrarContentURLInterna">
+
+
+                <!-- PORTALES -->
+                <div ng-if="mostrarPortales==true">
+                    <div class="eq-page-h">
+                        <div>
+                            <span class="eyebrow">{{eqFecha()}}</span>
+                            <h1>{{eqSaludo()}}, {{eqNombreSaludo(usuarioLogueado)}}</h1>
+                            <p>Elija un portal para continuar. Se muestran los portales habilitados para su perfil.</p>
+                        </div>
+                    </div>
+                    <div class="eq-portales">
+                        <a href="#"
+                           class="eq-portal"
+                           ng-repeat="portal in portales"
+                           ng-click="$event.preventDefault(); cargarPortal(portal.portal.id)">
+                            <!-- Ícono: la imagen de fileImagen (tabla portales); si no hay o no se encuentra, el ícono automático -->
+                            <span class="pi {{eqColorPortal(portal.portal.nombre)}} {{eqImagenPortal(portal.portal) ? 'con-imagen' : ''}}">
+                                <span eq-icono="eqIconoPortal(portal.portal.nombre)"></span>
+                                <img ng-if="eqImagenPortal(portal.portal)" ng-src="{{eqImagenPortal(portal.portal)}}" alt=""
+                                     onerror="this.parentNode.className=this.parentNode.className.replace('con-imagen','');this.parentNode.removeChild(this)">
+                            </span>
+                            <span class="pn">
+                                <b>{{portal.portal.nombre}}</b>
+                                <small ng-if="portal.portal.descripcion">{{portal.portal.descripcion}}</small>
+                            </span>
+                            <span class="pf">
+                                <span>Ingresar al portal</span>
+                                <span eq-icono="'chev'"></span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+
+                <!-- ======================================== -->
+                <!-- PANELES -->
+                <!-- ======================================== -->
+
+                <div class="eq-page-h"
+                     ng-if="mostrarPaneles==true && eqPortalActual(portales)">
+                    <div>
+                        <span class="eyebrow">Portal de {{eqPortalActual(portales).nombre}}</span>
+                        <h1>Inicio</h1>
+                        <p>Su trabajo pendiente y los accesos frecuentes.</p>
+                    </div>
+                </div>
+
+                <div class="row"
+                     ng-if="mostrarPaneles==true">
+
+
+                    <!-- ACCESOS FRECUENTES -->
+                    <div class="col-sm-6 col-md-6 col-lg-4">
+                        <div ng-show="panelSelected(3) && panelActivo(3) && accesos.length>0">
+
+                        <!-- PANEL ACCESOS FRECUENTES -->
+                        <div class="paneles accesos">
+
+                            <div class="header">
+                                <span>Accesos frecuentes</span>
+                                <i class="fa fa-user-plus"></i>
+                            </div>
+
+                            <div class="row eq-acceso pointer"
+                                 ng-repeat="acceso in accesos"
+                                 ng-click="doClickMenuItem(acceso.idMenuItem)">
+                                <span class="qi" eq-icono="eqIconoAcceso(acceso, menuesUsuario)"></span>
+                                <span class="qt">
+                                    <b>{{acceso.menuItemNombre}}</b>
+                                    <small>{{eqMenuDeItem(acceso.idMenuItem, menuesUsuario).nombre}}</small>
+                                </span>
+                            </div>
+
+                        </div>
+                        <!-- ACA TERMINA ACCESOS FRECUENTES -->
+
+
+                        <!-- BOTON COORDINADOR -->
+                        <div class="row"
+                             ng-show="esCoordinador == 'S'"
+                             style="margin-top: 15px; margin-bottom: 20px;">
+
+                            <div class="col-sm-12 text-center">
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        ng-click="verTareas()">
+
+                                    <i class="fa fa-tasks"></i>
+                                    Administrar tareas del equipo
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                        <div class="panel panel-default"
+                             ng-show="panelSelected(2) && panelActivo(2)"
+                             style="margin-top: 20px;">
+
+                            <div class="panel-heading">
+                                <strong>Avance del mes</strong>
+                            </div>
+
+                            <div class="panel-body">
+
+                                <div style="margin-bottom: 8px;">
+                                    <strong>
+                                        {{porcentajeTareasMes}}%
+                                    </strong>
+
+                                    <span class="pull-right text-muted">
+                {{tareasCompletadasMes}}
+                de {{totalTareasMes}} tareas completadas
+            </span>
+                                </div>
+
+                                <div class="progress"
+                                     style="margin-bottom: 0;">
+
+                                    <div class="progress-bar progress-bar-success"
+                                         role="progressbar"
+                                         ng-style="{
+                    'width': porcentajeTareasMes + '%'
+                 }">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    <!-- ======================================== -->
+                    <!-- LISTA DE TAREAS -->
+                    <!-- ======================================== -->
+
+
+
+                    <!-- ======================================== -->
+                    <!-- CALENDARIO SIMPLE -->
+                    <!-- ======================================== -->
+
+                    <div
+                         ng-show="panelSelected(1) &&
+                                  panelActivo(1)">
+
+                        <div class="paneles simpleCalendar">
+
+                            <div class="calendar-container">
+
+                                <div class="calendar">
+
+                                    <header>
+
+                                        <span class="btn-prev pointer">
+
+                                            <i class="icon-circle fa fa-chevron-circle-left">
+                                            </i>
+
+                                        </span>
+
+                                        <span class="month text-upper">
+                                        </span>
+
+                                        <span class="btn-next pointer">
+
+                                            <i class="icon-circle fa fa-chevron-circle-right">
+                                            </i>
+
+                                        </span>
+
+                                        <span class="pull-right pointer">
+
+                                            <i class="icon-calendar fa fa-calendar">
+                                            </i>
+
+                                        </span>
+
+                                    </header>
+
+
+                                    <table class="table font-11">
+
+                                        <thead class="event-days">
+
+                                        <tr>
+                                            <td></td>
+                                        </tr>
+
+                                        </thead>
+
+
+                                        <tbody class="event-calendar">
+
+                                        <tr class="1">
+                                            <td></td>
+                                        </tr>
+
+                                        <tr class="2">
+                                            <td></td>
+                                        </tr>
+
+                                        <tr class="3">
+                                            <td></td>
+                                        </tr>
+
+                                        <tr class="4">
+                                            <td></td>
+                                        </tr>
+
+                                        <tr class="5">
+                                            <td></td>
+                                        </tr>
+
+                                        </tbody>
+
+                                    </table>
+
+
+                                    <div class="event-list">
+
+
+                                        <div class="day-event"
+                                             data-month="11"
+                                             data-day="4">
+
+                                            <div class="event-content">
+
+
+                                                <div class="event-item">
+
+                                                    <div class="font-semi-bold text-dark">
+                                                        Meeting
+                                                    </div>
+
+                                                    <div class="font-12">
+                                                        10:00 AM - 12:00 AM
+                                                    </div>
+
+                                                </div>
+
+
+                                                <hr class="line-dashed m-t-10 m-b-10">
+
+
+                                                <div class="event-item">
+
+                                                    <div class="font-semi-bold text-dark">
+                                                        Dinner with friends
+                                                    </div>
+
+                                                    <div class="font-12">
+                                                        8:00 PM
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <div class="day-event"
+                                             data-month="11"
+                                             data-day="20">
+
+                                            <div class="event-content">
+
+                                                <div class="event-item">
+
+                                                    <div class="font-semi-bold text-dark">
+                                                        Database Migration
+                                                    </div>
+
+                                                    <div class="font-12">
+                                                        40% Completeness
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <script src="scripts/extras/simplecalendar.js"></script>
+
+                    </div>
+
+                </div>
+                    <div class="col-sm-6 col-md-6 col-lg-8"
+                         ng-show="panelSelected(2) &&
+                                  panelActivo(2)">
+
+                        <div class="paneles listaTareas">
+
+
+                            <div class="header">
+
+                                <span>
+                                    Lista de tareas
+                                </span>
+                                <small ng-click="verTareas()"
+                                       ng-show="esCoordinador != 'S'">
+                                    Ver todas
+                                </small>
+
+                            </div>
+
+
+                            <!-- ======================================== -->
+                            <!-- TAREAS DEL DIA -->
+                            <!-- ======================================== -->
+
+                            <!-- ============================== -->
+                            <!-- TAREAS DEL DIA -->
+                            <!-- ============================== -->
+
+                            <div ng-show="tareasHoy.length > 0"
+                                 style="padding: 8px 15px;
+            font-weight: bold;">
+
+                                Tareas del día
+
+                            </div>
+
+                            <div class="checkbox tarea-fila"
+                                 ng-repeat="tarea in tareasHoy"
+                                 ng-class="{'completar' : tarea.estado=='C'}">
+
+                                <div class="checkbox-inline tarea-info">
+
+                                    <div class="custom-checkbox font-12">
+
+                                        <input type="checkbox"
+                                               name="chkHoy{{$index}}"
+                                               id="chkHoy{{$index}}"
+                                               class="task-chk"
+                                               ng-click="completarTarea(tarea)"
+                                               ng-model="tarea.checked" />
+
+                                        <label for="chkHoy{{$index}}"></label>
+
+                                    </div>
+
+                                    <span class="pl-2">
+            {{tarea.titulo}}
+        </span>
+
+                                    <span class="font-9 ml-3 label-importancia"
+                                          ng-class="{
+                  'bg-red' : tarea.importancia == 3,
+                  'bg-yellow' : tarea.importancia == 2,
+                  'bg-green' : tarea.importancia == 1
+              }">
+
+            {{getImportancia(tarea.importancia)}}
+
+        </span>
+
+                                    <span ng-if="tarea.usuariosAsignadosNombres"
+                                          class="font-10 text-muted ml-2">
+
+            Asignada a: {{tarea.usuariosAsignadosNombres}}
+
+        </span>
+
+                                </div>
+
+                                <div class="tarea-datos-derecha">
+
+                                 <span class="font-10 text-muted tarea-fecha">
+                                    {{tarea.fechaFormateada}}
+                                </span>
+                                <span class="tarea-ojo">
+
+                                    <button type="button" class="btn btn-xs btn-default" ng-if="tarea.tieneArchivos || tarea.observacion" ng-click="verDetalleTarea(tarea)"
+                                    title="Ver detalle de la tarea">
+
+                                    <i class="fa fa-eye"></i>
+
+                                  </button>
+
+                             </span>
+
+                                    <button type="button"
+                                            class="btn btn-xs tarea-btn-avance"
+                                            ng-class="{
+                'btn-warning': tarea.tieneAvances,
+                'btn-primary': !tarea.tieneAvances
+            }"
+                                            ng-click="abrirAvance(tarea)">
+
+                                        Avance
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ============================== -->
+                            <!-- TAREAS DE LA ULTIMA SEMANA -->
+                            <!-- ============================== -->
+
+                            <div ng-show="tareasUltimaSemana.length > 0"
+                                 style="border-top: 1px solid #ddd;
+            margin-top: 5px;
+            padding: 8px 15px;
+            font-weight: bold;">
+
+                                Tareas de la última semana
+
+                            </div>
+
+                            <div class="checkbox tarea-fila"
+                                 ng-repeat="tarea in tareasUltimaSemana"
+                                 ng-class="{'completar' : tarea.estado=='C'}">
+
+                                <div class="checkbox-inline tarea-info">
+
+                                    <div class="custom-checkbox font-12">
+
+                                        <input type="checkbox"
+                                               name="chkSemana{{$index}}"
+                                               id="chkSemana{{$index}}"
+                                               class="task-chk"
+                                               ng-click="completarTarea(tarea)"
+                                               ng-model="tarea.checked" />
+
+                                        <label for="chkSemana{{$index}}"></label>
+
+                                    </div>
+
+                                    <span class="pl-2">
+            {{tarea.titulo}}
+        </span>
+
+                                    <span class="font-9 ml-3 label-importancia"
+                                          ng-class="{
+                  'bg-red' : tarea.importancia == 3,
+                  'bg-yellow' : tarea.importancia == 2,
+                  'bg-green' : tarea.importancia == 1
+              }">
+
+            {{getImportancia(tarea.importancia)}}
+
+        </span>
+
+                                    <span ng-if="tarea.usuariosAsignadosNombres"
+                                          class="font-10 text-muted ml-2">
+
+            Asignada a: {{tarea.usuariosAsignadosNombres}}
+
+        </span>
+
+                                </div>
+
+                                <div class="tarea-datos-derecha">
+
+                                <span class="font-10 text-muted tarea-fecha">
+                                     {{tarea.fechaFormateada}}
+                                </span>
+
+                                <span class="tarea-ojo">
+
+                                <button type="button"
+                                    class="btn btn-xs btn-default"
+                                    ng-if="tarea.tieneArchivos || tarea.observacion"
+                                    ng-click="verDetalleTarea(tarea)"
+                                    title="Ver detalle de la tarea">
+
+                                <i class="fa fa-eye"></i>
+
+                              </button>
+
+    </span>
+
+                                    <button type="button"
+                                            class="btn btn-xs tarea-btn-avance"
+                                            ng-class="{
+                'btn-warning': tarea.tieneAvances,
+                'btn-primary': !tarea.tieneAvances
+            }"
+                                            ng-click="abrirAvance(tarea)">
+
+                                        Avance
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ============================== -->
+                            <!-- TAREAS DEL MES -->
+                            <!-- ============================== -->
+
+                            <div ng-show="tareasMes.length > 0"
+                                 style="border-top: 1px solid #ddd;
+            margin-top: 5px;
+            padding: 8px 15px;
+            font-weight: bold;">
+
+                                Tareas del mes
+
+                            </div>
+
+                            <div class="checkbox tarea-fila"
+                                 ng-repeat="tarea in tareasMes"
+                                 ng-class="{'completar' : tarea.estado=='C'}">
+
+                                <div class="checkbox-inline tarea-info">
+
+                                    <div class="custom-checkbox font-12">
+
+                                        <input type="checkbox"
+                                               name="chkMes{{$index}}"
+                                               id="chkMes{{$index}}"
+                                               class="task-chk"
+                                               ng-click="completarTarea(tarea)"
+                                               ng-model="tarea.checked" />
+
+                                        <label for="chkMes{{$index}}"></label>
+
+                                    </div>
+
+                                    <span class="pl-2">
+            {{tarea.titulo}}
+        </span>
+
+                                    <span class="font-9 ml-3 label-importancia"
+                                          ng-class="{
+                  'bg-red' : tarea.importancia == 3,
+                  'bg-yellow' : tarea.importancia == 2,
+                  'bg-green' : tarea.importancia == 1
+              }">
+
+            {{getImportancia(tarea.importancia)}}
+
+        </span>
+
+                                    <span ng-if="tarea.usuariosAsignadosNombres"
+                                          class="font-10 text-muted ml-2">
+
+            Asignada a: {{tarea.usuariosAsignadosNombres}}
+
+        </span>
+
+                                </div>
+
+                                <div class="tarea-datos-derecha">
+
+                            <span class="font-10 text-muted tarea-fecha">
+                                {{tarea.fechaFormateada}}
+                            </span>
+
+                           <span class="tarea-ojo">
+
+                            <button type="button"
+                                class="btn btn-xs btn-default"
+                                 ng-if="tarea.tieneArchivos || tarea.observacion"
+                                ng-click="verDetalleTarea(tarea)"
+                                title="Ver detalle de la tarea">
+
+                            <i class="fa fa-eye"></i>
+
+        </button>
+
+    </span>
+
+                                    <button type="button"
+                                            class="btn btn-xs tarea-btn-avance"
+                                            ng-class="{
+                'btn-warning': tarea.tieneAvances,
+                'btn-primary': !tarea.tieneAvances
+            }"
+                                            ng-click="abrirAvance(tarea)">
+
+                                        Avance
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ============================== -->
+                            <!-- TAREAS DEL MES QUE VIENE -->
+                            <!-- ============================== -->
+
+                            <div ng-show="tareasMesSiguiente.length > 0"
+                                 style="border-top: 1px solid #ddd;
+            margin-top: 5px;
+            padding: 8px 15px;
+            font-weight: bold;">
+
+                                Tareas del mes que viene
+
+                            </div>
+
+                            <div class="checkbox tarea-fila"
+                                 ng-repeat="tarea in tareasMesSiguiente"
+                                 ng-class="{'completar' : tarea.estado=='C'}">
+
+                                <div class="checkbox-inline tarea-info">
+
+                                    <div class="custom-checkbox font-12">
+
+                                        <input type="checkbox"
+                                               name="chkMesSig{{$index}}"
+                                               id="chkMesSig{{$index}}"
+                                               class="task-chk"
+                                               ng-click="completarTarea(tarea)"
+                                               ng-model="tarea.checked" />
+
+                                        <label for="chkMesSig{{$index}}"></label>
+
+                                    </div>
+
+                                    <span class="pl-2">
+            {{tarea.titulo}}
+        </span>
+
+                                    <span class="font-9 ml-3 label-importancia"
+                                          ng-class="{
+                  'bg-red' : tarea.importancia == 3,
+                  'bg-yellow' : tarea.importancia == 2,
+                  'bg-green' : tarea.importancia == 1
+              }">
+
+            {{getImportancia(tarea.importancia)}}
+
+        </span>
+
+                                    <span ng-if="tarea.usuariosAsignadosNombres"
+                                          class="font-10 text-muted ml-2">
+
+            Asignada a: {{tarea.usuariosAsignadosNombres}}
+
+        </span>
+
+                                </div>
+
+                                <div class="tarea-datos-derecha">
+
+                                 <span class="font-10 text-muted tarea-fecha">
+                                    {{tarea.fechaFormateada}}
+                                </span>
+                                <span class="tarea-ojo">
+
+                                  <button type="button" class="btn btn-xs btn-default" ng-if="tarea.tieneArchivos || tarea.observacion" ng-click="verDetalleTarea(tarea)"
+                                    title="Ver detalle de la tarea">
+
+                                    <i class="fa fa-eye"></i>
+
+                                </button>
+
+    </span>
+
+                                    <button type="button"
+                                            class="btn btn-xs tarea-btn-avance"
+                                            ng-class="{
+                'btn-warning': tarea.tieneAvances,
+                'btn-primary': !tarea.tieneAvances
+            }"
+                                            ng-click="abrirAvance(tarea)">
+
+                                        Avance
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                </div>
+
+            </div>
+            <!-- ======================================== -->
+            <!-- URL INTERNA -->
+            <!-- ======================================== -->
+
+            <div class="contentView"
+                 ng-show="mostrarContentURLInterna">
+
+                <div class="panel panel-default">
+
+                    <div class="panel-heading flex-content-space"
+                         data-ng-attr-style="{{
+                            colorHeaderSelected &&
+                            'background-color: ' +
+                            colorHeaderSelected +
+                            '!important' || ''
+                         }}">
+
+                        {{menuItemUrlInternaSelected}}
+
+                        <span class="glyphicon glyphicon-remove-circle"
+                              aria-hidden="true"
+                              ng-click="volverPaneles()">
+                        </span>
+
+                    </div>
+
+
+                    <div class="panel-body container-url-interna">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- RIGHT SIDEBAR -->
+        <!-- ======================================== -->
+
+        <aside class="right-sidebar-wrap sidebar-fixed">
+
+
+            <div class="bg-sidebar"
+                 ng-style="(showConversacion || showCrearConversacion)
+                           && {'height':'45%'}
+                           || {'height': '100%'}">
+
+
+                <div class="sidebar-tab font-header bg-main p-2 font-11"
+                     style="color: white">
+
+                    <ul class="flex-content-evenly list-unstyled mt-1">
+
+                        <li class="pointer"
+                            ng-click="optSelected='chat'; cerrarConversacionAlCambiarTab()">
+                            Chat
+                        </li>
+
+                        <li class="pointer"
+                            ng-click="optSelected='difusion'; cerrarConversacionAlCambiarTab()">
+                            Difusion
+                        </li>
+
+                        <li class="pointer"
+                            ng-click="optSelected='alertas'; cerrarConversacionAlCambiarTab()">
+
+                            <span ng-click="marcarNotificacionesComoLeidas()">
+                                Alertas
+                             </span>
+
+                            <span class="badge-notify-alerts-tab"
+                                  ng-if="existenNotificacionesSinLeer()">
+                            {{countNotificacionesSinLeer()}}
+                            </span>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <div class="sidenav-inner"
+                     style="overflow-y: auto;"
+                     onscroll="angular.element(this).scope().scrollChatUsuarios(this)">
+
+
+                    <div class="tab-content" >
+
+
+                        <div class="tab-pane fade active in"
+                             id="sideChatTab">
+
+
+                            <!-- BUSCADOR -->
+                            <div ng-show="optSelected=='chat'"
+                                 class="p-1">
+
+                                <input type="text"
+                                       class="form-control input-sm"
+                                       placeholder="Buscar usuario..."
+                                       ng-model="buscarUsuarioChat">
+
+                            </div>
+
+
+                            <div ng-show="optSelected=='chat'"
+                                 class="p-1 text-center">
+
+                                <button class="btn btn-xs btn-primary"
+                                        ng-click="mostrarSoloConectados = !mostrarSoloConectados">
+
+                                    {{mostrarSoloConectados
+                                    ? 'Mostrar todos'
+                                    : 'Usuarios conectados (' +
+                                    cantidadUsuariosConectados() +
+                                    ')'}}
+
+                                </button>
+
+                            </div>
+
+                            <!-- CANALES DE DIFUSION RECIBIDOS -->
+                            <!-- CANALES DE DIFUSION RECIBIDOS -->
+                            <ul class="chat-friend-list list-unstyled"
+                                ng-show="optSelected=='chat' && canalesChat.length>0">
+
+                                <li ng-repeat="canal in canalesChat"
+                                    ng-click="optSelected='difusion'; mostrarDifusion(canal)"
+                                    style="position: relative;">
+
+                                    <div class="profile-pic">
+                                        <i class="fa fa-users"
+                                           style="font-size:24px; margin-top:10px;">
+                                        </i>
+                                    </div>
+
+                                    <div class="chat-heading">
+                                        <div class="chat-name font-semi-bold font-12">
+                                            {{canal.nombre | uppercase}}
+                                        </div>
+                                    </div>
+
+                                    <!-- NOTIFICACION -->
+                                    <span class="badge badge-danger"
+                                          ng-show="canal.msjNoLeidos > 0"
+                                          style="position: absolute;
+                     right: 15px;
+                     top: 12px;">
+
+            {{canal.msjNoLeidos}}
+
+        </span>
+
+                                </li>
+                            </ul>
+                            <!-- PARTICIPANTES -->
+                            <ul class="chat-friend-list list-unstyled"
+                                ng-if="participants.length>0"
+                                ng-show="optSelected=='chat'">
+
+
+                                <li ng-class="{
+                                        'online': participant.online,
+                                        'offline': !participant.online
+                                    }"
+                                    ng-repeat="participant in participants
+                                               | filter:{nombre: buscarUsuarioChat}
+                                               | filter:filtroConectados"
+                                    ng-click="mostrarConversacion(
+                                                participant,
+                                                participant.messages
+                                              )" style="position: relative;">
+
+
+                                    <div class="profile-pic">
+
+                                        <img id="img_{{participant.username}}"
+                                             ng-src="{{participant.img}}"
+                                             onerror="this.src='imgs/default_avatar_male.png'"
+                                             class="img-circle"
+                                             alt="">
+
+                                    </div>
+
+
+                                    <div class="chat-heading">
+
+                                        <div class="chat-name font-semi-bold font-12">
+
+                                            {{participant.nombre | uppercase}}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="chat-preview" style="position: relative;">
+
+                                        <p class="font-12">
+                                            {{
+                                            participant.messages[
+                                            participant.messages.length-1
+                                            ].message
+                                            }}
+                                        </p>
+
+                                        <span class="badge badge-danger"
+                                              ng-show="participant.msjNoLeidos>0"
+                                              style="position: absolute; right: 38px; top: -11px;">
+
+                                        {{participant.msjNoLeidos}}
+
+                                    </span>
+
+                                    </div>
+
+                                </li>
+
+                            </ul>
+
+
+                            <div class="text-white text-center mt-2"
+                                 ng-if="participants.length==0"
+                                 ng-show="optSelected=='chat'">
+
+                                <small>
+                                    No hay usuarios conectados para conversar
+                                </small>
+
+                            </div>
+
+
+                            <!-- DIFUSION -->
+                            <ul class="chat-friend-list list-unstyled"
+                                ng-if="equiposDifusion.length>0"
+                                ng-show="optSelected=='difusion'">
+
+
+                                <li ng-repeat="equipo in equiposDifusion"
+                                    ng-click="mostrarDifusion(equipo)">
+
+                                    <div class="profile-pic">
+
+                                        <i class="fa fa-users"
+                                           style="font-size:24px;
+                                                  margin-top:10px;">
+                                        </i>
+
+                                    </div>
+
+
+                                    <div class="chat-heading">
+
+                                        <div class="chat-name font-semi-bold font-12">
+
+                                            {{equipo.nombre | uppercase}}
+
+                                        </div>
+
+                                    </div>
+
+                                </li>
+
+                            </ul>
+
+
+                            <div class="text-white text-center mt-2"
+                                 ng-show="optSelected=='difusion' &&
+                                          equiposDifusion.length==0">
+
+                                <small>
+                                    No hay equipos disponibles
+                                </small>
+
+                            </div>
+
+
+                            <!-- ALERTAS -->
+                            <ul class="list-unstyled"
+                                ng-show="optSelected=='alertas'">
+
+
+                                <li class="p-1 m-2 alert-warning border-radius-xs text-justify"
+                                    ng-repeat="alerta in notificaciones
+                                               | orderBy : '-vigenteDesde'">
+
+                                    <i class="fa fa-exclamation-triangle pr-1">
+                                    </i>
+
+                                    {{alerta.mensaje}}
+
+                                </li>
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- CONVERSACION -->
+            <!-- ======================================== -->
+
+            <div ng-show="showConversacion"
+                 style="height: 50%;
+                    position: relative;
+                    z-index: 10;"
+                 ng-class="(showConversacion)
+                           ? 'bg-white'
+                           : 'bg-sidebar'">
+
+
+                <div class="sidebar-header flex-space bg-blue-light font-12 font-header p-2">
+
+
+                    <span style="color: white;">
+
+                        {{conversacionActiva.nombre | uppercase}}
+
+                    </span>
+
+
+                    <span class="pointer"
+                          ng-click="showConversacion=!showConversacion;
+                                    conversacionActiva={}"
+                          style="color: white;">
+
+                        <i class="fa fa-times"></i>
+
+                    </span>
+
+                </div>
+
+
+                <div class="chat-inner"
+                     style="height: 65%">
+
+
+                    <div class="chat-items font-12"
+                         style="max-height: 200px;
+                                overflow-y: auto;">
+
+
+                        <div class="chat-item"
+                             ng-repeat="mensaje in conversacionActiva.messages"
+                             ng-class="{
+                                'right chat-main' :
+                                mensaje.username == 'you'
+                             }"
+                             id="{{mensaje.id}}">
+
+
+                            <div class="profile-pic">
+
+                                <img ng-src="{{
+                                        mensaje.username == 'you'
+                                        && myImg
+                                        || conversacionActiva.img
+                                     }}"
+                                     alt=""
+                                     class="img-circle">
+
+                            </div>
+
+
+                            <div class="chat-content">
+
+                                <div ng-if="mensaje.username == 'difusion'"
+                                     style="font-size: 11px;
+                                    font-weight: bold;
+                                    color: #337ab7;
+                                    margin-bottom: 3px;">
+
+                                    {{getNombreEmisor(mensaje.emisorIdUsuario)}}
+
+                                </div>
+                                <div class="chat-bubble"
+                                     ng-if="mensaje.tieneAdjunto != 1">
+
+                                    {{mensaje.message}}
+
+                                </div>
+
+
+                                <div class="chat-bubble"
+                                     ng-if="mensaje.tieneAdjunto == 1">
+
+                                    <a ng-href="{{
+                                            getUrlDescargaAdjunto(
+                                                mensaje.idDocumento
+                                            )
+                                        }}"
+                                       target="_blank"
+                                       style="text-decoration: underline;">
+
+                                        <i class="fa fa-paperclip"></i>
+
+                                        {{mensaje.nombreAdjunto}}
+
+                                    </a>
+
+                                </div>
+
+
+                                <div class="font-10 text-muted chat-sent">
+
+                                    {{mensaje.time}}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER CHAT -->
+                <div class="chat-footer">
+
+                    <div class="row">
+
+
+                        <div class="col-xs-8">
+
+                            <input type="text"
+                                   class="form-control input-sm"
+                                   ng-keypress="doKeyPress(
+                                        $event,
+                                        conversacionActiva
+                                   )"
+                                   ng-model="mymessage">
+
+                        </div>
+
+
+                        <div class="col-xs-2 text-center">
+
+
+                            <span class="pointer"
+                                  style="font-size: 18px;
+                                         color: #64b6e2;"
+                                  ng-click="abrirAdjunto()">
+
+                                <i class="fa fa-paperclip"></i>
+
+                            </span>
+
+
+                            <input type="file"
+                                   id="inputAdjuntoChat"
+                                   style="display:none"
+                                   onchange="
+                                     angular.element(this)
+                                            .scope()
+                                            .subirAdjuntoChat(this.files)
+                                   ">
+
+                        </div>
+
+
+                        <div class="col-xs-2 p-0">
+
+
+                            <span class="pointer"
+                                  style="font-size: 18px;
+                                         color: #64b6e2;"
+                                  ng-show="mymessage!=''"
+                                  ng-click="
+                                    conversacionActiva.idEquipo
+                                    ? sendDifusion()
+                                    : sendMessage(
+                                        conversacionActiva.username,
+                                        conversacionActiva.nombre
+                                      )
+                                  ">
+
+                                <i class="fa fa-paper-plane"></i>
+
+                            </span>
+
+
+                            <span style="font-size: 18px;
+                                         color: #c1c1c1;"
+                                  ng-show="mymessage==''">
+
+                                <i class="fa fa-paper-plane"></i>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================== -->
+            <!-- NUEVA CONVERSACION -->
+            <!-- ======================================== -->
+
+            <div ng-show="showCrearConversacion &&
+                          optSelected=='chat'"
+                 ng-class="(showCrearConversacion)
+                           ? 'bg-white'
+                           : 'bg-sidebar'"
+                 style="height: 50%">
+
+
+                <div class="sidebar-header bg-blue-light flex-space font-12 font-header p-2">
+
+
+                    <span style="color: white;">
+                        Nuevo chat
+                    </span>
+
+
+                    <span class="pointer"
+                          ng-click="
+                            showCrearConversacion=
+                            !showCrearConversacion
+                          "
+                          style="color: white;">
+
+                        <i class="fa fa-times"></i>
+
+                    </span>
+
+                </div>
+
+
+                <div class="row mt-1">
+
+
+                    <div class="col-xs-10">
+
+                        <label>
+                            Para:
+                        </label>
+
+
+                        <input type="text"
+                               class="form-control input-sm"
+                               ng-model="sendToNew"
+                               ng-change="searchParticipantes(sendToNew)">
+
+
+                        <div ng-show="
+                                resultadoSearch.length>0 &&
+                                participantSelected==null
+                             ">
+
+                            <span ng-repeat="resultado in resultadoSearch"
+                                  class="bg-main row-clickeable p-1"
+                                  ng-click="seleccionarParticipante(resultado)"
+                                  style="display: flex;">
+
+                                {{resultado.nombre | uppercase}}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row mt-1">
+
+
+                    <div class="col-xs-10">
+
+                        <label>
+                            Mensaje:
+                        </label>
+
+
+                        <input type="text"
+                               class="form-control input-sm"
+                               ng-keypress="doKeyPress(
+                                    $event,
+                                    participantSelected
+                               )"
+                               ng-model="mymessage">
+
+                    </div>
+
+
+                    <div class="col-xs-2">
+
+                        <label>
+                            &nbsp;
+                        </label>
+
+
+                        <span class="pointer"
+                              style="font-size: 18px;
+                                     color: #64b6e2;"
+                              ng-show="
+                                participantSelected &&
+                                participantSelected.online &&
+                                mymessage!=''
+                              "
+                              ng-click="
+                                sendMessage(
+                                    participantSelected.username,
+                                    participantSelected.nombre
+                                )
+                              ">
+
+                            <i class="fa fa-paper-plane"></i>
+
+                        </span>
+
+
+                        <span style="font-size: 18px;
+                                     color: #c1c1c1;"
+                              ng-show="
+                                participantSelected==null ||
+                                mymessage=='' ||
+                                !participantSelected.online
+                              ">
+
+                            <i class="fa fa-paper-plane"></i>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+
+    <!-- ======================================== -->
+    <!-- MODAL AVANCE -->
+    <!-- ======================================== -->
+
+    <div id="modalAvance"
+         class="modal fade"
+         tabindex="-1"
+         role="dialog">
+
+
+        <div class="modal-dialog">
+
+
+            <div class="modal-content">
+
+
+                <!-- HEADER -->
+                <div class="modal-header">
+
+
+                    <button type="button"
+                            class="close"
+                            ng-click="closeAvance()">
+
+                        &times;
+
+                    </button>
+
+
+                    <h4 class="modal-title">
+
+                        Agregar avance
+
+                    </h4>
+
+                </div>
+
+
+                <!-- BODY -->
+                <div class="modal-body">
+
+
+                    <form name="formAvance"
+                          novalidate>
+
+                        <!-- AVANCES EXISTENTES -->
+                        <div ng-show="avancesTarea.length > 0"
+                             style="margin-bottom: 20px;">
+
+                            <div class="row">
+                                <div class="col-sm-12">
+
+                                    <h4>
+                                        Avances anteriores
+                                    </h4>
+
+                                    <div ng-repeat="item in avancesTarea"
+                                         style="border: 1px solid #ddd;
+                        padding: 10px;
+                        margin-bottom: 10px;
+                        border-radius: 4px;">
+
+                                        <!-- FECHA -->
+                                        <div class="font-10 text-muted">
+
+                                            {{item.fecha | date:'dd/MM/yyyy HH:mm'}}
+
+                                            <span ng-if="item.usuarioNombre">- {{item.usuarioNombre}}</span>
+
+                                        </div>
+
+                                        <!-- TEXTO DEL AVANCE -->
+                                        <div style="margin-top: 5px;">
+                                            {{item.avance}}
+                                        </div>
+
+                                        <!-- ARCHIVOS -->
+                                        <div ng-show="item.archivos.length > 0"
+                                             style="margin-top: 8px;">
+
+                                            <div ng-repeat="archivo in item.archivos">
+
+                                                <a ng-href="{{getUrlDescargaArchivoAvance(archivo.id)}}"
+                                                   target="_blank"
+                                                   style="text-decoration: underline;">
+
+                                                    <i class="fa fa-paperclip"></i>
+
+                                                    {{archivo.archivoNombre}}
+
+                                                </a>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                        <!-- ======================================== -->
+                        <!-- TEXTO DEL AVANCE -->
+                        <!-- ======================================== -->
+
+                        <div class="row separarRow">
+
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Avance:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-7">
+
+                                <textarea class="form-control"
+                                          name="avance"
+                                          ng-model="avance.avance"
+                                          rows="5"
+                                          maxlength="1000"
+                                          required>
+                                </textarea>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ======================================== -->
+                        <!-- ARCHIVOS -->
+                        <!-- ======================================== -->
+
+                        <div class="row separarRow">
+
+
+                            <div class="col-sm-4 text-right">
+
+                                <label>
+                                    Archivos:
+                                </label>
+
+                            </div>
+
+
+                            <div class="col-sm-7">
+
+
+                                <!-- BOTON VISIBLE -->
+                                <button type="button"
+                                        class="btn btn-default"
+                                        ng-click="seleccionarArchivosAvance()">
+
+                                    <i class="fa fa-paperclip"></i>
+
+                                    Agregar archivos
+
+                                </button>
+
+
+                                <!-- INPUT REAL OCULTO -->
+                                <input type="file"
+                                       id="archivoAvance"
+                                       name="archivoAvance"
+                                       multiple
+                                       style="display:none;"
+                                       onchange="
+                                           angular.element(this)
+                                                  .scope()
+                                                  .agregarArchivosAvance(
+                                                      this.files
+                                                  )
+                                       ">
+
+
+                                <!-- LISTA DE ARCHIVOS SELECCIONADOS -->
+                                <div class="archivos-avance-lista"
+                                     ng-show="archivosAvance.length > 0">
+
+
+                                    <div class="archivo-avance-item"
+                                         ng-repeat="archivo in archivosAvance">
+
+                                        <i class="fa fa-paperclip"></i>
+
+                                        {{archivo.name}}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- SIN ARCHIVOS -->
+                                <div ng-show="archivosAvance.length == 0"
+                                     class="font-10 text-muted"
+                                     style="margin-top: 7px;">
+
+                                    No hay archivos agregados.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ======================================== -->
+                        <!-- BOTONES -->
+                        <!-- ======================================== -->
+
+                        <div class="row">
+
+
+                            <div class="col-sm-12 text-right">
+
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        ng-click="closeAvance()">
+
+                                    Cancelar
+
+                                </button>
+
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        ng-click="guardarAvance()"
+                                        ng-disabled="formAvance.$invalid">
+
+                                    Guardar
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FIN MODAL AVANCE -->
+
+        <!-- ======================================== -->
+        <!-- MODAL DETALLE TAREA -->
+        <!-- ======================================== -->
+
+        <div id="modalDetalleTarea"
+             class="modal fade"
+             tabindex="-1"
+             role="dialog">
+
+            <div class="modal-dialog">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <button type="button"
+                                class="close"
+                                ng-click="cerrarDetalleTarea()">
+                            &times;
+                        </button>
+
+                        <h4 class="modal-title">
+                            Detalle de la tarea
+                        </h4>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="row separarRow"
+                             ng-show="tareaDetalle.observacion">
+
+                            <div class="col-sm-4 text-right">
+                                <label>Observación:</label>
+                            </div>
+
+                            <div class="col-sm-7">
+                                {{tareaDetalle.observacion}}
+                            </div>
+
+                        </div>
+
+                        <div class="row separarRow"
+                             ng-show="archivosDetalleTarea.length > 0">
+
+                            <div class="col-sm-4 text-right">
+                                <label>Archivos:</label>
+                            </div>
+
+                            <div class="col-sm-7">
+
+                                <div ng-repeat="archivo in archivosDetalleTarea"
+                                     style="margin-bottom: 6px;">
+
+                                    <a ng-href="{{getUrlDescargaArchivoTarea(archivo.id)}}"
+                                       target="_blank"
+                                       style="text-decoration: underline;">
+
+                                        <i class="fa fa-paperclip"></i>
+                                        {{archivo.archivoNombre}}
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                ng-click="cerrarDetalleTarea()">
+
+                            Cerrar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FIN MODAL DETALLE TAREA -->
+
+</div>

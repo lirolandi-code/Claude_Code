@@ -1,0 +1,73 @@
+<modal visible="modal.showModalAlta">
+    <modal-header title="Nuevo Portal"></modal-header>
+    <modal-body>
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form>
+                        <div class="form-group row form-inline">
+                            <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                            <input type="text" ng-model="model.nombre" class="form-control" id="nombre" ng-change="validarLength('nombre', 20)">
+                            <span class="alertError" ng-show="error.nombre">Máx. 20 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Descripción</label>
+                            <input type="text" ng-model="model.descripcion" class="form-control" id="descripcion" ng-change="validarLength('descripcion', 100)">
+                            <span class="alertError" ng-show="error.descripcion">Máx. 100 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="FileImagen" class="col-sm-4 col-form-label">Ícono</label>
+                            <div class="col-sm-8 pl-0 eq-elegir-icono">
+                                <div class="eq-icono-actual">
+                                    <span class="pi {{eqColorPortal(model.nombre)}} {{eqImagenPortal(model) ? 'con-imagen' : ''}}">
+                                        <span eq-icono="eqIconoPortal(model.nombre)"></span>
+                                        <img ng-if="eqImagenPortal(model)" ng-src="{{eqImagenPortal(model)}}" alt=""
+                                             onerror="this.parentNode.className=this.parentNode.className.replace('con-imagen','');this.parentNode.removeChild(this)">
+                                    </span>
+                                    <input type="text" ng-model="model.fileImagen" class="form-control" id="FileImagen"
+                                           placeholder="portal-legajos.svg" ng-change="validarLength('fileImagen', 100)">
+                                </div>
+                                <span class="alertError" ng-show="error.fileImagen">Máx. 100 caracteres</span>
+                                <small class="help-block">Elija uno de la lista, o escriba el nombre de otra imagen subida a la carpeta /Images del servidor. Si queda vacío, se usa un ícono según el nombre del portal.</small>
+                                <div class="eq-catalogo-iconos">
+                                    <button type="button" ng-repeat="ic in eqCatalogoIconos"
+                                            class="pi {{eqColorPortal(ic.nombre)}}"
+                                            ng-class="{'activo': model.fileImagen == ic.archivo}"
+                                            ng-click="model.fileImagen = ic.archivo"
+                                            title="{{ic.nombre}} ({{ic.archivo}})">
+                                        <span eq-icono="eqIconoPortal(ic.nombre)"></span>
+                                        <img ng-src="{{eqRutaImagen(ic.archivo)}}" alt="{{ic.nombre}}"
+                                             onerror="this.parentNode.className+=' falta';this.parentNode.removeChild(this)">
+                                    </button>
+                                </div>
+                                <small class="eq-catalogo-aviso">Algunos íconos no se encontraron (se muestra el ícono automático). Revise que la carpeta imgs/portales esté en el sistema.</small>
+                            </div>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="estado" class="col-sm-4 col-form-label">Estado</label>
+                            <select class="form-control" ng-model="model.activo" style="width: 175px;">
+                                <option ng-selected="model.activo == 'A'" value="A">Activo</option>
+                                <option ng-selected="model.activo == 'I'" value="I">Inactivo</option>
+                            </select>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="paneles" class="col-sm-4 col-form-label">Paneles</label>
+                            <div class="col-sm-8 pl-0">
+                                <div class="row pb-1" ng-repeat="panel in paneles">
+                                    <label class="switch-toggle">
+                                        <input type="checkbox" ng-model="panel.checked">
+                                        <span></span>
+                                        <span>{{panel.nombre}}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </modal-body>
+    <modal-footer>
+        <button class="btn btn-primary" ng-click="saveModel()">Guardar</button>
+    </modal-footer>
+</modal>

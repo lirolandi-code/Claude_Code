@@ -1,0 +1,80 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Definir Cierre de Liquidación
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body ficha">
+            <strong>Empresa: </strong><span>{{model.empresa.text}}</span><br>
+            <strong>Descripción: </strong><span>{{model.descrip.text}}</span>
+        </div>
+        <hr class="divison">
+        <div class="ml-2" style="font-size: xx-large;" ng-if="mostrarMensajeOperacionExitosa==true">
+            Su operación se realizó con éxito
+        </div>
+        <form name="myForm" class="separarForm form-horizontal" ng-class="{'soloVista': puedeEditar == false}">
+            <div class="container">
+                <div class="row form-group">
+                    <div class="col-sm-10">
+                        <label for="transferir" class="control-label"><input type="checkbox" name="transferir" ng-model="transferirBase" ng-checked="model.transferirBase.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('transferirBase')">&nbsp;Transferir Datos a la Base</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="actualizarHistoria" class="control-label"><input type="checkbox" name="actualizarHistoria" ng-model="actualizarHistoria" ng-checked="model.actualizarHistoria.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('actualizarHistoria')">&nbsp;Actualizar Historia de Liquidación</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="actualizarGanancias" class="control-label"><input type="checkbox" name="actualizarGanancias" ng-model="actualizarGanancias" ng-checked="model.actualizarGanancias.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('actualizarGanancias')">&nbsp;Actualizar Acum. de Impuesto a las Ganancias (Mensual)</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="ejecutarU44" class="control-label"><input type="checkbox" name="ejecutarU44" ng-model="ejecutarU44" ng-checked="model.ejecutarU44.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('ejecutarU44')">&nbsp;Ejecutar Procesos Definidos para U-44</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="actualizarMejorRem" class="control-label"><input type="checkbox" name="actualizarMejorRem" ng-model="actualizarMejorRem" ng-checked="model.actualizarMejorRem.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('actualizarMejorRem')">&nbsp;Actualizar Mejor Remuneración</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="depurarVariables" class="control-label"><input type="checkbox" name="depurarVariables" ng-model="depurarVariables" ng-checked="model.depurarVariables.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('depurarVariables')">&nbsp;Depurar Movimientos Variables</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="salvarLiquidacion" class="control-label"><input type="checkbox" name="salvarLiquidacion" ng-model="salvarLiquidacion" ng-checked="model.salvarLiquidacion.text=='*SI'" ng-disabled="!permiteEditar" ng-change="onchangeCheck('salvarLiquidacion')">&nbsp;Salvar la Liquidación en Medio Magnético</label>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-primary" ng-click="doBackToList()">Salir</button>
+                    <button type="button" id="saveButton" class="btn btn-primary" ng-click="saveForm()">Confirmar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Modal -->
+<!-- <div class="modal fade" id="confirmModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="reconfirmar=false" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Atencion</h4>
+            </div>
+            <div class="modal-body">
+                <p ng-if="!reconfirmar">¿Esta seguro que desea Cerrar liquidación?</p>
+                <p ng-if="reconfirmar">¿Confirma Cerrar liquidación?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="reconfirmar=false" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" ng-if="!reconfirmar" ng-click="confirmReconfirmar()">Continuar</button>
+                <button type="button" class="btn btn-primary" ng-if="reconfirmar" ng-click="saveForm()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div> -->

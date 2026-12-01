@@ -1,0 +1,20 @@
+<modal visible="modal.showDialogAltaOEdicion" on-hide="modal.showDialogAltaOEdicion = false">
+    <modal-header title="{{modal.tipoDialog + ' ' + modal.titulo}}"></modal-header>
+    <modal-body>
+        <form name="formDialog" novalidate>
+            <div class="row vertical-align-row" ng-repeat="campo in modal.campos" style="padding-bottom: 5px;">
+                <div class="col-sm-3 text-right">
+                    <label for="{{campo.label}}">{{campo.label}}: </label>
+                </div>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" name="campo{{$index}}" maxlength="{{campo.maxlength}}" ng-model="campo.value" ng-required="{{campo.required}}" ng-init="focusElement()">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12 text-right">
+                    <button class="btn btn-primary" ng-disabled="formDialog.$invalid" ng-click="doAccion(modal.id, modal.campos, modal.tipoDialog)">Guardar</button>
+                </div>
+            </div>
+        </form>
+    </modal-body>
+</modal>

@@ -1,0 +1,70 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        {{nombreMenu}}
+        <span ng-show="CommonUtility.getTypeConnection()!='cors'" class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+    </div>
+    <div class="panel-body ficha">
+        <div class="media">
+            <div class="media-left media-left">
+                <a href="#">
+                    <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                    <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                </a>
+            </div>
+            <div class="media-body">
+                <input type="file" onchange="angular.element(this).scope().uploadedFileFotoPerfil(this)" class="media-heading" ng-if="admFotoGap()" accept="image/*">
+                <h5 class="media-heading"><strong class="text-primary">{{agente}}</strong></h5>
+                <h6>Legajo: <strong>{{legajo}}</strong> </h6>
+            </div>
+        </div>
+        <button ng-show="puedeAlta" type="button" class="btn btn-primary pull-right m-1" ng-click="doAlta()" data-toggle="tooltip" title="Alta">Crear</button>
+    </div>
+    <div class="panel-body">
+        <!-- Table -->
+        <div class="table-responsive panel panel-default">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="deleteMultiple()" ng-class="{'disabled-span': isDisabled() == true}"></span>
+                        </th>
+                        <th ng-repeat="columna in model.getColumnas()">{{columna | capitalize}}</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="fields in model.getListado()">
+                        <th scope="row">
+                            <input type="checkbox" ng-model="fields.isSelected">
+                        </th>
+                        <td ng-repeat="field in fields" ng-if="$index>0">{{field.text}}</td>
+                        <td>
+                            <span class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="doSelect(fields[0])" title="Seleccionar"></span>&nbsp;
+                            <span ng-show="puedeBorrar" class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDelete(fields[0])" title="Eliminar"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <button type="button" class="btn btn-primary" ng-click="doFormBack()">Volver</button>
+</div>
+<div ng-include="deleteTemplate"></div>

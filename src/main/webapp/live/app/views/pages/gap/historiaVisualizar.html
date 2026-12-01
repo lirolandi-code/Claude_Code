@@ -1,0 +1,39 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Datos Básicos Liquidación
+        <span ng-show="CommonUtility.getTypeConnection()!='cors'" class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+    </div>
+    <div class="panel-body ficha">
+        <div class="media">
+            <div class="media-left media-left">
+                <a href="#">
+                    <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                    <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                </a>
+            </div>
+            <div class="media-body">
+                <h5 class="media-heading"><strong class="text-primary">{{datosAgente[0].text}}</strong></h5>
+                <h6>Legajo: <strong>{{datosAgente[1].text}}</strong> </h6>
+            </div>
+        </div>
+    </div>
+    <hr class="divison">
+    <!-- <div>
+          <ul class="list-group" style="padding-top: 15px; padding-left: 15px; padding-right: 15px;">
+              <li class="list-group-item" ng-repeat="fila in model.getListado()">
+                  <span ng-repeat="dato in fila">{{dato.text}}&nbsp;</span>
+              </li>
+          </ul>
+        </div> -->
+    <div class="row form-group pt-2" ng-repeat="fila in model.getListado()" style="padding-top: 15px;">
+        <div class="col-sm-2" style="text-align: right;">
+            <label for="concepto" class="control-label ">{{fila[0].text}}</label>
+        </div>
+        <div class="col-sm-5">
+            <span ng-repeat="dato in fila" ng-if="$index > 0">{{dato.text}}&nbsp;</span>
+        </div>
+    </div>
+    <button type="button" class="btn btn-primary" ng-click="visualizarBack()">Previo</button>
+    <button type="button" class="btn btn-primary" ng-if="btnNext == 'true'" ng-click="visualizarNext()">Siguiente</button>
+</div>

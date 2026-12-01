@@ -1,0 +1,75 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Novedades Sin Firmar
+        <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPaneles()"></span>
+    </div>
+    <div class="panel-body">
+        <div class="form-group row form-inline">
+            <div class="col-lg-6 pl-0">
+                <div class="input-group" ng-repeat="campoBusqueda in model.getCamposBusqueda()">
+                    <input type="text" ng-model="campoBusqueda.value" class="form-control" placeholder="{{campoBusqueda.name}}" ng-keyup="search(campoBusqueda,$event)">
+                    <span class="input-group-btn">
+                    <button class="btn btn-default" ng-click="showLookUp(campoBusqueda)" type="button">Buscar</button>
+                  </span>
+                </div>
+                <!-- /input-group -->
+            </div>
+            <!-- /.col-lg-6 -->
+        </div>
+    </div>
+
+    <div class="panel-body">
+        <div class="table-responsive panel panel-default">
+            <!-- Table -->
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDeleteMultiple()" ng-class="{'disabled-span': isDisabled() == true}"></span>
+                        </th>
+                        <th>Dependencia</th>
+                        <th>Novedad</th>
+                        <th>Documento</th>
+                        <th>Apellido y Nombre</th>
+                        <th>Fecha</th>
+                        <th>Cargó</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="novedadSinFirmar in model.getListado()">
+                        <th scope="row">
+                            <input type="checkbox" ng-model="novedadSinFirmar.isSelected">
+                        </th>
+                        <td>{{novedadSinFirmar[1]["text"]}}</td>
+                        <td>{{novedadSinFirmar[2]["text"]}}</td>
+                        <td>{{novedadSinFirmar[3]["text"]}}</td>
+                        <td>{{novedadSinFirmar[4]["text"]}}</td>
+                        <td>{{novedadSinFirmar[5]["text"]}}</td>
+                        <td>{{novedadSinFirmar[6]["text"]}}</td>
+                        <td> <span class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="doView(novedadSinFirmar[0])"></span> &nbsp;<span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showConfirmDelete(novedadSinFirmar[0])"></span>                            </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()" ng-disabled="!model.hasPrevious()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Next" ng-click="model.next()" ng-disabled="!model.hasNext()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+<div ng-include="showModelTemplate"></div>
+<div ng-include="deleteTemplate"></div>

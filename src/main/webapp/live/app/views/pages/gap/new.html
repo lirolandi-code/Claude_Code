@@ -1,0 +1,113 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space"
+            data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Nuevo
+            <span ng-show="CommonUtility.getTypeConnection()!='cors'" class="glyphicon glyphicon-remove-circle"
+                aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body ficha" ng-if="agente">
+            <div class="media">
+                <div class="media-left">
+                    <a href="#">
+                        <img class="media-object" src="imgs/default_avatar_male.png" alt="..."
+                            ng-if="legajoTieneFoto==false">
+                        <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto"
+                            onerror="this.src='imgs/default_avatar_male.png'">
+                    </a>
+                </div>
+                <div class="media-body">
+                    <h5 class="media-heading"><strong class="text-primary">{{agente}}</strong></h5>
+                    <h6>Legajo: <strong>{{legajo}}</strong> </h6>
+                </div>
+            </div>
+        </div>
+        <hr class="divison">
+        <div class="panel-body">
+            <form class="separarForm form-horizontal">
+                <div ng-repeat="campo in model.getData() track by $index">
+                    <div class="form-group row form-inline"
+                        ng-if="campo.type=='inputWithSearch'||campo.type=='input'&& campo.tipoDato!='Documento'&&campo.tipoDato!='Memo'">
+                        <label for="exampleInputEmail1" class="col-sm-2 control-label">{{campo.text}} :</label>
+                        <div class="col-sm-5">
+                            <div class="row row-form-vertical-center">
+                                <input type="text " ng-model="campo.value " class="form-control" id="exampleInputEmail1"
+                                    aria-describedby="emailHelp " maxlength="{{campo.length}}"
+                                    style="width:{{(campo.tipoDato!='Alfanumerico')?getTamanioInputNumerico(campo):getTamanioInputAlfanumerico(campo)}}"
+                                    ng-blur="getDescripcion(campo,$event)">
+
+                                <span ng-if="campo.type=='inputWithSearch'" class="glyphicon glyphicon-search"
+                                    aria-hidden="true" ng-click="showLookUp(campo)" style="margin-left: 15px"></span>
+                                <span
+                                    style="color: black;font-weight: bold;margin-left: 10px">{{campo.descripcion}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.tipoDato=='Memo'">
+                        <label for="memo" class="col-sm-2 control-label">{{campo.text.substring(2)}} :</label>
+                        <div class="col-sm-5">
+                            <textarea ng-model="campo.value" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.type=='Label'">
+                        <label class="col-sm-3 control-label">{{campo.text}}</label>
+                        <div class="col-sm-5">
+                            <input type="text" ng-model="campo.value" class="form-control" disabled
+                                style="width:{{(campo.length<10)?'155px':'100%'}}">
+
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.type=='porcentaje'">
+                        <label for="exampleInputEmail1" class="col-sm-2 col-form-label ">{{campo.text}} :</label>
+                        <div class="col-sm-5">
+                            <div class="row row-form-vertical-center">
+                                <input type="text" class="form-control" ng-model="campo.value"
+                                    maxlength="{{campo.length}}" maxlength="{{campo.length}}">
+                                <input type="text" class="form-control" ng-model="model.getData()[$index+1].value"
+                                    maxlength="{{campo.length}}">
+                                <input type="text" class="form-control" ng-model="model.getData()[$index+2].value"
+                                    maxlength="{{campo.length}}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.type=='fecha'">
+                        <label for="exampleInputEmail1" class="col-sm-2 control-label">{{campo.text}} :</label>
+                        <div class="col-sm-5">
+                            <input class="form-control" type="date" ng-model="campo.value"
+                                ng-init="getDate($index,campo);" style="width:{{(campo.length<10)?'155px':'100%'}}">
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.tipoDato=='Documento'">
+                        <label for="archivo" class="col-sm-2 control-label">{{campo.text.substring(2)}} :</label>
+                        <div class="col-sm-5">
+                            <input type="file" file-input="campo.value"
+                                onchange="angular.element(this).scope().uploadedFile(this) " class="form-control">
+                        </div>
+                        <div class="col-sm-5">
+                            <a href=" " ng-click="openFile(campo.value, campo.id)" class=" " ng-if="campo.value !=='' "
+                                style="margin-left: 10px; ">{{campo.value}}</a>
+                        </div>
+                        <div class="col-sm-5">
+                            <span ng-click="deleteFile(campo)" class="glyphicon glyphicon-remove" aria-hidden="true"
+                                ng-if="campo.value !=='' " style="margin-left: 10px;"></span>
+                        </div>
+                    </div>
+                    <div class="form-group" ng-if="campo.tipoDato=='Documento'">
+                        <label for="descripcion" class="col-sm-2 control-label">Descripcion :</label>
+                        <div class="col-sm-5">
+                            <textarea ng-model="campo.descripcion " class="form-control"
+                                ng-disabled="campo.id=='0'"></textarea>
+                        </div>
+                    </div>
+                    <button type="button" ng-if="campo.type=='hasNext'" class="btn btn-primary "
+                        ng-click="doFormBack()">Previo</button>
+                    <button type="button" class="btn btn-primary" ng-if="campo.type=='hasNext' && campo.value==true"
+                        ng-click="doGetNextSaveForm() ">Siguiente</button>
+                    <button type="button" class="btn btn-primary" ng-if="campo.type=='hasNext' && campo.value==false"
+                        ng-click="saveForm() ">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

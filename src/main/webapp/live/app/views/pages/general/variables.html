@@ -1,0 +1,59 @@
+<div growl></div>
+<div class="panel panel-default mt-2">
+    <!-- Default panel contents -->
+    <div class="panel-heading p-2" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Variables de Configuración
+        <button type="button" class="btn btn-primary pull-right" ng-click="showNuevaVariable()">Crear</button>
+    </div>
+    <div class="panel-body">
+        <!-- Table -->
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="variable in variables">
+                    <td>
+                        <span>{{variable["id"]}}</span>
+                    </td>
+                    <td style="max-width: 300px;">
+                        <span>{{variable["nombre"]}}</span>
+                    </td>
+                    <td>
+                        <span>{{variable["descripcion"]}}</span>
+                    </td>
+                    <td>
+                        <span>{{variable["valor"]}}</span>
+                    </td>
+                    <td>
+                        <span class="glyphicon glyphicon-pencil" aria-hidden="true" ng-click="showEdicionVariable(variable)" title="Editar"></span>&nbsp;
+                        <span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showEliminarVariable(variable['id'], variable['nombre'])" title="Suprimir"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- <div class="panel-footer" style="margin-bottom: 15px;">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li>
+                        <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                    </li>
+                    <li>
+                        <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                    </li>
+                </ul>
+            </nav>
+        </div> -->
+    </div>
+</div>
+<div ng-include="deleteTemplate"></div>
+<div ng-include="dialogTemplate"></div>

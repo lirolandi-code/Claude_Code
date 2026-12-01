@@ -1,0 +1,423 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading flex-content-space p-2"
+        data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Liquidaciones
+        <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPaneles()"></span>
+    </div>
+
+    <div class="flex-content-space bg-yellow-light mt-2 p-2" ng-if="valoracionEnCurso!=null">
+        <p class="m-0">
+            <i class="fa fa-exclamation-triangle mr-2"></i>
+            {{valoracionEnCurso.mensaje}}
+        </p>
+    </div>
+
+    <div class="panel-body">
+        <div class="row">
+            <!-- Filters -->
+            <div class="col-sm-12 col-md-3 pl-0 flex-column">
+                <button type="button" class="btn btn-primary mb-2" ng-click="doAlta()">Crear Nueva</button>
+                <div class="panel panel-filter" ng-init="empresaShow=true">
+                    <div class="panel-heading flex-content-space p-2">
+                        Empresa
+                        <i class="fa pointer" ng-click="empresaShow=!empresaShow"
+                            ng-class="{'fa-chevron-down' : empresaShow, 'fa-chevron-up' : !empresaShow}"></i>
+                    </div>
+                    <div class="panel-body" ng-show="empresaShow">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" class="form-control input-sm" placeholder="{{empresaSeleccionada}}"
+                                    disabled>
+                                <span class="input-group-addon" ng-click="showLookUpEmpresa()"><span
+                                        class="glyphicon glyphicon-search"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-filter" ng-init="tipoShow=true">
+                    <div class="panel-heading flex-content-space p-2">
+                        Tipo
+                        <i class="fa pointer" ng-click="tipoShow=!tipoShow"
+                            ng-class="{'fa-chevron-down' : tipoShow, 'fa-chevron-up' : !tipoShow}"></i>
+                    </div>
+                    <div class="panel-body p-1" ng-show="tipoShow">
+                        <label><input type="radio" name="tipo" ng-click="cambiarTipo('normales')"
+                                ng-disabled="tipo=='normales'" ng-checked="tipo=='normales'"> Normales</label><br>
+                        <label><input type="radio" name="tipo" ng-click="cambiarTipo('especiales')"
+                                ng-disabled="tipo=='especiales'" ng-checked="tipo=='especiales'"> Especiales</label>
+                    </div>
+                </div>
+                <div class="panel panel-filter" ng-init="estadoShow=true">
+                    <div class="panel-heading flex-content-space p-2">
+                        Estado
+                        <i class="fa pointer" ng-click="estadoShow=!estadoShow"
+                            ng-class="{'fa-chevron-down' : estadoShow, 'fa-chevron-up' : !estadoShow}"></i>
+                    </div>
+                    <div class="panel-body p-1" ng-show="estadoShow">
+                        <label><input type="radio" name="estado" ng-click="cambiarEstado('abierta')"
+                                ng-disabled="estado=='abierta'" ng-checked="estado=='abierta'"> Abiertas /
+                            Valorizadas</label><br>
+                        <label><input type="radio" name="estado" ng-click="cambiarEstado('cerrada')"
+                                ng-disabled="estado=='cerrada'" ng-checked="estado=='cerrada'"> Cerradas /
+                            Transferidas</label>
+                    </div>
+                </div>
+            </div>
+            <!-- Listado -->
+            <div class="col-sm-12 col-md-9 p-0">
+                <div class="mb-1 flex-h-start">
+                    <small class="bullet">
+                        <i class="fa fa-tag"></i>
+                        {{empresaSeleccionada}}
+                    </small>
+                    <small class="bullet ml-1">
+                        <i class="fa fa-tag"></i>
+                        {{(tipo=='normales') ? 'Normales' : 'Especiales'}}
+                    </small>
+                    <small class="bullet ml-1">
+                        <i class="fa fa-tag"></i>
+                        {{(estado=='abierta') ? 'Abiertas' : 'Cerradas'}}
+                    </small>
+                </div>
+
+                <div class="row container-liquidacion" ng-repeat="liquidacion in liquidacionesPaginadas">                    <div class="col-md-6 col-sm-12 pl-0">
+                        <div class="row">
+                            <div class="col-md-3 col-sm-12 flex-h-center mb-1">
+                                <div class="single-chart pointer" ng-if="liquidacion.estado.porcAvance"
+                                    ng-click="showWorkflow(liquidacion)">
+                                    <svg viewBox="0 0 36 36" class="circular-chart blue">
+                                        <path class="circle-bg" d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path class="circle" stroke-dasharray="{{liquidacion.estado.porcAvance}}, 100"
+                                            d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <text x="18" y="20.35"
+                                            class="percentage">{{liquidacion.estado.porcAvance}}%</text>
+                                    </svg>
+                                </div>
+                                <div class="single-chart pointer" ng-if="!liquidacion.estado.porcAvance"
+                                    ng-click="showWorkflow(liquidacion)">
+                                    <svg viewBox="0 0 36 36" class="circular-chart gray">
+                                        <path class="circle-bg" d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path class="circle" stroke-dasharray="{{liquidacion.estado.porcAvance}}, 100"
+                                            d="M18 2.0845
+                                            a 15.9155 15.9155 0 0 1 0 31.831
+                                            a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <text x="18" y="20.35" class="percentage"
+                                            style="color: #dbdbdb !important;">0%</text>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 d-flex flex-column-start p-0 mb-1">
+                                <!-- empresa -->
+                                <strong class="font-14">{{ empresaSeleccionada }}</strong>
+                                <!-- descripcion -->
+                                <span>{{ liquidacion.habdes | uppercase }}</span>
+                                <!-- periodo -->
+                                <i><strong>Período: </strong><span>{{liquidacion.harmes}}/{{liquidacion['habaño'] }}</span></i>
+                                <!-- proceso -->
+                                <!-- codigo -->
+                                <i><strong>Código: </strong><span>{{liquidacion.habtip}}{{liquidacion.habemp}}{{liquidacion.habsec}}{{liquidacion.habpro}}</span></i>
+                            </div>
+                            <div class="col-md-3 col-sm-12 d-flex flex-column-center pr-0">
+                                <!-- estado -->
+                                <strong ng-class="{
+                                    'tag-red-light'  : liquidacion['habest'] == 'C',
+                                    'tag-blue'       : liquidacion['habest'] == 'V',
+                                    'tag-green-light': liquidacion['habest'] != 'C' && liquidacion['HABEST'] != 'V'
+                                    }" style="min-width: 85px">
+                                    {{
+                                    liquidacion['habest'] == 'C' ? 'CERRADA' :
+                                    liquidacion['habest'] == 'A' ? 'ABIERTA' :
+                                    liquidacion['habest'] == 'V' ? 'VALORIZADA' :
+                                    ''
+                                    }}
+
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="row" ng-if="liquidacion.estado.estado">
+                            <div class="col-md-9 col-sm-12 flex-h-center">
+                                <!-- estado proceso -->
+                                <span class="tag-yellow" style="min-width: 100px">
+                                    <i class="fa fa-exclamation-triangle mr-1"></i>
+                                    {{ liquidacion.estado.estado | uppercase }}
+                                </span>
+                            </div>
+                            <div class="col-md-3 col-sm-12">
+                                <!-- d.none -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-12 flex-wrap pr-0">
+                        <!-- acciones -->
+
+                        <div class="flex-wrap">
+                            <div class="mr-1 quick-link " ng-if="puedeEditar(liquidacion.habest) "
+                                 ng-click="doEditar(liquidacion) ">
+                                <i class="fa fa-hand-point-up "></i><small>Editar</small>
+                            </div>
+                            <div class="mr-1 quick-link " ng-click="doVisualizar(liquidacion) ">
+                                <i class="fa fa-eye "></i><small>Visualizar</small>
+                            </div>
+                            <div class="mr-1 quick-link " ng-if="puedeConsultar(liquidacion.habest) "
+                                 ng-click="doConsulta(liquidacion) ">
+                                <i class="fa fa-search "></i><small>Consulta</small>
+                            </div>
+                            <div class="mr-1 quick-link " ng-if="puedeMovimientos(liquidacion.habest) "
+                                 ng-click="doGetLegajos(liquidacion) ">
+                                <i class="fa fa-exchange-alt "></i><small>Movimientos</small>
+                            </div>
+                            <div class="mr-1 quick-link "
+                                 ng-if="puedeValorizar(liquidacion.habest) && !valoracionEnCurso"
+                                 ng-click="doValorizar(liquidacion, liquidacion[4][ 'text']) ">
+                                <i class="fa fa-check-square "></i><small>Valorizar</small>
+                            </div>
+                            <div class="mr-1 quick-link "
+                                 ng-if="puedeCerrar(liquidacion.habest) && liquidacion.permiteCerrar"
+                                 ng-click="doCierre(liquidacion) ">
+                                <i class="fa fa-power-off "></i><small>Cierre</small>
+                            </div>
+                            <!-- <div class="mr-1 quick-link " ng-click="doReliquidar(liquidacion[0]) ">
+                                <i class="glyphicon glyphicon-arrow-right "></i><small>Reliquidar</small>>
+                            </div> -->
+                            <div class="mr-1 quick-link contextual"
+                                 ng-click="setCodigoLiquidacionSeleccionada(liquidacion) ">
+                                <i class="fa fa-list-ul"></i><small>Más</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <nav aria-label="Page navigation" ng-if="liquidaciones.length > 0">
+                    <ul class="pagination m-0">
+                        <li ng-class="{disabled: paginaActual === 1}">
+                            <a href="" aria-label="Previous" ng-click="prevPagina()">
+                                <span aria-hidden="true">Previo</span>
+                            </a>
+                        </li>
+
+                        <li class="disabled">
+                            <a href="">
+                                Página {{paginaActual}} de {{totalPaginas()}}
+                            </a>
+                        </li>
+
+                        <li ng-class="{disabled: paginaActual === totalPaginas()}">
+                            <a href="" aria-label="Next" ng-click="nextPagina()">
+                                <span aria-hidden="true">Siguiente</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div ng-include="showListadoEspecial"></div>
+<div ng-include="deleteTemplate"></div>
+
+<!-- Modal Alert -->
+<div class="modal fade" id="alertModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Atencion</h4>
+            </div>
+            <div class="modal-body">
+                <p>{{valoracionEnCurso.mensaje}}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirm -->
+<div class="modal fade" id="confirmModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Atencion</h4>
+            </div>
+            <div class="modal-body">
+                <p>Se procesara nuevamente la liquidación, ¿desea continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary"
+                    ng-click="doValorizar(liquidacionSelected, 'Valorizada')">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Workflow -->
+<div class="modal fade" id="workflowModal" role="dialog">
+    <div class="modal-dialog" style="width: 700px;">
+        <div class="modal-content" ng-show="equipoTarea.length == 0">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="closeWorkflow()">&times;</button>
+                <h4 class="modal-title">Liquidación {{liquidacion.codigo}}: Tareas</h4>
+            </div>
+            <div class="modal-body">
+                <div class="panel-body content-tareas">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="row form-group flex-v-center">
+                                <div class="col-sm-2">
+                                    <label for="nivel" class="control-label">Tipo:</label>
+                                </div>
+                                <div class="col-sm-5">
+                                    <select class="form-control" ng-model="tipoTareas" style="width: 240px"
+                                        ng-change="changeTipo(tipoTareas)">
+                                        <option ng-repeat="tipo in tiposLiquidacion" value="{{tipo.id}}">
+                                            {{tipo.descripcion}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 d-flex"
+                            style="justify-content: flex-end; flex-direction: column; align-items: flex-end;">
+                            <i class="fa fa-lg fa-trash pointer" data-toggle="modal" data-target="#confirmDelete"
+                                ng-show="tipoTareas"></i>
+                            <span class="font-9 label-importancia bg-red mt-2"
+                                ng-if="isLiquidacionCerrada() && tipoTareas">Liquidación terminada</span>
+                        </div>
+                    </div>
+                    <div class="app-scrollable-content">
+                        <ul class="task-items list-unstyled">
+                            <li class="task-item flex-v-center p-1"
+                                ng-repeat="tarea in workflow | orderBy:'liquidacionTarea.posicion'">
+                                <input type="checkbox" name="chk{{$index}}" id="chk{{$index}}" class="task-chk mr-1"
+                                    ng-model="tarea.checked" ng-checked="tarea.estado=='C'"
+                                    ng-click="changeTarea(tarea)" />
+                                <span ng-if="!tarea.liquidacionTarea.url || tarea.estado=='C'"
+                                    style="width: 60%;">{{tarea.liquidacionTarea.descripcion}}</span>
+                                <a ng-if="tarea.liquidacionTarea.url && tarea.estado!='C'"
+                                    href="{{tarea.liquidacionTarea.url}}" target="_blank"
+                                    style="width: 60%;">{{tarea.liquidacionTarea.descripcion}}</a>
+
+                                <ul class="task-action list-unstyled" style="width: 30%; top: 0">
+                                    <li class="tooltip-gray">
+                                        <input type="date" ng-model="tarea.fecha" ng-change="insertEvento(tarea)"
+                                            ng-model-options="{ debounce: 700 }" ng-if="tarea.estado!='C'"
+                                            class="form-control" style="width: 140px; height: 25px; font-size: 10px;">
+                                    </li>
+                                    <li ng-if="tarea.estado!='C' && tarea.fechaEvento!=null">
+                                        <i class="fa fa-users pointer" ng-click="showEquipo(tarea)"></i>
+                                    </li>
+                                    <li class="tooltip-gray pt-1 font-10" ng-if="tarea.estado=='C'">
+                                        {{tarea.usuario}}
+                                    </li>
+                                    <li class="tooltip-gray pt-1 font-10" ng-if="tarea.estado=='C'">
+                                        {{tarea.fechaActualizacion | date:'dd/MM/yyyy HH:mm'}}
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-content" ng-show="equipoTarea.length > 0"
+            style="position: abosolute; left: 20%; width: 450px;">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="backToWorkflow()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title">Asignaciones</h5>
+            </div>
+            <div class="modal-body">
+                <div class="app-scrollable-content">
+                    <ul class="task-items list-unstyled">
+                        <li class="task-item flex-v-center p-1" ng-repeat="usuario in equipoTarea">
+                            <input type="checkbox" name="chkusr{{$index}}" id="chkusr{{$index}}" class="task-chk mr-1"
+                                ng-model="usuario.checked" ng-checked="usuario.checked=='T'" ng-true-value="'T'"
+                                ng-false-value="'F'" />
+                            <!-- <span class="task-item">{{usuario.aliasUsuario}}</span> -->
+                            <span class="task-item ml-1">{{usuario.nombreUsuario}}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="backToWorkflow()">Cancelar</button>
+                <button type="button" class="btn btn-primary" ng-click="confirmarEquipo()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="confirmDelete">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title">Atenci&oacute;n!</h5>
+            </div>
+            <div class="modal-body">
+                <p>Seguro que desea eliminar todo el progreso?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal"
+                    ng-click="eliminarProgreso()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="confirmChange">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title">Atenci&oacute;n!</h5>
+            </div>
+            <div class="modal-body">
+                <p>Si cambia el tipo se perderán los registros de tareas actuales, desea continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal"
+                    ng-click="confirmarCambioTipo()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" tabindex="-1" role="dialog" id="confirmChangeTarea">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title">Atenci&oacute;n!</h5>
+            </div>
+            <div class="modal-body">
+                <p>Si destilda la tarea se perderan los datos de registro de la misma, desea continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                    ng-click="cancelarChangeTarea()">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal"
+                    ng-click="confirmarChangeTarea()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end Workflow -->

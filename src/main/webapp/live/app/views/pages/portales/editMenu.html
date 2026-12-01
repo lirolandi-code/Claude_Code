@@ -1,0 +1,140 @@
+<modal visible="modal.showModalEdit" fullscreen="modalFullScreen">
+    <modal-header title="Editar Menu"></modal-header>
+    <modal-body>
+        <ul class="nav nav-tabs">
+            <li ng-class="{'active':!data.editarContextual}" ng-click="onClickEditarContextual('false')"><a href="#">Editar Menu</a></li>
+            <li ng-class="{'active':data.editarContextual, 'disabled':!data.editarContextual}" ng-click="onClickEditarContextual('true')"><a href="#">Menu Contextual</a></li>
+        </ul>
+        <div class="row" ng-hide="data.editarContextual">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="col-sm-6">
+                        <form>
+                            <div class="form-group row form-inline">
+                                <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                                <input type="text" ng-model="model.nombre" class="form-control" id="nombre" ng-change="validarLength('nombre', 20)">
+                                <span class="alertError" ng-show="error.nombre">Máx. 20 caracteres</span>
+                            </div>
+                            <div class="form-group row form-inline">
+                                <label for="descripcion" class="col-sm-4 col-form-label">Descripcion</label>
+                                <input type="text" ng-model="model.descripcion" class="form-control" id="descripcion" ng-change="validarLength('descripcion', 100)">
+                                <span class="alertError" ng-show="error.descripcion">Máx. 100 caracteres</span>
+                            </div>
+                            <div class="form-group row form-inline">
+                                <label for="estado" class="col-sm-4 col-form-label">Estado</label>
+                                <select class="form-control" ng-model="model.activo" style="width: 175px;">
+                                    <option ng-selected="model.activo == 'A'" value="A">Activo</option>
+                                    <option ng-selected="model.activo == 'I'" value="I">Inactivo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="portales" class="col-sm-2 control-label">Portales</label>
+                                <div class="col-sm-10">
+                                    <select class="form-control" ng-model="data.portalesSelected" ng-options="portal.id as portal.nombre for portal in data.portales" multiple>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="clearfix"></div>
+                            <hr />
+                            <table datatable="ng" class="row-border hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Call</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="menuItem in data.menuesCreated" ng-click="onClickRow(menuItem, $index)">
+                                        <td>{{ menuItem.nombre }}</td>
+                                        <td>{{ menuItem.call }}</td>
+                                        <td>
+                                            <button class="btn btn-primary" ng-click="borrarItem($index)">Borrar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </form>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">Menu Items</div>
+                            <div class="panel-body">
+                                <form>
+                                    <div class="form-group row form-inline">
+                                        <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                                        <input type="text" ng-model="data.menu.nombre" class="form-control" id="nombre" ng-change="validarLength('nombre', 20, true)">
+                                        <span class="alertError" ng-show="error.data.menu.nombre">Máx. 20 caracteres</span>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="descripcion" class="col-sm-4 col-form-label">Descripcion</label>
+                                        <input type="text" ng-model="data.menu.descripcion" class="form-control" id="descripcion" ng-change="validarLength('descripcion', 100, true)">
+                                        <span class="alertError" ng-show="error.data.menu.descripcion">Máx. 100 caracteres</span>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="call" class="col-sm-4 col-form-label">CALL</label>
+                                        <input type="text" ng-model="data.menu.call" ng-readonly="callReadOnly === true" class="form-control" id="call" ng-change="validarLength('call', 100, true)">
+                                        <span class="alertError" ng-show="error.data.menu.call">Máx. 100 caracteres</span>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="url" class="col-sm-4 col-form-label">URL</label>
+                                        <input type="text" ng-model="data.menu.url" ng-readonly="urlReadOnly === true" class="form-control" id="url" ng-change="validarLength('url', 100, true)">
+                                        <span class="alertError" ng-show="error.data.menu.url">Máx. 100 caracteres</span>
+                                    </div>
+                                    <div class="form-group row form-inline" ng-show="data.menu.url.length>0">
+                                        <label for="urlDestino" class="col-sm-4 col-form-label">URL Destino</label>
+                                        <select class="form-control" ng-model="data.menu.urlDestino" style="width: 175px;">
+                                            <option ng-selected="!data.menu.urlDestino" value=""></option>
+                                            <option ng-selected="data.menu.urlDestino == 'I'" value="I">Interno</option>
+                                            <option ng-selected="data.menu.urlDestino == 'P'" value="P">Externo Nueva Pestaña</option>
+                                            <option ng-selected="data.menu.urlDestino == 'V'" value="V">Externo Nueva Ventana</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="url" class="col-sm-4 col-form-label">Sub-Menu</label>
+                                        <select class="form-control" ng-model="data.menu.idSubMenu" ng-options="menu.id as menu.nombre for menu in data.menues">
+                                        </select>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="posicion" class="col-sm-4 col-form-label">Posición</label>
+                                        <input type="number" ng-model="data.menu.posicion" class="form-control" id="posicion" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="servicios" class="col-sm-4 col-form-label">Servicios</label>
+                                        <select class="form-control" name="servicios" id="servicios" ng-change="updateFields(data.menu.idServicio)" ng-model="data.menu.idServicio">
+                                            <option ng-repeat="servicio in data.servicios" value="{{servicio.id}}">{{servicio.descripcion}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="row form-group form-inline" ng-show="data.menu.idServicio == 2">
+                                        <label for="administrafoto" class="col-sm-4 col-form-label">Administra fotos</label><input type="checkbox" name="administrafoto" ng-model="administrafotoengap" ng-checked="checkadministrafoto()" ng-change="onchangeCheck('administrafotoengap')">
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <label for="estado" class="col-sm-4 col-form-label">Estado</label>
+                                        <select class="form-control" ng-model="data.menu.activo" style="width: 175px;">
+                                            <option ng-selected="data.menu.activo == 'A'" value="A">Activo</option>
+                                            <option ng-selected="data.menu.activo == 'I'" value="I">Inactivo</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group row form-inline">
+                                        <div class="col-sm-12">
+                                            <label for="contextual" class="control-label">
+                                                <span class="text-decoration" ng-click="doEditarContextual()">Agregar Menu Contextual</span></label>
+                                        </div>
+                                    </div>
+                                    <button ng-if="isNewItem" type="submit" class="btn btn-primary" ng-click="addMenu()">Agregar Item</button>
+                                    <button ng-if="!isNewItem" type="submit" class="btn btn-primary" ng-click="editMenu()">Actualizar Item</button>
+                                    <button ng-if="!isNewItem" type="submit" class="btn btn-primary" ng-click="limpiar()">Cancelar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-include="'views/pages/portales/editContextual.html'" ng-show="data.editarContextual">
+        </div>
+    </modal-body>
+    <modal-footer>
+        <button class="btn btn-primary" ng-click="updateModel()">Guardar</button>
+    </modal-footer>
+</modal>

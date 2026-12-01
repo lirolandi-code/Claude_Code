@@ -1,0 +1,87 @@
+<modal visible="modal.showModalAlta">
+    <modal-header title="Alta Usuario"></modal-header>
+    <modal-body>
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form name="formAltaUsuario" novalidate>
+                        <div class="form-group row form-inline">
+                            <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                            <input type="text" ng-model="model.nombre" class="form-control" name="nombre" id="nombre" ng-change="validarLength('nombre', 100)" required>
+                            <span class="alertError" ng-show="error.nombre">Máx. 100 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">CUIL</label>
+                            <input type="text" ng-model="model.cuil" class="form-control" name="cuil" id="cuil" ng-change="validarLength('cuil', 11)" onkeypress="return event.charCode >= 48 && event.charCode <= 57" required>
+                            <span class="alertError" ng-show="error.cuil">Máx. 11 caracteres</span>
+                            <span class="alertError" ng-show="error.cuilInvalido">El Cuil no es valido</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Legajo</label>
+                            <input type="number" ng-model="model.legajo" class="form-control" name="legajo" id="legajo" min="1" ng-change="validarValorNum(9, 'legajo')" onkeypress="return event.charCode >= 49 && event.charCode <= 57" required>
+                            <span class="alertError" ng-show="error.legajo">Máx. 9 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Sector</label>
+                            <input type="text" ng-model="model.sector" class="form-control" id="sector" ng-change="validarLength('sector', 50)">
+                            <span class="alertError" ng-show="error.sector">Máx. 50 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Sexo</label>
+                            <select class="form-control" name="sexo" id="sexo" ng-model="model.sexo">
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Coordinador</label>
+                            <select class="form-control" name="coordinador" id="coordinador" ng-model="model.esCoordinador">
+                                <option value="N">No</option>
+                                <option value="S">Si</option>
+                            </select>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="email" class="col-sm-4 col-form-label">Email</label>
+                            <input type="email" ng-model="model.email" class="form-control" name="email" id="email" ng-change="validarEmail(model.email)">
+                            <span class="alertError" ng-show="error.email">El email no es valido</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Interno</label>
+                            <input type="text" ng-model="model.interno" class="form-control" id="interno" ng-change="validarLength('interno', 20)">
+                            <span class="alertError" ng-show="error.interno">Máx. 20 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="perfiles" class="col-sm-4 col-form-label">Perfiles</label>
+                            <select class="form-control" name="perfiles" id="perfiles" ng-model="data.perfilSelected">
+                                <option ng-repeat="perfil in data.perfiles" value="{{perfil.id}}">{{perfil.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Usuario</label>
+                            <input type="text" ng-model="model.usuario" class="form-control" name="usuario" id="usuario" ng-change="validarLength('usuario', 6)" required>
+                            <span class="alertError" ng-show="error.usuario">Máx. 6 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="equipo" class="col-sm-4 col-form-label">Equipo</label>
+                            <select class="form-control" name="equipo" id="equipo" ng-model="data.equipoSelected">
+                                <option value></option>
+                                <option ng-repeat="equipo in data.equipos" value="{{equipo.id}}">{{equipo.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Administrador</label>
+                            <label class="switch-toggle">
+                                <input type="checkbox" ng-model="model.admin" ng-checked="model.admin=='s'" ng-true-value="'s'" ng-false-value="null">
+                                <span></span>
+                                <span>&nbsp;</span>
+                            </label>
+                        </div>
+                        <div class="text-right">
+                            <button class="btn btn-primary" ng-click="save()" ng-disabled="error.email || error.cuilInvalido || formAltaUsuario.$invalid">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </modal-body>
+</modal>

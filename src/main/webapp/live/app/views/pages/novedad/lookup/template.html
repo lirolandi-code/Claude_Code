@@ -1,0 +1,25 @@
+<div growl></div>
+<div class="mdl-grid">
+    <div class="mdl-cell shadow mdl-cell--12-col mdl-cell--12-col-phone mdl-cell--12-col-tablet" style="background: white;">
+        <div class="panel-header">
+        </div>
+        <div class="panel-body forms">
+            <form action="#" name="myForma">
+                <table datatable="" dt-options="nested.dtOptions" dt-columns="nested.dtColumns" dt-instance="nested.dtInstance" class="row-border hover"></table>
+                </table>
+            </form>
+            <div class="buttons" ng-if="withPagination==false">
+                <button aria-disabled="true" ng-click="modelLookup.prev()" ng-disabled="!modelLookup.hasPrevious()" aria-label="Previous" class="md-icon-button md-button md-ink-ripple" type="button" disabled="disabled">
+                    <md-icon aria-hidden="true" md-svg-icon="navigate-before.svg"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fit="" preserveAspectRatio="xMidYMid meet" style="pointer-events: none; display: block;">
+                            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path>
+                        </svg></md-icon>
+                </button>
+                <button aria-disabled="false" ng-click="modelLookup.next()" ng-disabled="!modelLookup.hasNext()" aria-label="Next" class="md-icon-button md-button md-ink-ripple" type="button" disabled=" disabled">
+                    <md-icon aria-hidden="true" md-svg-icon="navigate-next.svg"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24" fit="" preserveAspectRatio="xMidYMid meet" style="pointer-events: none; display: block;">
+                            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path>
+                        </svg></md-icon>
+                    <div class="md-ripple-container"></div>
+                </button>
+            </div>
+        </div>
+    </div>

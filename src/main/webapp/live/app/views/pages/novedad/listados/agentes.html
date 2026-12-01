@@ -1,0 +1,60 @@
+<div growl></div>
+<div class="panel panel-default">
+    <!-- Default panel contents -->
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Novedades del Personal
+        <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPaneles()"></span>
+    </div>
+    <div class="panel-body">
+        <form class="form-inline">
+            <div class="form-group" ng-repeat="campoBusqueda in model.getCamposBusqueda()">
+                <label for="campoBusqueda" class="separar">{{campoBusqueda.name.replace('.', '')}}</label>
+                <div class="input-group">
+                    <input type="text" ng-model="campoBusqueda.value" class="form-control" ng-keyup="search(campoBusqueda,$event)">
+                    <span ng-if="campoBusqueda.hasLook" class="input-group-addon" ng-click="showLookUp(campoBusqueda)"><span class="glyphicon glyphicon-search"></span></span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel-body">
+        <div class="table-responsive panel panel-default">
+            <!-- Table -->
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Apellido y Nombre</th>
+                        <th>Legajo</th>
+                        <th>&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="agente in model.getListado()">
+                        <td>{{agente[1]["text"]}}</td>
+                        <td>{{agente[2]["text"]}}</td>
+                        <td>{{agente[3]["text"]}}</td>
+                        <td> <span class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="doView(agente[0], agente[2]['text'])"></span> </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()" ng-disabled="!model.hasPrevious()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+                <li>
+                    <a ng-disabled="!model.hasNext()" href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>

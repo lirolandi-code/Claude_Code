@@ -1,0 +1,235 @@
+.paneles {
+    height: 280px;
+    margin-bottom: 20px;
+    background-color: #fff;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+    box-shadow: 0 3px 3px rgba(0, 0, 0, .05);
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 5px;
+        span {
+            font-size: 14px;
+            //color: #6bb8de;
+            letter-spacing: 1px;
+        }
+        i {
+            font-size: 15px;
+            color: #6bb8de;
+        }
+    }
+}
+
+// SimpleCalendar
+.simpleCalendar {
+    .calendar {
+        text-align: center;
+        padding: 0px !important;
+    }
+    .calendar header {
+        position: relative;
+        padding: 15px 10px;
+        text-align: left;
+        border-radius: 4px 4px 0 0;
+        font-size: 12px;
+        background-color: #6bb8de;
+        color: #fff;
+    }
+    .calendar h2 {
+        text-transform: uppercase;
+    }
+    .calendar .table {
+        font-size: 11px;
+    }
+    .calendar thead {
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .calendar tbody {
+        color: #7c8a95;
+    }
+    .calendar tbody td:hover {
+        background-color: #f6f9fa;
+    }
+    .calendar td {
+        //line-height: 64px;
+        text-align: center;
+    }
+    .event-calendar tr td {
+        border-top: 0 !important;
+    }
+    .current-day {
+        background: #6bb8de;
+        color: #fff;
+    }
+    .current-day:hover {
+        background: #6bb8de !important;
+    }
+    .icon-circle {
+        position: relative;
+        top: 1px;
+    }
+    .icon-calendar {
+        position: relative;
+        top: 2px;
+    }
+    .month {
+        text-transform: uppercase;
+        margin-right: 20px;
+        margin-left: 20px;
+    }
+    .event {
+        cursor: pointer;
+        position: relative;
+    }
+    .event:after {
+        background: #f08a61;
+        border-radius: 50%;
+        bottom: 2px;
+        display: block;
+        content: '';
+        height: 6px;
+        left: 50%;
+        margin: -3px 0 0 -3px;
+        position: absolute;
+        width: 6px;
+    }
+    .event.current-day:after {
+        background: #f9f9f9;
+    }
+    .btn-prev {
+        left: 10px;
+    }
+    .btn-next {
+        left: 115px;
+    }
+    .list {
+        margin-top: 20px;
+    }
+    .day-event {
+        background-color: #F2F2F2;
+        width: 100%;
+        padding-top: 20px;
+        padding-bottom: 0px;
+        margin-bottom: 50px;
+        display: none;
+    }
+    .day-event p {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-bottom: 20px;
+    }
+    .day-event span {
+        font-size: 12px;
+    }
+    .day-event button {
+        position: relative;
+        vertical-align: top;
+        width: 100%;
+        height: 50px;
+        padding: 0;
+        font-size: 18px;
+        color: white;
+        text-align: center;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        background: #c0392b;
+        border: 0;
+        border-bottom: 2px solid #b53224;
+        cursor: pointer;
+        -webkit-box-shadow: inset 0 -2px #b53224;
+        box-shadow: inset 0 -2px #b53224;
+    }
+    .check-btn {
+        width: 100%;
+    }
+    .calendar-container .table>tbody>tr>td,
+    .calendar-container .table>tbody>tr>th,
+    .calendar-container .table>tfoot>tr>td,
+    .calendar-container .table>tfoot>tr>th,
+    .calendar-container .table>thead>tr>td,
+    .calendar-container .table>thead>tr>th {
+        padding: 8px;
+    }
+} // fin SimpleCalendar
+// Panel Lista de tareas
+.completar {
+    text-decoration: line-through !important;
+}
+
+.label-importancia {
+    display: inline;
+    padding: .2em .6em .3em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: .25em;
+}
+
+.listaTareas {
+    padding: 20px;
+    .checkbox {
+        padding: 9px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        border: 1px solid #e6e6e6;
+        border-radius: 4px;
+        .acciones {
+            .fa {
+                padding: 0px 3px;
+            }
+        }
+    }
+    .fa-plus-circle {
+        font-size: 20px;
+        cursor: pointer;
+        padding: 1px;
+        color: #808080;
+    }
+    small {
+        color: #68b7e0;
+        cursor: pointer;
+    }
+} // fin Panel Lista de tareas
+// Panel accesos frecuentes
+.accesos {
+    padding: 20px;
+    .row {
+        padding: 9px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        .number {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            /* background: red; */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #6bb8de;
+            h4 {
+                color: #676767;
+            }
+        }
+        span {
+            //text-transform: uppercase;
+            //color: #6bb8de;
+            padding-left: 12px;
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+        &:hover {
+            background-color: #f6f9fa
+        }
+    }
+}

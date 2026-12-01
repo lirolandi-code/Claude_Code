@@ -1,0 +1,43 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <div class="row row-table-calculo form-group">
+        <div class="col-sm-3">
+            <label for="campo" class="control-label">Según campo:</label>
+        </div>
+        <div class="col-sm-5">
+            <input type="campo" name="campo" ng-model="model.campo.text" class="form-control" ng-disabled="soloVisualiza">
+        </div>
+        <div class="col-md-4"><span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showOpcionesTransferir(model.campo)" style="cursor: pointer;" ng-hide="soloVisualiza"></span>
+        </div>
+    </div>
+    <div class="row form-group">
+        <div class="col-sm-3">
+            <label for="estructura" class="control-label">Estructura:</label>
+        </div>
+        <div class="col-sm-5">
+            <input type="estructura" name="estructura" ng-model="model.estructura.text" class="form-control" ng-disabled="soloVisualiza">
+        </div>
+    </div>
+    <div class="row form-group">
+        <div class="col-sm-3">
+            <label for="condicion" class="control-label">Condición:</label>
+        </div>
+        <div class="col-sm-1">
+            <select name="condicion" class="form-control" ng-model="model.condicion.text" ng-options="condicion.value as condicion.text for condicion in condiciones">
+            <option value="" disabled=""></option></select>
+        </div>
+    </div>
+    <div class="row row-table-calculo form-group">
+        <div class="col-sm-3">
+            <label for="contraValor" class="control-label">Contra el valor:</label>
+        </div>
+        <div class="col-sm-5">
+            <input type="contraValor" name="contraValor" ng-model="model.contraValor.text" class="form-control" ng-disabled="soloVisualiza">
+        </div>
+        <div class="col-md-4"><span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showContraValor(model.contraValor)" style="cursor: pointer;" ng-hide="soloVisualiza"></span>
+        </div>
+    </div>
+    <div class="row" style="padding-bottom: 15px;">
+        <button type="button" class="btn btn-primary" ng-click="doBack('DEF')">Volver</button>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="doSiguiente()">Confirmar</button>
+    </div>
+</form>

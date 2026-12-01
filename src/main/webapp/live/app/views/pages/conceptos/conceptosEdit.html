@@ -1,0 +1,131 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Trabajar con {{(tipo == 'concepto') ? 'Conceptos' : 'Auxiliares'}} - Definición
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body ficha">
+            <div class="row" ng-hide="model.codigo.text=='' || model.codigo.text==undefined">
+                <div class="col-sm-2 pad-left-off">
+                    <label for="codigo">Código:</label>
+                </div>
+                <div class="col-sm-5">
+                    <span>{{model.codigo.text}}</span>
+                </div>
+            </div>
+            <div class="row vertical-align-row" ng-hide="model.descripcion.text==undefined">
+                <div class="col-sm-2 pad-left-off">
+                    <label for="descripcion">Descripción: </label>
+                </div>
+                <div class="col-sm-5">
+                    <input type="text" name="descripcion" ng-model="model.descripcion.text" class="form-control" style="width: 250px" ng-disabled="soloVisualiza">
+                </div>
+            </div>
+        </div>
+        <hr class="divison">
+        <!-- <div style="margin-left: 20px;font-size: xx-large;" ng-if="mostrarMensajeOperacionExitosa==true">
+            Su operación se realizó con éxito
+        </div> -->
+        <div class="separar" style="padding-top: 5px;">
+            <div class="row">
+                <ul class="nav nav-tabs mr-1">
+                    <li ng-class="{'active':tabActiva == 'DEF', 'disabled':tabActiva != 'DEF'}">
+                        <a href="#">Definición</a>
+                    </li>
+                    <li ng-class="{'active':tabActiva == 'ATR', 'disabled':tabActiva != 'DEF'}" ng-click="doAtributos()" ng-show="tipo=='concepto'">
+                        <a href="#">Atributos</a>
+                    </li>
+                    <li ng-class="{'active':tabActiva == 'AUT', 'disabled':tabActiva != 'AUT'}" ng-show="tipo=='concepto'">
+                        <a href="#">Evaluación Automática</a>
+                    </li>
+                    <li ng-class="{'active':tabActiva == 'CAL', 'disabled':tabActiva != 'CAL'}">
+                        <a href="#">Forma de Cálculo</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div ng-show="tabActiva == 'DEF'">
+            <form name="myForm" class="form-con-tabs form-horizontal separar" ng-class="{'soloVista': puedeEditar == false}">
+                <div ng-show="tipo=='concepto'">
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="concepto" class="control-label">Tipo de Concepto:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select name="concepto" class="form-control" ng-model="model.tipo.text" style="width: 250px" ng-options="tipo.value as tipo.text for tipo in tiposConcepto" ng-disabled="soloVisualiza">
+                            <option value="" disabled=""></option></select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="asignacion" class="control-label">Tipo de Asignación:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select name="asignacion" class="form-control" ng-model="model.asignacion.text" style="width: 250px" ng-options="asignacion.value as asignacion.text for asignacion in asignaciones" ng-disabled="soloVisualiza">
+                            <option value="" disabled=""></option></select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="permanencia" class="control-label">Permanencia:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select name="permanencia" class="form-control" ng-model="model.permanencia.text" style="width: 250px" ng-options="permanencia.value as permanencia.text for permanencia in permanencias" ng-disabled="soloVisualiza">
+                            <option value="" disabled=""></option></select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="proceso" class="control-label">Modo de Impresión:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select class="form-control" ng-model="model.impresion.text" style="width: 250px" ng-options="impresion.value as impresion.text for impresion in modosImpresion" ng-disabled="soloVisualiza">
+                            <option value="" disabled=""></option></select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="retroactivos" class="control-label">Período Retroactivos:</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <select class="form-control" ng-model="model.retroactivos.text" size="3" style="width: 250px" ng-disabled="soloVisualiza">
+                                <option ng-repeat="i in arrayRetroactivos" value="{{i}}" ng-selected="i==model.retroactivos.text">{{i}}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="aguinaldo" class="control-label">Participa en Aguinaldo</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <input type="checkbox" name="aguinaldo" ng-model="aguinaldo" ng-checked="model.aguinaldo.text=='*SI'" ng-click="onchangeCheck('aguinaldo')" ng-disabled="soloVisualiza" style="vertical-align:middle;">
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-sm-2">
+                            <label for="ganancias" class="control-label">Participa en Imp. Gcias.</label>
+                        </div>
+                        <div class="col-sm-5">
+                            <input type="checkbox" name="ganancias" ng-model="ganancias" ng-checked="model.ganancias.text=='*SI'" ng-click="onchangeCheck('ganancias')" ng-disabled="soloVisualiza" style="vertical-align:middle;">
+                        </div>
+                    </div>
+                </div>
+                <div class="row pb-2">
+                    <button type="button" class="btn btn-primary" ng-click="doBackToList()">Volver</button>
+                    <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="doSiguiente()">Confirmar</button>
+                </div>
+            </form>
+        </div>
+        <div ng-include="'views/pages/conceptos/conceptosCalculo.html'" ng-show="tabActiva == 'CAL' && !trabajaConOperadoresCalculo && !mostrarFormCreaOperador && !trabajaConOpcionesTransferir && !trabajaConListCodTabla && !trabajaConConstantes"></div>
+        <div ng-include="'views/pages/conceptos/conceptosCalculoOperadores.html'" ng-show="tabActiva == 'CAL' && trabajaConOperadoresCalculo"></div>
+        <div ng-include="'views/pages/conceptos/conceptosFormCreaOperador.html'" ng-show="tabActiva == 'CAL' && mostrarFormCreaOperador"></div>
+        <div ng-include="'views/pages/conceptos/conceptosListCodTabla.html'" ng-show="tabActiva == 'CAL' && trabajaConListCodTabla"></div>
+        <div ng-include="'views/pages/conceptos/conceptosConstantes.html'" ng-show="tabActiva == 'CAL' && trabajaConConstantes"></div>
+        <div ng-include="'views/pages/conceptos/conceptosAutomatica.html'" ng-show="tabActiva == 'AUT' && !trabajaConOpcionesTransferir"></div>
+        <div ng-include="'views/pages/conceptos/conceptosAtributos.html'" ng-show="tabActiva == 'ATR' && !trabajaConOpcionesTransferir"></div>
+        <div ng-include="'views/pages/conceptos/conceptosAtributosOpTransferir.html'" ng-show="(tabActiva == 'ATR' || tabActiva == 'AUT' || tabActiva == 'CAL') && trabajaConOpcionesTransferir"></div>
+    </div>
+</div>
+<div ng-include="opcionesCalculoTemplate"></div>
+<div ng-include="infoOperadoresTemplate"></div>

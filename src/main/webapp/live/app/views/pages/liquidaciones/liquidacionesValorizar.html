@@ -1,0 +1,122 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space"
+            data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Habilitación de Liquidaciones
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <hr class="divison">
+        <div class="ml-2" style="font-size: xx-large;" ng-if="mostrarMensajeOperacionExitosa==true">
+            Su operación se realizó con éxito
+        </div>
+        <form name="myForm" class="separarForm form-horizontal" ng-class="{'soloVista': puedeEditar == false}">
+            <div class="container">
+                <div class="row">
+                    <strong>Legajos</strong>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-10">
+                        <label for="todosLegajos" class="control-label"><input type="checkbox" name="todosLegajos"
+                                ng-model="todosLegajos" ng-checked="model.todosLegajos.text=='*SI'"
+                                ng-change="onchangeCheck('todosLegajos')">&nbsp;Todos los legajos de la Empresa</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-10">
+                        <label for="segunSeleccion" class="control-label">Según selección&nbsp;</label>
+                        <input class="form-control" type="text" name="segunSeleccion"
+                            ng-model="model.segunSeleccion.text"
+                            style="width: 240px; margin-right: 5px; display: inline;"
+                            ng-disabled="model.todosLegajos.text=='*SI'"
+                            ng-class="{'disabled':model.todosLegajos.text=='*SI'}">
+                        <span class="glyphicon glyphicon-search" aria-hidden="true"
+                            ng-click="showLookUpValorizar(model.segunSeleccion)" style="cursor: pointer;"
+                            ng-disabled="model.todosLegajos.text=='*SI'"
+                            ng-class="{'disabled':model.todosLegajos.text=='*SI'}"></span>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <strong>Movimientos</strong>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-10">
+                        <label for="conceptos" class="control-label">Conceptos fijos y automáticos&nbsp;</label>
+                        <select name="conceptos" class="form-control" ng-model="model.conceptos.text"
+                            style="width: 125px; display: inline;">
+                            <option ng-repeat="concepto in tipoConceptos" value="{{concepto.value}}"
+                                ng-selected="concepto.value==model.conceptos.text">{{concepto.value}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="novedades" class="control-label"><input type="checkbox" name="novedades"
+                                ng-model="novedades" ng-checked="model.novedades.text=='*SI'"
+                                ng-change="onchangeCheck('novedades')">&nbsp;Novedades individuales y masivas</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="subsidios" class="control-label"><input type="checkbox" name="subsidios"
+                                ng-model="subsidios" ng-checked="model.subsidios.text=='*SI'"
+                                ng-change="onchangeCheck('subsidios')">&nbsp;Subsidios familiares</label>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-5">
+                        <label for="ejecucion" class="control-label"><input type="checkbox" name="ejecucion"
+                                ng-model="ejecucion" ng-checked="model.ejecucion.text=='*SI'"
+                                ng-change="onchangeCheck('ejecucion')">&nbsp;Ejecución en línea</label>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <button type="button" class="btn btn-primary" ng-click="doVolverListado()">Salir</button>
+                    <button type="button" class="btn btn-primary" id="saveButton"
+                        ng-click="saveForm()">Confirmar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal Alert -->
+<div class="modal fade" id="alert2Modal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Atencion</h4>
+            </div>
+            <div class="modal-body">
+                <p>{{valorizacionEnCurso.mensaje}}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<!-- <div class="modal fade" id="confirmModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="reconfirmar=false" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Atencion</h4>
+            </div>
+            <div class="modal-body">
+                <p ng-if="!reconfirmar">¿Esta seguro que desea Valorizar liquidación?</p>
+                <p ng-if="reconfirmar">¿Confirma Valorizar liquidación?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="reconfirmar=false" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" ng-if="!reconfirmar" ng-click="confirmReconfirmar()">Continuar</button>
+                <button type="button" class="btn btn-primary" ng-if="reconfirmar" ng-click="saveForm()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div> -->

@@ -1,0 +1,39 @@
+<div growl></div>
+<div class="tab-pane fade in active" id="tab2primary">
+    <!-- aca va la info -->
+    <p>Tiene acreditado los siguientes días de vacaciones: {{model.diasAcreditados}} </p>
+    <div class="content-fluid">
+        <div class="row">
+            <div class="col-sm-5">
+                <label for="fechaDesde" class="control-label">Fecha desde</label>
+                <div class="input-group date fechaDesde" data-date-format="dd MM yyyy" data-link-field="dtp_input1">
+                    <input class="form-control" size="16" type="text" value="" readonly ng-model="model.fechaDesdexxx">
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                </div>
+                <input type="hidden" id="dtp_input1" value="" /><br />
+            </div>
+            <div class="col-sm-5">
+                <label for="fechaHasta" class="control-label">Fecha Hasta</label>
+                <div class="input-group date fechaHasta" data-date-format="dd MM yyyy" data-link-field="dtp_input1">
+                    <input class="form-control" size="16" type="text" value="" readonly ng-model="model.fechaHastaxxx">
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-remove"></span></span>
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-th"></span></span>
+                </div>
+                <input type="hidden" id="dtp_input1" value="" /><br />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-5">
+                <label class="form-check-label">
+                    <input type="checkbox" class="form-check-input" ng-model="model.justificado">
+                    Justificado
+                </label>
+            </div>
+        </div>
+        <div class="row">
+            <button class="btn btn-primary" ng-click="doVolver()">Volver</button>
+            <button class="btn btn-primary pull-right" ng-click="doSavePeriodoJustificadoConLeyenda($index)">{{textoProximo}}</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+<div growl></div>
+<div class="panel panel-default" ng-controller="listadoPortalCtrl as lista">
+    <div class="panel-heading p-2" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Portales
+        <button type="button" class="btn btn-primary pull-right" ng-click="modal.showModalAlta = true;onNewModel()">Crear</button>
+    </div>
+    <div class="panel-body">
+        <table datatable="" dt-options="dtOptions" dt-columns="dtColumns" dt-instance="dtInstance" class="row-border hover"></table>
+    </div>
+    <div ng-include="newTemplate"></div>
+    <div ng-include="editTemplate"></div>
+    <div ng-include="deleteTemplate"></div>
+</div>

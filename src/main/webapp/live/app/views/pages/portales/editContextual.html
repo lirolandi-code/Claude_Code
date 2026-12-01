@@ -1,0 +1,52 @@
+<div class="panel panel-default">
+    <div class="panel-body">
+        <div class="col-sm-6">
+            <form>
+                <table datatable="ng" class="row-border hover">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Url</th>
+                            <th>Posición</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="menuItem in  data.menu.menuesContextual" ng-click="onClickRowContextual(menuItem, $index)">
+                            <td>{{ menuItem.nombre }}</td>
+                            <td>{{ menuItem.url }}</td>
+                            <td>{{ menuItem.posicion }}</td>
+                            <td>
+                                <button class="btn btn-primary" ng-click="borrarItemContextual($index)">Borrar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </form>
+        </div>
+        <div class="col-sm-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">Item</div>
+                <div class="panel-body">
+                    <form>
+                        <div class="form-group row form-inline">
+                            <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                            <input type="text" ng-model="data.contextual.nombre" class="form-control" id="nombre">
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="url" class="col-sm-4 col-form-label">Url</label>
+                            <input type="text" ng-model="data.contextual.url" class="form-control" id="url">
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="posicion" class="col-sm-4 col-form-label">Posición</label>
+                            <input type="text" ng-model="data.contextual.posicion" class="form-control" id="posicion" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                        </div>
+                        <button ng-if="isNewItemContextual" type="submit" class="btn btn-primary" ng-click="addContextual()">Agregar Item</button>
+                        <button ng-if="!isNewItemContextual" type="submit" class="btn btn-primary" ng-click="editContextual()">Actualizar Item</button>
+                        <button ng-if="!isNewItemContextual" type="submit" class="btn btn-primary" ng-click="limpiarContextual()">Cancelar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

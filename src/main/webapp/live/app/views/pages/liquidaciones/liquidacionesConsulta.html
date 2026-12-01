@@ -1,0 +1,59 @@
+<div growl></div>
+<div class="panel panel-default">
+    <!-- Default panel contents -->
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Liquidaciones Consulta
+        <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+    </div>
+    <button ng-show="puedeAlta" type="button" class="btn btn-primary pull-right" ng-click="doAlta()" data-toggle="tooltip" title="Alta">+</button>
+    <div class="panel-body">
+        <form class="form-inline">
+            <div>
+                <div class="form-group pb-1" ng-repeat="campoBusqueda in model.getCamposBusqueda()">
+                    <label for="exampleInputName2" class="separar">{{campoBusqueda.name}}</label>
+                    <div class="input-group">
+                        <input type="text" ng-model="campoBusqueda.value" class="form-control" ng-keyup="search(campoBusqueda,$event)">
+                        <span ng-show="muestraLookup(campoBusqueda.name)" class="input-group-addon" ng-click="showLookUp(campoBusqueda)"><span class="glyphicon glyphicon-search"></span></span>
+                    </div>
+                </div>
+        </form>
+        </div>
+        <!-- Table -->
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th ng-repeat="columna in model.getColumnas()">{{columna}}</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="legajos in model.getListado()">
+                    <td ng-repeat="dato in legajos" ng-show="!$first">
+                        <span>{{dato["text"]}}</span>
+                    </td>
+                    <td> <span class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="doGet(legajos[0])" title="Seleccionar"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="panel-footer" ng-if="model.getListado().length>0">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li>
+                        <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            <span aria-hidden="true">Previo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" aria-label="Next" ng-click="model.next()">
+                            <span aria-hidden="true">Siguiente</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo mt-1" ng-click="doVolverListado()">Volver</button>
+
+    </div>
+    <div ng-include="showListadoEspecial"></div>

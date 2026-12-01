@@ -1,0 +1,126 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Liquidación Nueva
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body ficha" ng-if="agente && !isConnectionCors()">
+            <div class="media">
+                <div class="media-left media-left">
+                    <a href="#">
+                        <img class="media-object" src="imgs/default_avatar_male.png" alt="...">
+                    </a>
+                </div>
+            </div>
+        </div>
+        <hr class="divison">
+        <div class="ml-2" style="font-size: xx-large;" ng-if="mostrarMensajeOperacionExitosa==true">
+            Su operación se realizó con éxito
+        </div>
+        <form name="myForm" class="separarForm form-horizontal" ng-class="{'soloVista': puedeEditar == false}">
+            <div class="container">
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="nivel" class="control-label">Nivel de seguridad:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="number" ng-model="model.nivel.text" class="form-control" maxlength="1" min="0" max="8" ng-value="0" style="width: 145px">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="tipo" class="control-label">Tipo de liquidación:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.tipo.text" style="width: 145px">
+                            <option ng-repeat="tipo in tipoLiquidacion" value="{{tipo.value}}">{{tipo.value}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="codigo" class="control-label">Código de empresa:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="row">
+                            <input type="text" ng-model="model.codigo.text" class="form-control" style="width: 145px; margin-right: 5px; display: inline;" maxlength="1">
+                            <span class="glyphicon glyphicon-search pointer" aria-hidden="true" ng-click="showLookUp(model.codigo)"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="proceso" class="control-label">Proceso a realizar:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.proceso.text" style="width: 145px">
+                            <option ng-repeat="proceso in procesos" value="{{proceso.value}}">{{proceso.value}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="descripcion" class="control-label">Descripción del proceso:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.descrip.text" class="form-control">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="periodo" class="control-label">Periodo de liquidación:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.periodo.text" class="form-control">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="mesano" class="control-label">Mes y año de proceso:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="month" class="form-control" ng-model="model.progreso.value">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Fecha de pago para sobres:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="date" class="form-control" ng-model="model.sobres.value">
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <strong>Aportes y contribuciones</strong>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Banco:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.banco.text" class="form-control">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Fecha de depósito:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="date" class="form-control" ng-model="model.deposito.value">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Periodo de depósito:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="month" class="form-control" ng-model="model.periodoDeposito.value">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" ng-click="doBackToList()">Previo</button>
+                <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="saveForm()">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Consulta de Movimientos Liquidados que Imprimen en Sobre
+        </div>
+        <div class="panel-body ficha">
+            <div class="media">
+                <div class="media-left media-left">
+                    <a href="#">
+                        <img class="media-object" src="imgs/default_avatar_male.png" alt="..." ng-if="legajoTieneFoto==false">
+                        <img class="media-object" ng-src="{{backgroundImgUrl}}" alt="..." ng-if="legajoTieneFoto" onerror="this.src='imgs/default_avatar_male.png'">
+                    </a>
+                </div>
+                <div class="media-body">
+                    <h5 class="media-heading"><strong class="text-primary">{{datos.apenom.text}}</strong></h5>
+                    <h6>Legajo: <strong>{{datos.legajo.text}}</strong> </h6>
+                </div>
+            </div>
+        </div>
+        <hr class="divison">
+
+        <div class="panel-body">
+            <div class="table-responsive panel panel-default">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Unidades</th>
+                            <th class="text-center">Haberes</th>
+                            <th class="text-center"><strong ng-hide="otrosConceptos">Descuento</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="fila in model.getListado()">
+                            <th scope="row">{{fila[0]["text"]}}</th>
+                            <td>{{fila[1]["text"]}}</td>
+                            <td class="text-right">{{fila[2]["text"]}}</td>
+                            <td class="text-right">{{fila[3]["text"]}}</td>
+                            <td class="text-right"><span ng-hide="otrosConceptos">{{fila[4]["text"]}}</span></td>
+                        </tr>
+                        <tr class="active">
+                            <th colspan="2">Neto a Pagar:</th>
+                            <th class="text-right">{{neto[0].text}}</th>
+                            <td class="text-right">{{neto[1].text}}</td>
+                            <td class="text-right">{{neto[2].text}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="doBackToList()">Volver</button>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="doOtrosConceptos()">Otros Conceptos</button>
+    </div>
+</div>

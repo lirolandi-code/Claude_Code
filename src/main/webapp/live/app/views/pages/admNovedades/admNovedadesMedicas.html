@@ -1,0 +1,117 @@
+<div growl></div>
+<div class="panel panel-default">
+    <div class="panel-heading row-table-calculo flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Administración de Novedades Médicas
+        <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPaneles()"></span>
+    </div>
+    <div class="panel-body">
+        <form>
+            <div class="row" style="margin-bottom: 15px;">
+                <div class="col-sm-4">
+                    <div class="row row-form-vertical-center">
+                        <div class="col-sm-12">
+                            <label for="legajo" class="control-label">Legajo:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" ng-model="model.getCamposBusqueda()[0].value" ng-keyup="search(model.getCamposBusqueda()[0],$event)" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                                <span class="input-group-addon" ng-click="showLookUp(model.getCamposBusqueda()[0])"><span class="glyphicon glyphicon-search"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="row row-form-vertical-center">
+                        <div class="col-sm-12">
+                            <label for="codNovedad" class="control-label">Cod. Novedad:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" ng-model="model.getCamposBusqueda()[1].value" ng-keyup="search(model.getCamposBusqueda()[1],$event)" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                                <span class="input-group-addon" ng-click="showLookUp(model.getCamposBusqueda()[1])"><span class="glyphicon glyphicon-search"></span></span>
+                            </div>
+                            <span ng-show="errorCodNovedad" class="alertError">Se debe informar el legajo</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mr-3">
+                    <button type="button" class="btn btn-primary pull-right" ng-click="doActualizar()">Actualizar</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="row row-form-vertical-center">
+                        <div class="col-sm-12">
+                            <label for="nroNovedad" class="control-label">Nro. Novedad:</label>
+                            <input type="text" class="form-control" ng-model="model.getCamposBusqueda()[2].value" ng-keyup="search(model.getCamposBusqueda()[2],$event)" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="row row-form-vertical-center">
+                        <div class="col-sm-12">
+                            <label for="fechaDesde" class="control-label">Fecha desde:</label>
+                            <input type="date" class="form-control" ng-model="model.getCamposBusqueda()[3].value" ng-change="searchChange(model.getCamposBusqueda()[3],true)" ng-model-options="{ debounce: 800 }">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="row row-form-vertical-center">
+                        <div class="col-sm-12">
+                            <label for="legajo">Justificado:</label>
+                            <select class="form-control" ng-model="model.getCamposBusqueda()[4].value" ng-change="searchChange(model.getCamposBusqueda()[4],false)">
+                                <option value="S">Si</option>
+                                <option value="N">No</option>
+                                <option value="P">Pendiente</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <!-- Table -->
+    <div class="panel-body">
+        <div class="table-responsive panel panel-default">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th ng-repeat="columna in model.getColumnas()">{{columna}}</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="firmaNovedades in model.getListado()">
+                        <td ng-repeat="dato in firmaNovedades" ng-show="!$first && dato.text != undefined">
+                            <span>{{dato["text"]}}</span>
+                        </td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove" aria-hidden="true" ng-click="showConfirmAnular(firmaNovedades[0])" title="Anular" style="margin-right: 3px; color: red;"></span>
+                            <span class="glyphicon glyphicon-ok" aria-hidden="true" ng-click="showConfirmJustificar(firmaNovedades[0])" title="Justificar" style="margin-right: 3px; color: green;"></span>
+                            <span class="glyphicon glyphicon-ok-tachado" aria-hidden="true" ng-click="showConfirmInjustificar(firmaNovedades[0])" title="Injustificar" style="margin-right: 3px;"></span>
+                            <span class="glyphicon glyphicon-eye-open" aria-hidden="true" ng-click="doViewConsultaNovedadesMedicas(firmaNovedades[0])" title="Visualizar"></span>
+                            <span class="glyphicon glyphicon-paperclip" ng-show="firmaNovedades.tieneDocumentos == true" aria-hidden="true" title="Documentos disponibles" style="cursor: default;"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-footer">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li>
+                    <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+<div ng-include="showListadoEspecial"></div>
+<div ng-include="anularTemplate"></div>
+<div ng-include="justificarTemplate"></div>
+<div ng-include="injustificarTemplate"></div>

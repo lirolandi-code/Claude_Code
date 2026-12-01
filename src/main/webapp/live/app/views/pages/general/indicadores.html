@@ -1,0 +1,215 @@
+<div growl></div>
+<div class="panel panel-default mt-2" ng-hide="mostrarForm">
+    <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        Indicadores
+        <div class="text-right">
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPortales()" style="font-size: 16px;"></span>
+        </div>
+    </div>
+    <div class="panel-body pt-0">
+        <div class="row row mt-1">
+            <button type="button" class="btn btn-primary pull-right mb-1" ng-click="showForm('Nuevo Indicador')">Nuevo</button>
+        </div>
+        <!-- Table -->
+        <div class="table-responsive panel panel-default">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Aplicación</th>
+                        <th>Estado</th>
+                        <th style="width: 10%;">Acciones</th>
+                        <th style="width: 5%;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="indicador in indicadores">
+                        <td>
+                            <span>{{indicador["codigo"]}}</span>
+                        </td>
+                        <td style="max-width: 300px;">
+                            <span>{{indicador["descripcion"]}}</span>
+                        </td>
+                        <td>
+                            <span>{{(indicador["aplicacion"]=='D') ? 'Dependencia' : 'Legajo'}}</span>
+                        </td>
+                        <td>
+                            <span>{{(indicador["activo"]=='A') ? 'Activo' : 'Inactivo'}}</span>
+                        </td>
+                        <td>
+                            <span class="glyphicon glyphicon-pencil" aria-hidden="true" ng-click="showForm('Edición', indicador)" title="Editar"></span>&nbsp;
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="showEliminar(indicador['id'])" title="Suprimir"></span>
+                        </td>
+                        <td>
+                            <span class="tag-green" ng-if="indicador.porDefectoEnDependencias=='D'" title="Por Defecto">D</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- <div class="panel-footer" style="margin-bottom: 15px;">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li>
+                        <a href="#" aria-label="Previous" ng-click="model.prev()">
+                        <span aria-hidden="true">Previo</span>
+                    </a>
+                    </li>
+                    <li>
+                        <a href="#" aria-label="Next" ng-click="model.next()">
+                        <span aria-hidden="true">Siguiente</span>
+                    </a>
+                    </li>
+                </ul>
+            </nav>
+        </div> -->
+    </div>
+</div>
+<!-- Alta/Edicion -->
+<div class="panel panel-default mt-2" ng-if="mostrarForm">
+    <div class="panel-heading p-2 flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+        <h4 class="modal-title">{{tipoForm}}</h4>
+        <div class="text-right">
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volver()" style="font-size: 16px;"></span>
+        </div>
+    </div>
+    <div class="panel-body">
+        <form name="formIndicador" novalidate>
+            <div class="row separarRow row-form-vertical-center">
+                <div class="col-sm-2 text-right">
+                    <label>Código:</label>
+                </div>
+                <div class="col-sm-4">
+                    <input class="form-control" type="text" name="codigo" ng-model="indicadorForm.codigo" maxlength="20" required style="width: 200px;">
+                    <span class="alertError" ng-show="formIndicador.codigo.$error.required && formIndicador.codigo.$dirty">El campo es requerido.</span>
+                </div>
+                <div class="col-sm-2 text-right">
+                    <label class="switch-toggle">
+                        <input type="checkbox" ng-model="indicadorForm.activo">
+                        <span style="font-size: 22px;"></span>
+                        <span>{{panel.nombre}}</span>
+                    </label>
+                </div>
+            </div>
+            <div class="row separarRow">
+                <div class="col-sm-2 text-right">
+                    <label>Descripción:</label>
+                </div>
+                <div class="col-sm-6">
+                    <textarea class="form-control" rows="3" maxlength="100" name="descripcion" ng-model="indicadorForm.descripcion" maxlength="500" required></textarea>
+                </div>
+            </div>
+            <div class="row separarRow text-center">
+                <div class="col-sm-2 text-right">
+                    <label>Aplicación:</label>
+                </div>
+                <div class="col-sm-6 text-left">
+                    <label>
+                        <input class="mr-1" type="radio" name="opt" ng-model="indicadorForm.aplicacion" ng-value="'D'">Dependencia
+                        <input class="mr-1 ml-1" type="radio" name="opt" ng-model="indicadorForm.aplicacion" ng-value="'L'" disabled="">Legajo
+                    </label>
+                </div>
+            </div>
+            <div class="row separarRow" ng-if="indicadorForm.aplicacion=='D'">
+                <div class="col-sm-2 text-right">
+                    <label>Por Defecto:</label>
+                </div>
+                <div class="col-sm-6">
+                    <input type="checkbox" name="defecto" ng-model="indicadorForm.porDefectoEnDependencias" ng-disabled="deshabilitarCheckPorDefecto()" ng-true-value="'D'" ng-value-false="''">
+                </div>
+            </div>
+            <div class="row separarRow">
+                <div class="col-sm-2 text-right">
+                    <span class="text-link" ng-click="showAgregar()">Agregar Indicador</span>
+                </div>
+            </div>
+            <div class="separarRow flex-h-center" ng-if="indicadorForm.aplicacion=='D' && indicadorForm.indicadores.length>0">
+                <table class="table table-hover table-text-center" style="width: 80%;">
+                    <thead>
+                        <tr>
+                            <th>Desde</th>
+                            <th>Hasta</th>
+                            <th>Visualizar</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-if="indicadorForm.indicadores.length>0" ng-repeat="dependencia in indicadorForm.indicadores">
+                            <td>{{dependencia.inicioBanda}}</td>
+                            <td>{{dependencia.finalBanda}}</td>
+                            <td>
+                                <i class="fa fa-circle" ng-style="{color: dependencia.color}">
+                            </td>
+                            <td>
+                                <span class="glyphicon glyphicon-pencil" aria-hidden="true" ng-click="showAgregar(dependencia)" title="Editar"></span>&nbsp;
+                                <span class="glyphicon glyphicon-trash" aria-hidden="true" ng-click="borrar(dependencia)" title="Borrar"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="row">
+                <div class="col-sm-12 text-right">
+                    <button class="btn btn-primary" ng-click="volver()">Volver</button>
+                    <button class="btn btn-primary" ng-click="save()" ng-disabled="formIndicador.$invalid">Guardar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+ <!-- Modal -->
+<div class="modal fade" id="modalAgregar" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" ng-click="close()">&times;</button>
+                <h4 class="modal-title">Agregar Indicador</h4>
+            </div>
+            <div class="modal-body">
+                <form name="formAgregar" novalidate>
+                    <div class="row separarRow">
+                        <div class="col-sm-4">
+                            <label>Desde:</label>
+                            <input class="form-control" type="number" name="desde" ng-model="indicadorDependencia.inicioBanda" min="0" required autofocus>
+                            <span class="alertError" ng-show="formAgregar.desde.$error.required && formAgregar.desde.$dirty">El campo es requerido.</span>
+                            <span class="alertError" ng-show="indicadorDependencia.finalBanda<indicadorDependencia.inicioBanda">El valor desde no puede ser mayor al valor hasta.</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <label>Hasta:</label>
+                            <input class="form-control" type="number" name="desde" ng-model="indicadorDependencia.finalBanda" min="0" required>
+                            <span class="alertError" ng-show="formAgregar.hasta.$error.required && formAgregar.hasta.$dirty">El campo es requerido.</span>
+                        </div>
+                        <div class="col-sm-2">
+                            <label>Visualizar:</label>
+                            <div class="dropdown dropdown-importancia">
+                                <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <span><i class='fa fa-circle' ng-style="{color: indicadorDependencia.color}"></i></span>
+                                <span class='caret'></span>
+                                </button>
+                                <ul class="dropdown-menu" style="min-width: 30% !important;">
+                                    <li ng-click="seleccionarColor('#bf4135')"><i class="fa fa-circle" style="color:#bf4135;"></i></li>
+                                    <!-- rojo -->
+                                    <li ng-click="seleccionarColor('#f7e73b')"><i class="fa fa-circle" style="color:#f7e73b;"></i></li>
+                                    <!-- amarillo -->
+                                    <li ng-click="seleccionarColor('#f7ab3b')"><i class="fa fa-circle" style="color:#f7ab3b;"></i></li>
+                                    <!-- naranja -->
+                                    <li ng-click="seleccionarColor('#3e9b45')"><i class="fa fa-circle" style="color:#3e9b45;"></i></li>
+                                    <!-- verde -->
+                                    <li ng-click="seleccionarColor('#3e6c9b')"><i class="fa fa-circle" style="color:#3e6c9b;"></i></li>
+                                    <!-- azul -->
+                                </ul>
+            </div>
+    </div>
+</div>
+<div class="text-right">
+    <button class="btn btn-primary" ng-click="close()">Cancelar</button>
+    <button class="btn btn-primary" ng-click="agregar()" ng-disabled="formAgregar.$invalid || indicadorDependencia.finalBanda<indicadorDependencia.inicioBanda">Agregar</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div ng-include="deleteTemplate"></div>

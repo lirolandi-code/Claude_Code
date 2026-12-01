@@ -1,0 +1,14 @@
+{
+  "name": "angular-search-and-select",
+  "homepage": "https://github.com/thangaraja/searchandselect_angularjs",
+  "_release": "419216f97a",
+  "_resolution": {
+    "type": "branch",
+    "branch": "master",
+    "commit": "419216f97ad008b4ce9941413a9197b18ca3f34e"
+  },
+  "_source": "https://github.com/thangaraja/searchandselect_angularjs.git",
+  "_target": "*",
+  "_originalSource": "angular-search-and-select",
+  "_direct": true
+}

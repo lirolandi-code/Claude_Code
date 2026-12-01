@@ -1,0 +1,43 @@
+<modal visible="modal.showModalInfoOperador" on-hide="closeModalInfoOperador()">
+    <modal-header title="Trabajar con Operadores"></modal-header>
+    <modal-body>
+        <div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <strong>Definición Operador: </strong>
+                </div>
+                <div class="col-sm-8">
+                    <span>{{dataInfoOperador.datos[0].text}}</span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <strong>Tipo: </strong>
+                </div>
+                <div class="col-sm-8">
+                    <span>{{dataInfoOperador.datos[1].text}}</span>
+                </div>
+            </div>
+            <div class="row" ng-if="dataInfoOperador.datos[2]!=undefined">
+                <div class="col-sm-4">
+                    <strong>Código Tabla: </strong>
+                </div>
+                <div class="col-sm-8">
+                    <strong>{{dataInfoOperador.datos[2].text}}</strong>
+                </div>
+            </div>
+            <hr>
+            <div class="row" ng-repeat="fila in dataInfoOperador.list">
+                <div class="col-sm-4 text-right">
+                    <strong>{{fila[0].text}}</strong>
+                </div>
+                <div class="col-sm-8">
+                    <span ng-repeat="dato in fila" ng-if="$index > 0">{{dato.text}}&nbsp;</span>
+                </div>
+            </div>
+            <div class="row text-right">
+                <button class="btn btn-primary" data-dismiss="modal">Volver</button>
+            </div>
+        </div>
+    </modal-body>
+</modal>

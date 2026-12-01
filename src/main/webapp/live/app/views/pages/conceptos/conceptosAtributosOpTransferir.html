@@ -1,0 +1,116 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <div class="row vertical-align-row">
+        <div class="col-sm-6 pad-left-off">
+            <div class="row">
+                <div class="col-sm-12 pad-left-off">
+                    <strong>Trabajar con D.D.U. por Nombre {{!opcionEstructuras ? "" : "/ Estructuras"}}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6" ng-if="!opcionEstructuras">
+            <div class="row vertical-align-row">
+                <div class="col-sm-4 text-right">
+                    <label for="posicionar" class="separar">Situar en: </label>
+                </div>
+                <div class="col-sm-6">
+                    <input name="posicionar" type="text" ng-model="model.getCamposBusqueda()[0].value" class="form-control" ng-keyup="search(model.getCamposBusqueda()[0],$event)">
+                </div>
+            </div>
+        </div>
+        <!-- <div class="col-sm-6" ng-if="opcionEstructuras">
+            <div class="row vertical-align-row">
+                <div class="col-sm-4">
+                    <label for="campo" class="separar">Campo: </label>
+                </div>
+                <div class="col-sm-6">
+                    <input name="campo" type="text" ng-model="model.getCamposBusqueda()[0].value" class="form-control" disabled>
+                </div>
+            </div>
+        </div> -->
+    </div>
+    <div class="row content-flex-center">
+        <div class="div-tableLookup" style="width: 70%">
+            <table class="table table-td-vcenter" ng-if="!opcionEstructuras">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Campo</th>
+                        <th style="text-align: left;">Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="opcion in model.getListado()" ng-click="seleccionarOpcionTransferir(opcion[0])" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{opcion[1].text}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row text-left">
+                               <span>{{opcion[2].text}}</span> 
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-td-vcenter" ng-if="opcionEstructuras">
+                <thead>
+                    <tr>
+                        <th>Estructura</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="estructura in model.getListado()" ng-click="seleccionarOpcionTransferir(estructura[0])" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{estructura[1].text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                          <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row pb-2">
+        <button type="button" class="btn btn-primary" ng-click="doBack('MODAL_OPC_TRANSFERIR')">Volver</button>
+    </div>
+</form>

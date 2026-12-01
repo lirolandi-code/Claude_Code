@@ -1,0 +1,90 @@
+<div growl>
+</div>
+<div class="tab-pane fade in active" id="tab2primary">
+    <div class="content-fluid">
+        <div class="row text-right">
+            <div class="form-group m-1" ng-show="model.familiar != ''">
+                <label for="familiar" class="col-sm-2 control-label">Familiar:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.familiar" type="text" value="" style="width:{{(model.familiar.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1" ng-show="model.parentesco != ''">
+                <label for="parentesco" class="col-sm-2 control-label">Parentesco:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.parentesco" type="text" value="" style="width:{{(model.parentesco.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="entreCalle" class="col-sm-2 control-label">Entre Calle:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.entreCalle" type="text" value="" style="width:{{(model.entreCalle.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="entreCalleCruza" class="col-sm-2 control-label">Y Calle:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.entreCalleCruza" type="text" value="" style="width:{{(model.entreCalleCruza.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="numero" class="col-sm-2 control-label">Número:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.numero" type="text" value="" style="width:{{(model.numero.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="piso" class="col-sm-2 control-label">Piso:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.piso" type="text" value="" style="width:{{(model.piso.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="depto" class="col-sm-2 control-label">Depto.:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.depto" type="text" value="" style="width:{{(model.depto.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="localidad" class="col-sm-2 control-label">Localidad:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.localidad" type="text" value="" style="width:{{(model.localidad.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="provincia" class="col-sm-2 control-label">Provincia:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.provincia" type="text" value="" style="width:{{(model.provincia.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row text-right">
+            <div class="form-group m-1">
+                <label for="observacionDomicilio" class="col-sm-2 control-label">Observación Domicilio:</label>
+                <div class="col-sm-5">
+                    <input class="form-control" size="16" ng-model="model.observacionDomicilio" type="text" value="" style="width:{{(model.observacionDomicilio.length<10)?'155px':'100%'}}">
+                </div>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <button class="btn btn-primary" ng-click="doVolver()">Volver</button>
+            <button class="btn btn-primary pull-right ng-binding" ng-click="doSaveDomicilio($index)">Siguiente</button>
+        </div>
+    </div>
+</div>

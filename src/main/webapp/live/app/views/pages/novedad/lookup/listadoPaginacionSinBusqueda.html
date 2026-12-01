@@ -1,0 +1,51 @@
+<modal visible="modal.showListadoDinamico" on-hide="onHidePopup()">
+    <modal-header title="Listado"></modal-header>
+    <modal-body>
+        <div class="panel panel-default">
+            <!-- Default panel contents -->
+            <div class="panel-heading">Listado</div>
+            
+            <div class="panel-body">
+              <div class="table-responsive">
+                <!-- Table -->
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th ng-repeat="columna in modelLookup.getColumnas()">{{columna}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="entity in modelLookup.getListado()">
+                            <td>{{entity[1]["text"]}}</td>
+                            <td>{{entity[2]["text"]}}</td>
+                            <td>{{entity[3]["text"]}}</td>
+                            <td>{{entity[4]["text"]}}</td>
+                            <td>{{entity[5]["text"]}}</td>
+                            <td> <span class="glyphicon glyphicon-hand-up" aria-hidden="true" ng-click="selectRow(entity[0],$event,entity[1],entity[2])"></span> </td>
+                        </tr>
+                    </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div class="panel-footer">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <li>
+                            <a href="#" aria-label="Previous" ng-click="modelLookup.prev()">
+                                <span aria-hidden="true">Previo</span>
+                              </a>
+                        </li>
+                        <li>
+                            <a href="#" aria-label="Next" ng-click="modelLookup.next()">
+                                <span aria-hidden="true">Siguiente</span>
+                              </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </modal-body>
+    <modal-footer>
+    </modal-footer>
+</modal>

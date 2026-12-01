@@ -1,0 +1,38 @@
+<div growl></div>
+<div class="login_back">
+    <!--NAV -->
+    <nav class="navbar-fixed-top nav_login">
+        <div class="titulares"><span class="glyphicon glyphicon-log-in"></span> Login</div>
+    </nav>
+    <!--FORM LOGIN -->
+    <div>
+        <div class="login-form">
+            <h1 class="logo_img">Newrol IT</h1>
+            <form>
+                <div class="form-group">
+                    <input type="text" class="form-control" ng-model="username" placeholder="Usuario">
+                    <i class="fa fa-user"></i>
+                </div>
+                <div class="form-group log-status">
+                    <input type="password" class="form-control" placeholder="Password" ng-model="password">
+                    <i class="fa fa-lock"></i>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-5 col-xs-5">
+                        <div class="checkbox">
+                            <label class="">
+                                <input class="" type="checkbox">Recordarme</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-7 col-xs-7">
+                        <a class="link" href="#">Recuperar contraseña</a>
+                    </div>
+                </div>
+                <span class="login_invalid">Datos invalidos</span>
+                <button type="button" ng-click="doLogin()" class="log-btn">INICIAR SESION</button>
+            </form>
+            <div class="version_info">
+            </div>
+        </div>
+    </div>
+</div>

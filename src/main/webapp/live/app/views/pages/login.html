@@ -1,0 +1,62 @@
+<div growl></div>
+<!-- Equipe: misma lógica de ingreso (username, password, doLogin, showLogin, showCredencialesInvalidas) -->
+<div class="eq-login">
+    <div class="eq-login-art">
+        <div class="marca">
+            <span class="eq-logo">E</span>
+            <span><b>EQUIPE</b><small>NEWROL · RECURSOS HUMANOS</small></span>
+        </div>
+        <h1>Gestión integral del capital humano</h1>
+        <p>Legajos, asistencia, liquidación de haberes y carrera del personal en una sola plataforma, con los permisos de cada perfil.</p>
+        <div class="mods">
+            <span>Legajos</span><span>Asistencia</span><span>Haberes</span><span>Medicina laboral</span>
+            <span>Carrera del personal</span><span>Contratos</span><span>Tableros</span>
+        </div>
+        <div class="pie">Sistema v2.1.6 · Conector v1.0.8</div>
+    </div>
+
+    <div class="eq-login-form">
+        <!-- FORMULARIO DE INGRESO -->
+        <form ng-show="showLogin" ng-submit="doLogin()">
+            <div>
+                <h2>Iniciar sesión</h2>
+                <p class="sub">Ingrese con su usuario y clave.</p>
+            </div>
+
+            <div class="eq-campo">
+                <label for="eqUsuario">Usuario</label>
+                <div class="conicono">
+                    <i class="fa fa-user"></i>
+                    <input id="eqUsuario" type="text" class="form-control" ng-model="username"
+                           autocomplete="username" autofocus>
+                </div>
+            </div>
+
+            <div class="eq-campo log-status">
+                <label for="eqClave">Clave</label>
+                <div class="conicono">
+                    <i class="fa fa-lock"></i>
+                    <input id="eqClave" type="password" class="form-control" ng-model="password"
+                           autocomplete="current-password">
+                </div>
+            </div>
+
+            <div class="opciones">
+                <div class="checkbox">
+                    <label><input type="checkbox"> Recordarme</label>
+                </div>
+                <a class="link" href="#">Recuperar contraseña</a>
+            </div>
+
+            <span class="login_invalid">Datos invalidos</span>
+            <button type="submit" class="btn btn-primary log-btn">Iniciar sesión</button>
+            <div class="version">Sistema v2.1.6 / Conector v1.0.8</div>
+        </form>
+
+        <!-- INGRESO CON CLAVE ENCRIPTADA VENCIDA -->
+        <div class="invalido credenciales_invalidas" ng-show="showCredencialesInvalidas">
+            <i class="fa fa-exclamation-triangle"></i>
+            Las credenciales no son válidas o el enlace venció. Vuelva a ingresar desde el sistema de origen.
+        </div>
+    </div>
+</div>

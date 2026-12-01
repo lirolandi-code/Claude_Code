@@ -1,0 +1,238 @@
+<!doctype html>
+<html class="no-js">
+
+<head>
+    <meta charset="utf-8">
+    <!-- Equipe: aplica el modo claro u oscuro guardado antes de dibujar la página -->
+    <script>try{if(localStorage.getItem('nr_tema')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}</script>
+    <title>Equipe · NEWROL RRHH</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="initial-scale=1, maximum-scale=1">
+    <!-- Place favicon.ico and apple-touch-icon.png in the root directory -->
+    <!-- build:css(.tmp) styles/vendor.css -->
+    <!-- bower:css -->
+    <!--CSS -->
+    <link rel="stylesheet" href="styles/css/bootstrap.css?220" />
+    <link rel="stylesheet" href="styles/css/css-style.css?220" />
+    <link rel="stylesheet" href="styles/firefox.css?220" />
+    <link rel="stylesheet" href="styles/firefoxtab.css?220" />
+    <link rel="stylesheet" href="styles/css/bootstrap-datetimepicker.min.css?220">
+    <link rel="stylesheet" href="../vendor/datatables/media/css/dataTables.jqueryui.min.css">
+    <link rel="stylesheet" href="../vendor/jQuery-contextMenu-master/dist/jquery.contextMenu.min.css">
+    <link rel="stylesheet" href="../node_modules/ng-dialog/css/ngDialog.css">
+    <link rel="stylesheet" href="../node_modules/ng-dialog//css/ngDialog-theme-default.css">
+    <link rel="stylesheet" href="../node_modules/ng-dialog//css/ngDialog-theme-flat.css">
+    <link rel="stylesheet" href="../bower_components/angular-growl/build/angular-growl.css">
+    <link rel="stylesheet" href="scripts/extras/jquery-ui.min.css">
+    <link rel="stylesheet" href="../bower_components/bootstrap-select/dist/css/bootstrap-select.min.css">
+    <link rel="stylesheet" href="../bower_components/orgchart/dist/css/jquery.orgchart.min.css">
+    <link rel="stylesheet" href="../bower_components/fullcalendar/dist/fullcalendar.min.css">
+    <link rel="stylesheet" href="../bower_components/font-awesome/css/all.min.css">
+
+    <script src="../bower_components/jquery/dist/jquery.min.js"></script>
+    <script src="scripts/extras/jquery-ui.min.js"></script>
+    <script src="../bower_components/bootstrap-select/dist/js/bootstrap-select.min.js"></script>
+    <script src="../vendor/jQuery-contextMenu-master/dist/jquery.contextMenu.min.js"></script>
+    <script src="../vendor/jQuery-contextMenu-master/dist/
+jquery.ui.position.min.js"></script>
+    <script src="scripts/extras/modernizr.custom.js"></script>
+    <!-- bower:js -->
+    <script src="../bower_components/angular/angular.js"></script>
+    <script src="../vendor/datatables/media/js/jquery.dataTables.js"></script>
+    <script src="../bower_components/moment/min/moment-with-locales.min.js"></script>
+    <script src="../bower_components/angular-datatables/dist/angular-datatables.js"></script>
+    <script src="../bower_components/angular-animate/angular-animate.js"></script>
+    <script src="../bower_components/angular-dragula/dist/angular-dragula.js"></script>
+    <script src="../bower_components/angular-growl/build/angular-growl.js"></script>
+    <script src="../bower_components/angular-loading-bar/build/loading-bar.js"></script>
+    <script src="scripts/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
+    <script src="../bower_components/c3-angular/c3js-directive.js"></script>
+    <script src="../bower_components/angular-sanitize/angular-sanitize.js"></script>
+    <script src="../bower_components/ui-router/release/angular-ui-router.js"></script>
+    <script src="../bower_components/angular-resource/angular-resource.js"></script>
+    <script src="../bower_components/bower_components/angular-local-storage/dist/angular-local-storage.js"></script>
+    <script src="../bower_components/angular-search-and-select/SearchAndSelect/angular-searchAndSelect.js"></script>
+    <script src="../bower_components/ngMask/dist/ngMask.min.js"></script>
+    <script src="../bower_components/orgchart/dist/js/jquery.orgchart.min.js"></script>
+    <script src="../bower_components/fullcalendar/dist/fullcalendar.min.js"></script>
+    <script src="../bower_components/fullcalendar/dist/locale/es.js"></script>
+    <!-- endbuild -->
+    <!-- build:js({.tmp,app}) scripts/scripts.js -->
+    <script src="scripts/app.js?220"></script>
+    <script src="scripts/equipe.js?eq20261202"></script>
+    <!-- Modelos -->
+    <script src="scripts/directives/directive.js?220"></script>
+    <script src="scripts/model/seccion.js?220"></script>
+    <script src="scripts/model/novedad.js?220"></script>
+    <script src="scripts/model/gap.js?220"></script>
+    <script src="scripts/model/concepto.js?220"></script>
+    <script src="scripts/model/conceptoAlta.js?220"></script>
+    <script src="scripts/model/novedadCommon.js?220"></script>
+    <script src="scripts/model/listadoData.js?220"></script>
+    <script src="scripts/model/menuData.js?220"></script>
+    <script src="scripts/model/enumKeys.js?220"></script>
+    <!-- end Novedades Modelos -->
+    <script src="scripts/controllers/dashboard.js?eq20261202"></script>
+    <script src="scripts/services/services.js?220"></script>
+    <script src="../node_modules/ng-dialog/js/ngDialog.js"></script>
+    <script src="../node_modules/angular-messages/angular-messages.js"></script>
+
+    <!-- Gap Controllers -->
+    <script src="scripts/controllers/gap/seccionPrincipalCtrl.js?220"></script>
+    <script src="scripts/controllers/gap/newCtrl.js?220"></script>
+    <script src="scripts/controllers/gap/edicionCtrl.js?220"></script>
+    <script src="scripts/controllers/gap/edicionListadoCtrl.js?220"></script>
+    <script src="scripts/controllers/gap/gapDinamicoCtrl.js?220"></script>
+    <script src="scripts/controllers/gap/historiaCtrl.js?220"></script>
+    <!-- end Gap Controllers -->
+
+    <!-- Consulta Novedades Controllers -->
+    <script src="scripts/controllers/admNovedades/consultaNovedadesCtrl.js?220"></script>
+    <script src="scripts/controllers/admNovedades/admNovedadesCtrl.js?220"></script>
+    <!-- end Consulta Novedades Controllers -->
+
+    <script src="scripts/controllers/patologias/patologiasCtrl.js?220"></script>
+
+
+    <script src="scripts/controllers/general/variablesCtrl.js?220"></script>
+    <script src="scripts/controllers/general/calendarCtrl.js?220"></script>
+    <script src="scripts/controllers/general/orgchartCtrl.js?220"></script>
+    <script src="scripts/controllers/general/tareasCtrl.js?220"></script>
+    <script src="scripts/controllers/general/chatCtrl.js?220"></script>
+    <script src="scripts/controllers/general/indicadoresCtrl.js?220"></script>
+    <script src="../lib/sockjs/sockjs.min.js"></script>
+    <script src="../lib/stomp/lib/stomp.min.js"></script>
+
+
+    <!-- Liquidaciones Controllers -->
+    <script src="scripts/controllers/liquidaciones/liquidacionesCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionEdicionCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionAltaCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionInfoAdicionalCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionMovCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionesConsultaCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionesConsultaSeleccionarCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionMovConceptoCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/editarConceptoCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/altaConceptoCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionesCierreCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionesCierreDefinirCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionesValorizarCtrl.js?220"></script>
+    <script src="scripts/controllers/liquidaciones/liquidacionWorkflowCtrl.js?220"></script>
+    <!-- end Liquidaciones Controllers -->
+    <!-- Novedades Controllers -->
+    <script src="scripts/controllers/common/loginCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/alta/altaSeccionPrincipalCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/alta/altaSeccionGeneralCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/listados/listadoAbstractCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/listados/novedadesSinFirmarCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/listados/firmaNovedadesCtrl.js?220"></script>
+    <script src="scripts/controllers/novedad/listados/agentesCtrl.js?220"></script>
+    <!-- end Novedades Controllers -->
+    <!-- Conceptos Controllers -->
+    <script src="scripts/controllers/conceptos/conceptosCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/conceptosNewCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/conceptosCopyCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/conceptosEditCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/conceptosTablasCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/tablasNewCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/tablasVisualizarCtrl.js?220"></script>
+    <script src="scripts/controllers/conceptos/tablasEditarCtrl.js?220"></script>
+    <!-- end Conceptos Controllers -->
+    <!-- Tareas Controllers -->
+
+    <script src="scripts/controllers/tareas/tableroDirectorCtrl.js"></script>
+
+    <!-- End Tareas Controllers-->
+
+    <!-- Portales Controllers -->
+    <script src="scripts/controllers/portales/listadoAbstractPortalesCtrl.js?220"></script>
+    <script src="scripts/controllers/portales/listadoPerfilCtrl.js?220"></script>
+    <script src="scripts/controllers/portales/listadoPortalCtrl.js?eq20261202"></script>
+    <script src="scripts/controllers/portales/listadoUsuarioCtrl.js?220"></script>
+    <script src="scripts/controllers/portales/listadoMenuCtrl.js?220"></script>
+    <!-- end Portales Controllers -->
+    <!-- Cors -->
+    <script src="scripts/controllers/iframe/homeIframeCtrl.js?220"></script>
+    <!-- end Cors -->
+    <!-- Novedades Utilities -->
+    <script src="scripts/utilities/utilityAltaNovedad.js?220"></script>
+    <script src="scripts/utilities/utilityCommon.js?220"></script>
+    <script src="scripts/utilities/utilityMenu.js?220"></script>
+    <script src="scripts/utilities/utilityLookup.js?220"></script>
+    <!-- end Novedades Utilities -->
+    <!-- Novedades Mappers -->
+    <script src="scripts/mappers/SeccionPrincipalMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionPeriodoFullMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionPeriodoMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionPeriodoJustificadoMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionDomicilioMapper.js?220"></script>
+    <script src="scripts/mappers/MapperAltaNovedadFactory.js?220"></script>
+    <script src="scripts/mappers/NovedadesSinFirmarMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionSeleccionFamiliarMapper.js?220"></script>
+    <script src="scripts/mappers/SeccionLicenciaMapper.js?220"></script>
+    <script src="scripts/mappers/NovedadSinFirmarMapper.js?220"></script>
+    <script src="scripts/mappers/AgentesMapper.js?220"></script>
+    <script src="scripts/mappers/GapEdicionMapper.js?220"></script>
+    <script src="scripts/mappers/AgenteMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesMovMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesConsultaLookupMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesConsultaMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesConsultaSeleccionarMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionMapper.js?220"></script>
+    <script src="scripts/mappers/ConceptosMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesMovLookupMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionInfoAdicionalMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionesCierreMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionCierreMapper.js?220"></script>
+    <script src="scripts/mappers/LiquidacionValorizarMapper.js?220"></script>
+    <script src="scripts/mappers/ConceptosConceptosMapper.js?220"></script>
+    <script src="scripts/mappers/TablasMapper.js?220"></script>
+    <script src="scripts/mappers/AdmNovedadesMapper.js?220"></script>
+    <script src="scripts/mappers/AdmNovedadesPrincipalMapper.js?220"></script>
+    <script src="scripts/mappers/PatologiasMapper.js?220"></script>
+    <script src="scripts/mappers/VariablesMapper.js?220"></script>
+    <script src="scripts/mappers/IndicadoresMapper.js?220"></script>
+
+    <!-- Gap Mappers -->
+    <script src="scripts/mappers/GapPrincipalMapper.js?220"></script>
+    <script src="scripts/mappers/GapPrincipalEntityMapper.js?220"></script>
+    <script src="scripts/mappers/GapEdicionListMapper.js?220"></script>
+    <script src="scripts/mappers/PrincipalMapper.js?220"></script>
+    <!-- end Gap Mappers -->
+    <!-- end Novedades Mappers -->
+    <style>
+        .ngdialog.ngdialog-theme-default .ngdialog-content {
+            background: #22085a;
+            margin-top: -140px;
+        }
+
+        .ngdialog {
+            overflow-y: scroll;
+        }
+    </style>
+    <!-- Equipe: imagen nueva. Va al final para poder adaptar los estilos anteriores. -->
+    <link rel="stylesheet" href="styles/css/equipe.css?eq20261202" />
+    <script>
+        function onLoad() {
+            //Aca hacemos que en el load de la aplicacion,si refresco la pagina y si el refresco no se produzo en el login o si viene de un gap independiente,redirigimos al login.
+            //Esto es para que no se pueda hacer un refresh desde dentro de la web
+            if (!window.location.hash.startsWith("#/login") && !window.location.hash.startsWith("#/iframe")) {
+                //Marco un dato en el LocalStorage,este dato me va a saber cuando cargue el controller del login ,para saber si tiene que ejecutar un salir que quedo huerfano.Lo tengo que guardar com un .ls. porque el LocalStorage que usamos en angular guarda y recupera con ese prefixo
+                localStorage.setItem('ls.salir', 'true');
+                window.location.href = location.origin + "/Sv_Web/live/app/#/login"
+            }
+        }
+    </script>
+</head>
+
+<body onload="onLoad()" ng-app="MaterialApp">
+    <div ui-view></div>
+
+    <script src="scripts/js/bootstrap.js"></script>
+    <script src="scripts/js/menu.js"></script>
+
+</body>
+
+</html>

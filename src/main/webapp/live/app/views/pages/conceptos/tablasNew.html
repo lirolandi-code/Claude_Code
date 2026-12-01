@@ -1,0 +1,109 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space p-2" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Trabajar con Tablas
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <div class="panel-body">
+            <form name="formNewTabla" class="form-horizontal separar" ng-hide="agregaCampos">
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tabla" class="control-label">Tabla:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tabla" ng-model="model.tabla.text" style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="descrip" class="control-label">Descripción:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="descrip" ng-model="model.descripcion.text" style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="seguridad" class="control-label">Seguridad de Definición:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="number" name="seguridad" ng-model="model.seguridad.text" min="0" max="8" style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tipo" class="control-label">Tipo:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.tipo.text" style="width: 250px">
+                            <option value="A">A</option>
+                            <option value="N">N</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <form name="formNewTablaCampos" class="form-horizontal separar" ng-show="agregaCampos">
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tabla" class="control-label">Tabla:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tabla" ng-model="model.tabla.text" disabled style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="descrip" class="control-label">Descripción:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="descrip" ng-model="model.descripcion.text" disabled style="width: 250px;">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="tipo" class="control-label">Tipo:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="tipo" ng-model="model.tipo.text" disabled style="width: 250px">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="argumento" class="control-label">Argumento:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="argumento" ng-model="model.argumento.text" style="width: 250px" ng-disabled="model.tipo.text == '*N'">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="valorAlf" class="control-label">Valor Alfanúmerico:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="valorAlf" ng-model="model.valorAlf.text" style="width: 250px">
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2 text-right">
+                        <label for="valorNum" class="control-label">Valor Númerico:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input class="form-control" type="text" name="valorNum" ng-model="model.valorNum.text" style="width: 250px" ng-disabled="model.tipo.text == '*A' || model.tipo.text == '*N'">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="container pb-2">
+            <button type="button" class="btn btn-primary" ng-hide="agregaCampos" ng-click="doBack()">Volver</button>
+            <button type="button" class="btn btn-primary" ng-show="agregaCampos" ng-click="doBackForm()">Volver</button>
+            <button type="button" class="btn btn-primary" ng-click="doConfirmarNew()">Confirmar</button>
+            <div class="msjExito" ng-show="confirma>1">
+                <span class="glyphicon glyphicon-ok" aria-hidden="true"></span>
+                <span>El campo se agregó con éxito</span>
+            </div>
+        </div>
+
+    </div>
+</div>

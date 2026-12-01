@@ -1,0 +1,59 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar" ng-submit="validar()">
+    <div class="row pr-1">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th width="40%">Operador 1</th>
+                    <th>Operación</th>
+                    <th width="45%">Operador 2</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="operacion in model.filas">
+                    <td>
+                        <div class="row row-table-calculo">
+                            <div class="col-md-10 pad-left-off" ng-class="{'has-error': operacion[0].text!=''}">
+                                <input class="form-control" type="text" ng-model="operacion[1].text" ng-disabled="soloVisualiza">
+                                <span class="control-label" ng-if="operacion[0].text!=''">{{operacion[0].text}}</span>
+                            </div>
+                            <div class="col-md-2 pad-left-off">
+                                <span class="glyphicon glyphicon-search pointer" aria-hidden="true" ng-click="showOptionsOperador(operacion[1])" ng-hide="soloVisualiza" title="Selecciona Operador"></span>
+                                <span class="glyphicon glyphicon-hand-up pointer" aria-hidden="true" ng-click="showInfoOperador(operacion[1])" ng-hide="soloVisualiza" title="Trabaja los Operadores"></span>
+
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <select name="operacion" class="form-control" ng-model="operacion[2].text" ng-options="op.value as op.text for op in operadores" ng-disabled="soloVisualiza" style="width: 70px;display: table-cell;">
+                            <option value=""></option>
+                        </select>
+
+                    </td>
+                    <td>
+                        <div class="row row-table-calculo">
+                            <div class="col-md-8 pad-left-off" ng-class="{'has-error': operacion[4].text!=''}">
+                                <input class="form-control" type="text" ng-model="operacion[3].text" ng-disabled="soloVisualiza">
+                                <span class="control-label" ng-if="operacion[4].text!=''">{{operacion[4].text}}</span>
+                            </div>
+
+                            <div class="col-md-4 pad-left-off">
+                                <span class="glyphicon glyphicon-search pointer" aria-hidden="true" ng-click="showOptionsOperador(operacion[3])" ng-hide="soloVisualiza" title="Selecciona Operador"></span>
+                                <span class="glyphicon glyphicon-hand-up pointer" aria-hidden="true" ng-click="showInfoOperador(operacion[3])" ng-hide="soloVisualiza" title="Trabaja los Operadores"></span>
+                                <span class="glyphicon glyphicon-plus pointer" aria-hidden="true" ng-click="insertarFila($index)" ng-hide="soloVisualiza" title="Agregar Fila"></span>
+                                <span class="glyphicon glyphicon-trash pointer" aria-hidden="true" ng-hide="soloVisualiza" title="Eliminar Fila" ng-click="eliminarFila($index)"></span>
+                                <span class="glyphicon glyphicon-erase pointer" aria-hidden="true" ng-hide="soloVisualiza" title="Borrar Contenido" ng-click="borrarContenido($index)"></span>
+
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="row pb-2">
+        <button type="button" class="btn btn-primary" ng-click="doBack('DEF')">Volver</button>
+        <button type="button" id="saveButton" ng-style="{color: myColor}" class="btn btn-primary siempreActivo" ng-click="saveForm()">Confirmar</button>
+
+    </div>
+    <input type="submit" hidden />
+</form>

@@ -1,0 +1,171 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <label>Tipo de operador:</label>
+    <span>{{model.tipoOperador}}</span>
+    <div class="row content-flex-center">
+        <div class="div-tableLookup">
+            <table class="table table-td-vcenter"  ng-if="opcionOperadoresCalculo!='4'">
+                <thead>
+                    <tr>
+                        <th>Operador</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="operador in model.getListado()" ng-click="seleccionarOperadorCalculo(operador[0])" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador[1].text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-td-vcenter" ng-if="opcionOperadoresCalculo=='4' && !opcionGrupoValores">
+                <thead>
+                    <tr>
+                        <th>Descripción Grupo Valores</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="operador in model.getListado()" ng-click="seleccionarGrupoValores($index)" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador.text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-td-vcenter" ng-if="opcionOperadoresCalculo=='4' && opcionGrupoValores && opcionGrupoValoresNro != '7'"">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción Grupo Valores</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="operador in model.getListado()" ng-click="seleccionarOperadorGrupoValores($index)" class="row-clickeable">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador[1].text}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador[2].text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="model.prev()">
+                            					<span aria-hidden="true">Previo</span>
+                        					</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="model.next()">
+    					                        <span aria-hidden="true">Siguiente</span>
+    					                    </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <table class="table table-td-vcenter" ng-if="opcionOperadoresCalculo=='4' && opcionGrupoValores && opcionGrupoValoresNro == '7'">
+                <thead>
+                    <tr>
+                        <th colspan="3">Descripción Grupo Valores</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="operador in model.getListado()" ng-click="seleccionarOperadorGrupoValores($index, (operador[0].text == 'N') ? true : false)" class="row-clickeable" ng-class="{'disabled-tr' : operador[0].text == 'N' }">
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador[1].text}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row text-left">
+                                <span>{{operador[2].text}}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="row text-left">
+                                <span ng-repeat="op in operador" ng-if="$index > 2">{{op.text}}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
+                            <div class="panel-footer">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination">
+                                        <li>
+                                            <a href="#" aria-label="Previous" ng-click="prevOp7()">
+                                                <span aria-hidden="true">Previo</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#" aria-label="Next" ng-click="nextOp7()">
+                                                <span aria-hidden="true">Siguiente</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row pb-2">
+        <button type="button" class="btn btn-primary" ng-click="doBack('MODAL_OPC_CALCULO')">Volver</button>
+    </div>
+</form>

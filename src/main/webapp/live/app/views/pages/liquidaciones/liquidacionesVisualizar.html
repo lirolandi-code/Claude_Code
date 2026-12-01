@@ -1,0 +1,113 @@
+<div growl></div>
+<div class="row">
+    <div class="panel panel-default">
+        <div class="panel-heading flex-content-space" data-ng-attr-style="{{ colorHeaderSelected && 'background-color: '+ colorHeaderSelected +'!important' || '' }}">
+            Visualizar
+            <span class="glyphicon glyphicon-remove-circle" aria-hidden="true" ng-click="volverPrincipal()"></span>
+        </div>
+        <hr class="divison">
+        <form name="myForm" class="separarForm form-horizontal">
+            <div class="container">
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="nivel" class="control-label">Nivel de seguridad:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="number" ng-model="model.nivel.text" class="form-control" maxlength="1" min="0" max="8" style="width:60px" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="tipo" class="control-label">Tipo de liquidación:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.tipo.text" style="width: 120px" disabled>
+                            <option ng-repeat="tipo in tipoLiquidacion" value="{{tipo.value}}" ng-selected="tipo.value==model.tipo.text">{{tipo.value}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="codigo" class="control-label">Código de empresa:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="row">
+                            <input type="text" ng-model="model.codigo.text" class="form-control" style="width: 60px; margin-right: 5px; display: inline;" maxlength="1" disabled>
+                            <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(model.codigo)" style="cursor: pointer;"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="proceso" class="control-label">Proceso a realizar:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control" ng-model="model.proceso.text" style="width: 120px" disabled>
+                            <option ng-repeat="proceso in procesos" value="{{proceso.value}}" ng-selected="proceso.value==model.proceso.text">{{proceso.value}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="descripcion" class="control-label">Descripción del proceso:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.descrip.text" class="form-control" style="width:{{getTamanioInputAlfanumerico(model.descrip.length)}}" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="periodo" class="control-label">Periodo de liquidación:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.periodo.text" class="form-control" style="width:{{getTamanioInputAlfanumerico(model.periodo.length)}}" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="mesano" class="control-label">Mes y año de proceso:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="month" class="form-control" ng-model="model.progreso.value" style="width: 205px;" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Fecha de pago para sobres:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="date" class="form-control" ng-model="model.sobres.value" style="width: 205px;" disabled>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <strong>Aportes y contribuciones</strong>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Banco:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="text" ng-model="model.banco.text" class="form-control" style="width: {{getTamanioInputAlfanumerico(model.banco.length)}}" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Fecha de depósito:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="date" class="form-control" ng-model="model.deposito.value" style="width: 205px;" disabled>
+                    </div>
+                </div>
+                <div class="row form-group">
+                    <div class="col-sm-2">
+                        <label for="fecha" class="control-label">Periodo de depósito:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        <input type="month" class="form-control" ng-model="model.periodoDeposito.value" style="width: 205px;" disabled>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary mb-1" ng-click="doBackToList()">Volver</button>
+            </div>
+        </form>
+    </div>
+</div>

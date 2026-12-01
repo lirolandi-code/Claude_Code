@@ -1,0 +1,54 @@
+<form name="myForm" class="form-con-tabs form-horizontal separar">
+    <label>Definición Operador:</label>
+    <span>{{model.operador.text}}</span>
+    <br>
+    <label>Tipo:</label>
+    <span>{{model.tipo.text}}</span>
+    <div class="row row-form-vertical-center form-group" ng-repeat="fila in model.filas">
+        <div ng-repeat="element in fila" ng-class="{'col-sm-3 text-right' : element.controlType == 'Label', 
+                                                    'col-sm-4' : element.controlType == 'InputText' || 
+                                                                 element.controlType == 'InputSelect' || 
+                                                                 element.controlType == 'InputSelectPeriodos' ||
+                                                                 element.controlType == 'InputWithLookup' ||
+                                                                 element.controlType == 'InputWithLookupEstructura' ||
+                                                                 element.controlType == 'InputWithLookupConstante' ||
+                                                                 element.controlType == 'InputWithLookupCodTabla',
+                                                    'col-sm-9 text-center' : element.controlType == 'Subtitulo'}"
+            ng-style="(element.controlType == 'Label' && !$first) ? {'width':'1%'} : {}">
+
+            <label ng-if="(element.controlType == 'Label' && !$last) || element.controlType == 'Subtitulo'" class="control-label">{{element.text}}</label>
+            
+            <input ng-if="element.controlType == 'InputText'" class="form-control" type="text" ng-model="element.text" style="width: 250px">
+
+            <select ng-if="element.controlType == 'InputSelectPeriodos'" class="form-control" ng-model="element.text" size="3" style="width: 250px">
+                <option ng-repeat="i in arrayRetroactivos" value="{{i}}" ng-selected="i==element.text">{{i}}</option>
+            </select>
+            
+            <select ng-if="element.controlType == 'InputSelect'" class="form-control" ng-model="element.text" style="width: 250px">
+                <option ng-repeat="option in element.options" value="{{option}}" ng-selected="option==element.text">{{option}}</option>
+            </select>
+
+            <div class="row row-form-vertical-center" ng-if="element.controlType == 'InputWithLookupCodTabla'">
+                <input  class="form-control" type="text" ng-model="element.text" style="width: 250px" id="inputCodTabla">
+                <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(element)" style="cursor: pointer; margin-left: 15px;"></span>
+            </div>
+
+            <div class="row row-form-vertical-center" ng-if="element.controlType == 'InputWithLookupConstante'">
+                <input  class="form-control" type="text" ng-model="element.text" style="width: 250px" ng-disabled="disableInputConstante()">
+                <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(element)" style="cursor: pointer; margin-left: 15px;"></span>
+            </div>
+            
+            <div class="row row-form-vertical-center" ng-if="element.controlType == 'InputWithLookup' || element.controlType == 'InputWithLookupEstructura'">
+                <input  class="form-control" type="text" ng-model="element.text" style="width: 250px">
+                <span class="glyphicon glyphicon-search" aria-hidden="true" ng-click="showLookUp(element)" style="cursor: pointer; margin-left: 15px;"></span>
+            </div>
+            
+
+        </div>
+    </div>
+
+    <div class="row" style="padding-bottom: 15px; padding-top: 25px">
+        <button type="button" class="btn btn-primary" ng-click="doBack('MODAL_OPC_CALCULO')">Volver</button>
+        <button type="button" class="btn btn-primary" ng-click="doGuardarOperador()">Guardar</button>
+    </div>
+</form>

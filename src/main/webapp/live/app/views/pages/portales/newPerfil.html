@@ -1,0 +1,43 @@
+<modal visible="modal.showModalAlta">
+    <modal-header title="Nuevo Perfil"></modal-header>
+    <modal-body>
+        <div class="row">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form>
+                        <div class="form-group row form-inline">
+                            <label for="nombre" class="col-sm-4 col-form-label">Nombre</label>
+                            <input type="text" ng-model="model.nombre" class="form-control" id="nombre" ng-change="validarLength('nombre', 20)">
+                            <span class="alertError" ng-show="error.nombre">Máx. 20 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="descripcion" class="col-sm-4 col-form-label">Descripción</label>
+                            <input type="text" ng-model="model.descripcion" class="form-control" id="descripcion" ng-change="validarLength('descripcion', 100)">
+                            <span class="alertError" ng-show="error.descripcion">Máx. 100 caracteres</span>
+                        </div>
+                        <div class="form-group row form-inline">
+                            <label for="estado" class="col-sm-4 col-form-label">Estado</label>
+                            <select class="form-control" ng-model="model.activo" style="width: 175px;">
+                                <option ng-selected="model.activo == 'A'" value="A">Activo</option>
+                                <option ng-selected="model.activo == 'I'" value="I">Inactivo</option>
+                            </select>
+                        </div>
+                        <label for="portales"> Portales </label>
+                        <br>
+                        <select name="menues" id="menues" class="form-control" ng-model="data.portalesSelected" multiple size="15">
+                            <option ng-repeat="portal in data.portales" value="{{portal.id}}">{{portal.nombre}}</option>
+                        </select>
+                        <i>Utilice CTRL+CLICK o SHIFT+CLICK para realizar una selección multiple, completa o salteada.</i>
+                        <!--   <label for="menues"> Menues </label><br> -->
+                        <!--     <select name="menues" id="menues" ng-model="data.menuesSelected" class="form-control" multiple> -->
+                        <!--       <option  ng-repeat="menu in data.menues" value="{{menu.id}}">{{menu.nombre}}</option> -->
+                        <!--     </select><br> -->
+                    </form>
+                </div>
+            </div>
+        </div>
+    </modal-body>
+    <modal-footer>
+        <button class="btn btn-primary" ng-click="saveModel()">Guardar</button>
+    </modal-footer>
+</modal>
