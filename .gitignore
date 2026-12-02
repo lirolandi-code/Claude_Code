@@ -1,0 +1,23 @@
+# Configuración con credenciales: no se versiona.
+# Use las copias .ejemplo como base y complete los valores en el servidor.
+autoconsulta_v3/.env
+autoconsulta_v3/config/database.php
+autoconsulta_v3/config/mail.php
+autoconsulta_v3/config/app.php
+autoconsulta_v3/config/filesystems.php
+autoconsulta_v3/docker-compose.yml
+
+# Imágenes con firmas (fondos de recibo): quedan solo en el servidor
+*firma*
+
+# Cachés de Baradur y archivos generados
+autoconsulta_v3/storage/framework/classes/*
+autoconsulta_v3/storage/framework/config/*
+autoconsulta_v3/storage/framework/views/*
+autoconsulta_v3/storage/framework/cache/*
+autoconsulta_v3/storage/logs/*
+
+# Respaldos y sistema operativo
+*.bak
+*.bk
+.DS_Store

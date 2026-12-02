@@ -1,0 +1,35 @@
+/* Slimmer card styling */
+
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    transition: all 0.2s;
+}
+
+.card-body {
+    padding: 1rem !important;
+    /* Override Bootstrap's default */
+}
+
+
+/* Read message styling */
+
+.card-read .card-title {
+    color: #6c757d;
+}
+
+.card-read .card-text {
+    color: #6c757d;
+}
+
+
+/* Responsive adjustments */
+
+@media (max-width: 576px) {
+    .card-body {
+        padding: 0.75rem !important;
+    }
+    .card-title {
+        font-size: 1.1rem;
+    }
+}
