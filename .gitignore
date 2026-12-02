@@ -1,0 +1,22 @@
+# Configuración con credenciales: no se versiona.
+# Use las copias .ejemplo como base y complete los valores en el servidor.
+reposv_personal/.env
+reposv_personal/config/database.php
+reposv_personal/config/mail.php
+reposv_personal/config/app.php
+reposv_personal/config/reposv.php
+reposv_personal/app/http/controllers/conexion.php
+reposv_personal/docker-compose.yml
+
+# Archivos generados por el tablero (descargas con datos del personal) y cachés de Baradur
+reposv_personal/storage/app/public/*.csv
+reposv_personal/storage/framework/classes/*
+reposv_personal/storage/framework/config/*
+reposv_personal/storage/framework/views/*
+reposv_personal/storage/framework/cache/*
+reposv_personal/storage/logs/*
+
+# Respaldos y sistema operativo
+*.bak
+*.bk
+.DS_Store

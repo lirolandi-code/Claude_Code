@@ -1,0 +1,403 @@
+<?php
+
+$db_connector = new mysqli('COMPLETAR_HOST', 'COMPLETAR_USUARIO', 'COMPLETAR_CLAVE', 'COMPLETAR_BASE') or trigger_error(mysqli_error($db_connector), E_USER_ERROR);
+mysqli_query($db_connector, "SET NAMES 'utf8'");
+
+$db_pagination = null;
+
+class Conexion
+{
+
+    private $_table;
+    private $_select;
+    private $_where;
+    private $_order;
+    private $_joins;
+    private $_limit;
+    private $_offset;
+
+    public function __construct($table)
+    {
+        $this->_table = 'FROM ' . $table;
+        $this->_select = 'SELECT ' . $table . '.*';
+        $this->_where = '';
+        $this->_order = '';
+        $this->_joins = array();
+        $this->_limit = null;
+        $this->_offset = null;
+    }
+
+    public function select($columns)
+    {
+        $this->_select = 'SELECT ' . $columns;
+
+        return $this;
+    }
+
+    public function addSelect($columns)
+    {
+        $this->_select .= ', ' . $columns;
+
+        return $this;
+    }
+
+    public function where($columns, $operator, $value = null, $glue = 'AND')
+    {
+        if ($value === null) {
+            $value = $operator;
+            $operator = '=';
+        }
+
+        $this->_where .= $this->_where == '' ? 'WHERE ' : ' ' . $glue . ' ';
+
+        if (is_array($columns)) {
+            $this->_where .= '(';
+
+            $arr = array();
+            foreach ($columns as $column) {
+                $arr[] = $column . ' ' .
+                    (is_null($value) ? 'IS NULL' : ($operator . ' '
+                        . (is_string($value) ? "'" . trim($value) . "'" : $value)));
+            }
+
+            $this->_where .= implode(' OR ', $arr);
+            $this->_where .= ')';
+        } else {
+            $this->_where .= $columns . ' ' .
+                (is_null($value) ? 'IS NULL' : ($operator . ' '
+                    . (is_string($value) ? "'" . trim($value) . "'" : $value)));
+        }
+
+        return $this;
+    }
+
+    public function orWhere($columns, $operator, $value = null)
+    {
+        return $this->where($columns, $operator, $value, 'OR');
+
+        return $this;
+    }
+
+    public function whereIn($column, $values, $glue = 'AND', $not = null)
+    {
+        if (is_array($values)) {
+            $final_array = array();
+            foreach ($values as $value) {
+                $final_array[] = is_string($value) ? "'" . trim($value) . "'" : $value;
+            }
+            $values = implode(',', $final_array);
+        }
+
+        $this->_where .= $this->_where == '' ? 'WHERE ' : ' ' . $glue;
+        $this->_where .= ' ' . $column . ($not ? ' NOT ' : ' ') . ' IN (' . $values . ')';
+
+        return $this;
+    }
+
+    public function orWhereIn($column, $values)
+    {
+        return $this->whereIn($column, $values, 'OR', false);
+    }
+
+    public function whereNotIn($column, $values)
+    {
+        return $this->whereIn($column, $values, 'AND', true);
+    }
+
+    public function orWhereNotIn($column, $values)
+    {
+        return $this->whereIn($column, $values, 'OR', true);
+    }
+
+    public function orderBy($columns, $asc = true)
+    {
+        $this->_order = 'ORDER BY ' . $columns . ($asc ? '' : ' DESC');
+
+        return $this;
+    }
+
+    public function orderByDesc($columns)
+    {
+        return $this->orderBy($columns, false);
+    }
+
+    public function joinRaw($join)
+    {
+        $this->_joins[] = $join;
+
+        return $this;
+    }
+
+    public function join($table, $first, $operator = null, $second = null, $type = 'INNER')
+    {
+        if (!$second) {
+            $second = $operator;
+            $operator = '=';
+        }
+
+        $this->_joins[] = $type . " JOIN " . $table . ' ON ' . $first . $operator . $second;
+
+        return $this;
+    }
+
+    public function leftJoin($table, $first, $operator = null, $second = null)
+    {
+        return $this->join($table, $first, $operator, $second, 'LEFT');
+    }
+
+    public function rightJoin($table, $first, $operator = null, $second = null)
+    {
+        return $this->join($table, $first, $operator, $second, 'RIGHT');
+    }
+
+    public function limit($limit = 1)
+    {
+        $this->_limit = 'LIMIT ' . $limit;
+
+        return $this;
+    }
+
+    public function offset($offset = 1)
+    {
+        $this->_offset = 'OFFSET ' . $offset;
+
+        return $this;
+    }
+
+
+    public function count()
+    {
+        global $db_connector;
+
+        $sql = 'SELECT COUNT(*) as total ' . $this->_table . ' ' . implode(' ', $this->_joins) .
+            ' ' . $this->_where;
+
+        $query = $db_connector->query($sql) or die(mysqli_error($db_connector));
+
+        $res = $query->fetch_object();
+
+        return $res->total;
+    }
+
+    public function first()
+    {
+        global $db_connector;
+
+        $sql = $this->_select . ' ' . $this->_table . ' ' . implode(' ', $this->_joins) .
+            ' ' . $this->_where . ' ' . $this->_order . ' LIMIT 1'
+            . ($this->_offset ? ' ' . $this->_offset : '');
+
+        $query = $db_connector->query($sql) or die(mysqli_error($db_connector));
+
+        return $query->fetch_object();
+    }
+
+    public function get()
+    {
+        global $db_connector;
+
+        $sql = $this->_select . ' ' . $this->_table . ' ' . implode(' ', $this->_joins) .
+            ' ' . $this->_where . ' ' . $this->_order . ($this->_limit ? ' ' . $this->_limit : '')
+            . ($this->_offset ? ' ' . $this->_offset : '');
+
+        $query = $db_connector->query($sql) or die(mysqli_error($db_connector));
+
+        $data = array();
+
+        while ($row = $query->fetch_object()) {
+            $data[] = $row;
+        }
+
+        return $data;
+    }
+
+    public function execPaginate($sql, $cant = 10, &$customPaginator = null)
+    {
+        global $db_connector, $db_pagination, $nomenclatura;
+
+        $db_pagination = null;
+
+        $pagina = isset($_GET['p']) ? $_GET['p'] : 1;
+        $offset = ($pagina - 1) * $cant;
+
+        $query =  $sql . ' LIMIT ' . $cant . ' OFFSET ' . $offset;
+
+        $query = $db_connector->query($query) or die(mysqli_error($db_connector));
+
+        $data = array();
+
+        while ($row = $query->fetch_object()) {
+            $data[] = $row;
+        }
+
+        $query = 'select count(*) AS total from (' . $sql . ') final';
+
+        $query = $db_connector->query($query) or die(mysqli_error($db_connector));
+
+        $total = $query->fetch_assoc();
+
+        $total = $total['total'];
+
+        $pages = ceil($total / $cant);
+
+        $pagina = (int)$pagina;
+        $pages = (int)$pages;
+
+        $argumentos = array();
+
+        foreach ($_GET as $key => $val) {
+            if ($key != 'p') {
+                $argumentos[] = $key . '=' . $val;
+            }
+        }
+
+        $pagination = array();
+        $pagination['current'] = $pagina;
+        $pagination['from'] = $offset + 1;
+        $pagination['last_page'] = $pages;
+        $pagination['path'] = '/' . $nomenclatura . ($argumentos ? '?' . implode('&', $argumentos) : '');
+        $pagination['per_page'] = $cant;
+        $pagination['to'] = $total < ($cant * $pagina) ? $total : ($cant * $pagina);
+        $pagination['total'] = $total;
+        $pagination['first'] = $pagina <= 1 ? null : (count($argumentos) > 0 ? '?' . implode('&', $argumentos) . '&' : '?') . 'p=1';
+        $pagination['previous'] = $pagina <= 1 ? null : (count($argumentos) > 0 ? '?' . implode('&', $argumentos) . '&' : '?') . 'p=' . ($pagina - 1);
+        $pagination['next'] = $pagina == $pages ? null : (count($argumentos) > 0 ? '?' . implode('&', $argumentos) . '&' : '?') . 'p=' . ($pagina + 1);
+        $pagination['last'] = $pagina == $pages ? null : (count($argumentos) > 0 ? '?' . implode('&', $argumentos) . '&' : '?') . 'p=' . $pages;
+
+        if ($customPaginator !== null) {
+            $customPaginator = $pagination;
+        } else {
+            $db_pagination = $pagination;
+        }
+
+        return $data;
+    }
+
+    public function paginate($cant = 10, &$customPaginator = null)
+    {
+        $sql = $this->_select . ' ' . $this->_table . ' ' . implode(' ', $this->_joins) .
+            ' ' . $this->_where . ' ' . $this->_order;
+
+        return $this->execPaginate($sql, $cant, $customPaginator);
+    }
+
+    public function rawPaginate($query, $cant = 10)
+    {
+        return $this->execPaginate($query, $cant);
+    }
+
+    public function exec($sql, $assoc = false)
+    {
+        global $db_connector;
+
+        $query = $db_connector->query($sql) or die(mysqli_error($db_connector));
+
+        $data = array();
+
+        while ($row = $assoc ? $query->fetch_assoc() : $query->fetch_object()) {
+            $data[] = $row;
+        }
+
+        return $data;
+    }
+
+    public function create($datos)
+    {
+        global $db_connector;
+
+        if (count($datos) == 0) {
+            die("Error! Los datos están vacíos!");
+        }
+
+        $values = array();
+
+        foreach (array_values($datos) as $val) {
+            $values[] = is_string($val) ? "'" . trim($val) . "'" : (is_null($val) ? 'NULL' : $val);
+        }
+
+        $sql = 'INSERT ' . str_replace('FROM', 'INTO', $this->_table) . ' (' . implode(', ', array_keys($datos))
+            . ') VALUES (' . implode(', ', $values) . ')';
+
+        try {
+            $query = $db_connector->query($sql);
+        } catch (Exception $ex) {
+            dump("DATABASE ERROR:");
+            dump($sql);
+            dd($ex->getMessage());
+        }
+
+        return $query;
+    }
+
+    public function update($datos)
+    {
+        global $db_connector;
+
+        if (count($datos) == 0) {
+            die("Error! Los datos están vacíos!");
+        }
+
+        if ($this->_where == '') {
+            die("Error! Debe especificar el where en la consulta!");
+        }
+
+        $values = array();
+
+        foreach ($datos as $key => $val) {
+            $values[] = $key . "=" . (is_string($val) ? "'" . trim($val) . "'" : (is_null($val) ? 'NULL' : $val));
+        }
+
+        $sql = 'UPDATE ' . str_replace('FROM', '', $this->_table) . ' SET ' . implode(', ', $values) . ' '
+            . $this->_where . ($this->_limit ? ' ' . $this->_limit : '');
+
+        try {
+            $query = $db_connector->query($sql);
+        } catch (Exception $ex) {
+            dump("DATABASE ERROR:");
+            dump($sql);
+            dd($ex->getMessage());
+        }
+
+        return $query;
+    }
+
+    public function delete()
+    {
+        global $db_connector;
+
+        $sql = 'DELETE ' . $this->_table . ' ' . implode(' ', $this->_joins) . ' ' . $this->_where . ' '
+            . $this->_order . ($this->_limit ? ' ' . $this->_limit : '')
+            . ($this->_offset ? ' ' . $this->_offset : '');
+
+        try {
+            $query = $db_connector->query($sql);
+        } catch (Exception $ex) {
+            dump("DATABASE ERROR:");
+            dump($sql);
+            dd($ex->getMessage());
+        }
+
+        return $query ? $db_connector->affected_rows : false;
+    }
+
+    public function toSql()
+    {
+        return $this->_select . ' ' . $this->_table . ' ' . implode(' ', $this->_joins) .
+            ' ' . $this->_where . ' ' . $this->_order . ($this->_limit ? ' ' . $this->_limit : '')
+            . ($this->_offset ? ' ' . $this->_offset : '');
+    }
+
+    public function lastId()
+    {
+        global $db_connector;
+
+        return $db_connector->insert_id;
+    }
+
+    public function error()
+    {
+        global $db_connector;
+
+        return str_replace("'", "\"", $db_connector->error);
+    }
+}

@@ -1,0 +1,29 @@
+version: '3'
+
+services:
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: svpersonal-web
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - 80:80
+
+#  mysql:
+#    image: mysql:5.7
+#    container_name: svpersonal-mysql
+#    restart: unless-stopped
+#    tty: true
+#    volumes:
+#      - ./mysql:/var/lib/mysql
+#    ports:
+#      - 3306:${DB_PORT}
+#    environment:
+#      MYSQL_DATABASE: COMPLETAR
+#      MYSQL_USER: COMPLETAR
+#      MYSQL_PASSWORD: COMPLETAR
+#      MYSQL_ROOT_PASSWORD: COMPLETAR
+#      SERVICE_NAME: ${svpersonal-mysql}
