@@ -27,6 +27,24 @@
                                     <option ng-selected="model.activo == 'I'" value="I">Inactivo</option>
                                 </select>
                             </div>
+                            <div class="form-group row form-inline">
+                                <label class="col-sm-4 col-form-label">Ícono</label>
+                                <div class="col-sm-8 pl-0 eq-elegir-icono">
+                                    <div class="eq-icono-actual">
+                                        <span class="pi eq-pi-menu" eq-icono="eqIcono.sel || eqIconoMenu(model.nombre)"></span>
+                                        <span class="eq-icono-estado">{{eqIcono.sel ? 'Elegido para este menú' : 'Automático, según el nombre'}}</span>
+                                        <button type="button" class="btn btn-default btn-sm" ng-show="eqIcono.sel" ng-click="eqIcono.sel = ''">Usar automático</button>
+                                    </div>
+                                    <div class="eq-catalogo-iconos eq-catalogo-menu">
+                                        <button type="button" ng-repeat="ic in eqCatalogoIconosMenu"
+                                                ng-class="{'activo': eqIcono.sel == ic.clave}"
+                                                ng-click="eqIcono.sel = ic.clave"
+                                                title="{{ic.nombre}}" aria-label="{{ic.nombre}}">
+                                            <span eq-icono="ic.clave"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="form-group">
                                 <label for="portales" class="col-sm-2 control-label">Portales</label>
                                 <div class="col-sm-10">

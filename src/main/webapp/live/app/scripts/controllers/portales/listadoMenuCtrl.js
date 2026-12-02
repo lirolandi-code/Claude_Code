@@ -1,7 +1,7 @@
 'use strict';
 
 
-angular.module('Listado.Portales.Menu', ['datatables']).controller('listadoMenuCtrl', function listadoMenu($controller, $scope, $compile, DTOptionsBuilder, DTColumnBuilder, MenuFactory) {
+angular.module('Listado.Portales.Menu', ['datatables']).controller('listadoMenuCtrl', function listadoMenu($controller, $scope, $compile, DTOptionsBuilder, DTColumnBuilder, MenuFactory, growl) {
 
   //Extiendo de un controller
   $controller('listadoAbstractPortalesCtrl', {
@@ -309,4 +309,64 @@ angular.module('Listado.Portales.Menu', ['datatables']).controller('listadoMenuC
   //$scope.getModel = function(){alert("ad")};
 
 
+
+  /* ------------------------------------------------------------------
+     Equipe: ícono del menú. Se guarda aparte, en la tabla menues_iconos
+     (portales/menu-iconos), después de guardar el menú. No se agrega al
+     modelo del menú para no cambiar lo que se envía a portales/menu.
+     ------------------------------------------------------------------ */
+  $scope.eqIcono = { sel: '' };
+
+  /* Las plantillas se piden con la versión de Equipe para no usar copias viejas */
+  $scope.editTemplate = 'views/pages/portales/editMenu.html?' + (window.eqVersion || '');
+  $scope.newTemplate = 'views/pages/portales/newMenu.html?' + (window.eqVersion || '');
+
+  var eqOnGetModel = $scope.onGetModel;
+  $scope.onGetModel = function() {
+    eqOnGetModel.apply(this, arguments);
+    $scope.eqIcono.sel = ($scope.model && $scope.eqIconosMenu[$scope.model.id]) || '';
+  };
+
+  var eqOnNewModel = $scope.onNewModel;
+  $scope.onNewModel = function() {
+    eqOnNewModel.apply(this, arguments);
+    $scope.eqIcono.sel = '';
+  };
+
+  function eqAvisoError(err) {
+    growl.error(typeof err === 'string' ? err : 'No se pudo guardar el ícono del menú.', { ttl: 20000 });
+  }
+
+  /* Edición: el id ya se conoce; se guarda solo si cambió */
+  var eqUpdateModel = $scope.updateModel;
+  $scope.updateModel = function() {
+    var id = $scope.model && $scope.model.id;
+    var icono = $scope.eqIcono.sel || '';
+    var anterior = (id && $scope.eqIconosMenu[id]) || '';
+    eqUpdateModel.apply(this, arguments);
+    if (id && icono !== anterior) {
+      $scope.eqGuardarIconoMenu(id, icono).catch(eqAvisoError);
+    }
+  };
+
+  /* Alta: el servicio no devuelve el id; se busca el menú por su nombre, que es único */
+  var eqPendiente = null;
+  var eqSaveModel = $scope.saveModel;
+  $scope.saveModel = function() {
+    eqPendiente = $scope.eqIcono.sel ? { nombre: $scope.model.nombre, icono: $scope.eqIcono.sel } : null;
+    eqSaveModel.apply(this, arguments);
+  };
+  var eqOnSuccessSave = $scope.onSuccessSave;
+  $scope.onSuccessSave = function(data) {
+    eqOnSuccessSave.apply(this, arguments);
+    var p = eqPendiente;
+    eqPendiente = null;
+    if (!p || (data && data.error != null)) return;
+    MenuFactory.query(function(menues) {
+      var m = (menues || []).filter(function(x) { return x && x.nombre === p.nombre; })[0];
+      if (m) {
+        $scope.eqGuardarIconoMenu(m.id, p.icono).catch(eqAvisoError);
+      }
+    });
+  };
 })

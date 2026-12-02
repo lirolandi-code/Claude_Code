@@ -26,6 +26,10 @@ En su lugar están `context.xml.ejemplo` y `app-config.xml.ejemplo`, con los val
 
 Los dos archivos están en `.gitignore`, así que no se suben por error.
 
+## Base de datos
+
+Antes de desplegar esta versión, ejecute `sql/menues_iconos.sql` en la base de `menues` (`novedadespasos`).
+
 ## Imagen nueva (Equipe)
 
 Cambios respecto de la versión anterior del frontend:
@@ -42,5 +46,9 @@ Cambios respecto de la versión anterior del frontend:
 - `live/app/scripts/controllers/dashboard.js`: los puntos de menú de tipo URL se abren con `&tema=light|dark`.
 - `live/app/scripts/controllers/portales/listadoPortalCtrl.js`: columna Ícono en la lista de portales.
 - `WEB-INF/web.xml`: Tomcat entrega directamente los `.svg`, `.woff2` y `.ttf`.
+- Íconos de los menús, en una tabla aparte (`menues_iconos`), sin cambiar la tabla `menues`:
+  - `MenuIcono`, `MenuIconoDao`, `ServiceMenuIcono` y `MenuIconoController` (`portales/menu-iconos`; solo un administrador puede guardar);
+  - en el frontend, `newMenu.html`, `editMenu.html` y `listadoMenuCtrl.js`;
+  - el script de la tabla está en `sql/menues_iconos.sql`.
 
 Al publicar una versión nueva del frontend, cambie `eqVersion` en `live/app/scripts/equipe.js` y el mismo valor en `live/app/index.html`. Así el navegador no usa copias viejas.

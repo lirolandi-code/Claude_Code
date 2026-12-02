@@ -48,7 +48,7 @@
 
     /* Versión de los archivos de Equipe: se agrega a las plantillas que se cargan sin versión
        para que el navegador no use una copia vieja después de una actualización. */
-    window.eqVersion = 'eq20261202';
+    window.eqVersion = 'eq20261203';
     /* app.js arma las direcciones de las plantillas con app_version (?v=2.2) al iniciar la aplicación.
        Se le agrega la versión de Equipe para que todas las pantallas se vuelvan a pedir tras una
        actualización. Al publicar una versión nueva, cambie eqVersion aquí y en index.html. */
@@ -82,6 +82,17 @@
         { archivo: 'portal-tareas.svg', nombre: 'Tareas' },
         { archivo: 'portal-seguridad.svg', nombre: 'Seguridad' },
         { archivo: 'portal-general.svg', nombre: 'General' }
+    ];
+
+    /* Íconos que se pueden elegir para un menú (Ajustes > Menues). Se guardan en la tabla menues_iconos. */
+    var CATALOGO_ICONOS_MENU = [
+        ['folder', 'Carpeta'], ['users', 'Personas'], ['user', 'Persona'], ['clock', 'Reloj'],
+        ['cal', 'Calendario'], ['dollar', 'Haberes'], ['pulse', 'Salud'], ['heart', 'Licencias'],
+        ['trend', 'Carrera'], ['star', 'Evaluación'], ['book', 'Estudios'], ['file', 'Documento'],
+        ['sign', 'Firma'], ['check', 'Tareas'], ['history', 'Historial'], ['edit', 'Edición'],
+        ['search', 'Consulta'], ['download', 'Descarga'], ['bars', 'Estadísticas'], ['grid', 'Tableros'],
+        ['building', 'Estructura'], ['share', 'Conexiones'], ['mail', 'Correo'], ['lock', 'Seguridad'],
+        ['sliders', 'Ajustes'], ['layers', 'General'], ['home', 'Inicio']
     ];
 
     /* Palabra que aparece en el nombre (sin tildes, en minúsculas) -> ícono y color.
@@ -220,7 +231,7 @@
             };
         })
 
-        .run(function ($rootScope, $state, CommonUtility) {
+        .run(function ($rootScope, $state, $http, CommonUtility) {
 
             $rootScope.eqIconoPortal = function (nombre) {
                 var r = regla(nombre);
@@ -241,6 +252,33 @@
                 var r = regla(nombre);
                 return r ? r[1] : 'layers';
             };
+
+            /* Íconos elegidos para cada menú (tabla menues_iconos). Si un menú no tiene,
+               se usa el ícono según su nombre. */
+            var urlIconosMenu = (typeof baseUrl !== 'undefined' ? baseUrl : '/Sv_Web') + '/portales/menu-iconos';
+            $rootScope.eqIconosMenu = {};
+            $rootScope.eqCatalogoIconosMenu = CATALOGO_ICONOS_MENU.map(function (c) { return { clave: c[0], nombre: c[1] }; });
+            $rootScope.eqCargarIconosMenu = function () {
+                return $http.get(urlIconosMenu).then(function (r) {
+                    var mapa = {};
+                    (r.data || []).forEach(function (x) { if (x && x.idMenu && ICONOS[x.icono]) mapa[x.idMenu] = x.icono; });
+                    $rootScope.eqIconosMenu = mapa;
+                    return mapa;
+                }, function () { return $rootScope.eqIconosMenu; });
+            };
+            $rootScope.eqIconoMenuForm = function (menuForm) {
+                if (menuForm && $rootScope.eqIconosMenu[menuForm.id]) return $rootScope.eqIconosMenu[menuForm.id];
+                return $rootScope.eqIconoMenu(menuForm && menuForm.nombre);
+            };
+            /* Guarda el ícono de un menú; con icono vacío vuelve al automático */
+            $rootScope.eqGuardarIconoMenu = function (idMenu, icono) {
+                return $http.post(urlIconosMenu, { idMenu: idMenu, icono: icono || '' }).then(function (r) {
+                    if (r.data && r.data.error) throw r.data.error;
+                    if (icono) $rootScope.eqIconosMenu[idMenu] = icono; else delete $rootScope.eqIconosMenu[idMenu];
+                    return r.data;
+                });
+            };
+            $rootScope.eqCargarIconosMenu();
 
             /* Portal en el que está el usuario */
             $rootScope.eqPortalActual = function (portales) {
@@ -266,7 +304,7 @@
             };
             $rootScope.eqIconoAcceso = function (acceso, menues) {
                 var m = $rootScope.eqMenuDeItem(acceso && acceso.idMenuItem, menues);
-                return $rootScope.eqIconoMenu(m ? m.nombre : (acceso && acceso.menuItemNombre));
+                return m ? $rootScope.eqIconoMenuForm(m) : $rootScope.eqIconoMenu(acceso && acceso.menuItemNombre);
             };
 
             $rootScope.eqEnInicio = function () {
