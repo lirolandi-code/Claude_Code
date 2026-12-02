@@ -8,7 +8,10 @@ autoconsulta_v3/config/filesystems.php
 autoconsulta_v3/docker-compose.yml
 
 # Imágenes con firmas (fondos de recibo): quedan solo en el servidor
-*firma*
+*firma*.png
+*firma*.jpg
+*firma*.jpeg
+*firma*.webp
 
 # Cachés de Baradur y archivos generados
 autoconsulta_v3/storage/framework/classes/*
