@@ -54,7 +54,7 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 | `CONTUE` + `CONTUC` | Transferencia de **unidades** a estructura + campo | ✅ |
 | `CONOPU` | Operación de la transferencia de unidades | `+` `-` `=` ✅ |
 | `CONEVE` + `CONEVC` | Evaluación automática: estructura + campo | ✅ |
-| `CONEVO` | Evaluación automática: código de comparación | `00` `01` `02` `03` `05` (ver 2.3) |
+| `CONEVO` | Evaluación automática: código de comparación | `00` a `05` (ver 2.3) |
 | `CONEVV` | Evaluación automática: valor contra el que se compara | `'3'` numérico · `"S"` alfanumérico ✅ |
 | `CONWUN` | Código de concepto (❓ uso; por ejemplo, 290 → 192, 335 → 222) | |
 
@@ -87,10 +87,9 @@ Usa un código de dos dígitos distinto del de las operaciones de fórmula (§3.
 | `00` | `=` | 70 | `O10O23 00 "S"` (tiene seguro = S) |
 | `01` | `<>` | 3 | `R94I81 01 "S"` en 175 |
 | `02` | `>=` | 2 | |
+| `04` | `<` | 0 | |
 | `03` | `<=` | 11 | `O10O08 03 '9'` en 405 Aporte jubilatorio |
 | `05` | `>` | 16 | `Q42D74 05 '0'` en 335 Inasist. movilidad |
-
-El `04` no aparece en los datos ni en la lista del usuario (por la secuencia podría ser `<`, pero no se ofrece).
 
 ---|---|---|
 | `00` | `O10O23 00 "S"` (tiene seguro = S) | `=` (70 casos) |

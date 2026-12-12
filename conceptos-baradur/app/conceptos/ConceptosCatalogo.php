@@ -98,7 +98,7 @@ class ConceptosCatalogo
 
     /**
      * CONEVO: condición de la evaluación automática. [confirmado por el usuario]
-     * No usa los mismos códigos que FOROPE. El 04 no se usa (ni aparece en los datos).
+     * No usa los mismos códigos que FOROPE.
      */
     public static function condicionesEvaluacion()
     {
@@ -107,6 +107,7 @@ class ConceptosCatalogo
             '01' => '<> Distinto',
             '05' => '> Mayor',
             '02' => '>= Mayor o igual',
+            '04' => '< Menor',
             '03' => '<= Menor o igual',
         );
     }
