@@ -96,5 +96,5 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) y de condición de la evaluación automática (CONEVO) ya están confirmados.
 
-- Letras de permanencia (CONPER) para Quincenal y Anual (se supone `Q` y `A`; en los datos solo hay `M` y `F`); marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
+- Marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.
