@@ -60,9 +60,9 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 
 Los auxiliares (`X`) solo usan `CONCOD` y `CONDES`. El resto queda en blanco o en 0, con `CONPTR='N'` y `CONHIS=0`.
 
-### 2.1 `CONTIP`: tipo de concepto 🟡
+### 2.1 `CONTIP`: tipo de concepto ✅
 
-Este mapeo sale de mirar los conceptos de cada código. **No sigue el orden del combo de la pantalla**, así que hay que confirmarlo:
+Confirmado por el usuario. **No sigue el orden del combo de la pantalla:**
 
 | Código | Tipo | Ejemplos en la base |
 |---|---|---|
@@ -70,8 +70,8 @@ Este mapeo sale de mirar los conceptos de cada código. **No sigue el orden del 
 | 2 | Haberes sin aporte (`*HSA`) | 185 Desarraigo, 200 Lic. no usufructuada |
 | 3 | Asignaciones familiares (`*ASG`) | Cónyuge, Hijo, Prenatal |
 | 4 | Retenciones (`*RET`) | 405 Aporte jubilatorio, 980 Imp. Ganancias |
-| 5 | Aportes patronales | Contr. O. Social, Contr. Pat. Jub. |
-| 6 | Otros | 999 Neto a cobrar, Ayuda escolar, Capital seguro |
+| 5 | Aportes patronales (`*APP`) | Contr. O. Social, Contr. Pat. Jub. |
+| 6 | Otros (`*OTS`) | 999 Neto a cobrar, Ayuda escolar, Capital seguro |
 | 7 | Deducciones (`*DED`) | Seguro obligatorio, afiliaciones sindicales |
 
 ### 2.2 `CONPER`: permanencia 🟡
@@ -104,6 +104,9 @@ Cada fila es una línea: `FOROP1` (operador 1) · `FOROPE` (operación) · `FORO
 | `*PALABRA` | Valor del sistema (§5) | `*SUMA HCA`, `*IMPORTE` |
 | otro texto | Nombre de un operador de `sv_opepref0` (§4) | `ESCALAFON 110` |
 | vacío | Sin operando | |
+| texto sin comillas, en el operador 2 de una comparación, que no es un operador | Valor de tabla (`TABITE`) con el que se compara el operador 1. **Se graba con 15 posiciones** (el largo de `TABITE`), no con 17 | `ESCALAFON = N` (113 líneas) |
+
+Relleno: los operadores y las constantes entre comillas se graban rellenados con espacios hasta 17; los valores de tabla, hasta 15; los números sueltos, sin relleno. Guardar respetando estas tres reglas deja la tabla idéntica (verificado regrabando las 753 fórmulas válidas de la base de prueba).
 
 ### 3.2 `FOROPE`: código de operación
 
@@ -275,7 +278,7 @@ El listado completo de valores del sistema no está en ninguna tabla; está fijo
 ## 8. Preguntas pendientes
 
 1. Confirmar los códigos de operación 6, 7, 10, 11 y 12 (§3.2) y los códigos de `CONEVO` (§2.3).
-2. Confirmar el mapeo de `CONTIP` del 5 al 7 (§2.1) y las letras de permanencia (§2.2).
+2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Faltan las letras de permanencia (§2.2).
 3. El significado de `CONSIN='A'`, de `CONWUN` y de la marca `P` en el tipo 1 (`Q01Z49P`).
 4. El listado completo de valores del sistema (§5).
 5. Si el liquidador lee estas tablas en línea (si migrar a InnoDB lo afecta).

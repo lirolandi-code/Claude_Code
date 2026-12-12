@@ -1,0 +1,69 @@
+/* NEWROL · Conceptos de cálculo
+   Agregados propios del módulo sobre newrol.css (mismos tokens y componentes). */
+
+.flash.warn{background:var(--warn-soft);color:var(--warn)}
+.cc-cod{font-family:var(--f-mono);font-weight:500;color:var(--brand);text-decoration:none}
+a.cc-cod:hover{text-decoration:underline}
+h1 .cc-cod{font-size:.8em;margin-right:6px;padding:2px 8px;border-radius:6px;background:var(--brand-soft)}
+.cc-mayus{text-transform:uppercase}
+.cc-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.cc-inline{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cc-form-inline{display:inline;margin:0}
+.cc-tabs{margin-bottom:20px}
+.cc-desc{white-space:normal !important;color:var(--ink-2);font-size:13px;min-width:260px}
+.cc-list td b{font-weight:600}
+
+/* Paginador con enlaces (newrol.css trae la versión con botones) */
+.pager .pg a{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:13px}
+.pager .pg a:hover{border-color:var(--ink-3)}
+.pager .pg a.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+
+/* Editor de la forma de cálculo */
+.cc-formula td{padding:6px 10px;vertical-align:middle}
+.cc-formula tbody tr{cursor:default}
+.cc-formula tbody tr:hover{background:transparent}
+.cc-formula .cc-num{text-align:center}
+.cc-op{display:flex;align-items:center;gap:2px;min-width:260px}
+.cc-op .input{height:36px;min-width:150px;flex:1}
+.cc-formula .select{height:36px;min-width:84px}
+.cc-formula tr.cc-mal td{background:var(--danger-soft)}
+.cc-formula tr.cc-mal .input,.cc-formula tr.cc-mal .select{border-color:var(--danger)}
+.cc-formula tr.cc-error td{padding-top:0;background:var(--danger-soft);border-bottom:1px solid var(--line)}
+.cc-formula tr.cc-comp td:nth-child(3) .select{color:var(--brand);font-weight:600}
+.cc-formula tr.cc-bloque td:first-child{box-shadow:inset 3px 0 0 var(--brand-soft)}
+.cc-item{height:20px;font-size:11px;cursor:pointer}
+.cc-ayuda summary{cursor:pointer}
+.cc-ayuda ul{margin:12px 0 0;padding-left:18px;line-height:1.9}
+details.cc-ayuda{margin-top:20px}
+
+/* Vista completa */
+.cc-ver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cc-ver .cc-ver-formula,.cc-ver > .card:last-child{grid-column:1/-1}
+@media (max-width:900px){.cc-ver{grid-template-columns:1fr}}
+.cc-dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+.cc-dl dt{color:var(--ink-3);font-size:13px}
+.cc-dl dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.cc-sangria{display:inline-block}
+.cc-ope{font-family:var(--f-mono);font-weight:600;padding:2px 8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line)}
+.cc-ope.cc-comp,.cc-ope.cc-no,.cc-ope.cc-fin{color:var(--brand);background:var(--brand-soft);border-color:transparent}
+.cc-lista{margin:0;padding-left:18px;line-height:1.9}
+
+/* Ventana (lupa y mano del editor) */
+.cc-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(8,17,28,.55)}
+.cc-modal[hidden]{display:none}
+.cc-modal-caja{width:min(640px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.cc-modal-cuerpo{overflow-y:auto}
+.cc-tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cc-tipos .btn{justify-content:flex-start}
+.cc-elegir-h{display:flex;align-items:center;gap:10px}
+.cc-opciones{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
+.cc-opcion{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);cursor:pointer}
+.cc-opcion:hover,.cc-opcion:focus{border-color:var(--brand);background:var(--brand-soft);outline:none}
+.cc-opcion small{color:var(--ink-3)}
+
+/* Barra de guardar en pantallas angostas: el texto arriba, los botones abajo y a lo ancho */
+@media (max-width:640px){
+  .savebar{flex-wrap:wrap}
+  .savebar .grow{flex:1 1 100%;font-size:12px}
+  .savebar .btn{flex:1 1 0;justify-content:center;white-space:nowrap}
+}
