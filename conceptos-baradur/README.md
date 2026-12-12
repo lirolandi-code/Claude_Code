@@ -95,7 +95,7 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 Están marcados en `ConceptosCatalogo.php`:
 
-- **Operaciones (FOROPE)**: confirmadas 1 `+`, 2 `-`, 3 `/`, 4 `x`, 5 `=`, 8 `NO`, 9 `FIN`. Deducidas del uso: 6 `<>`, 7 `<`, 10 `>`, 11 `>=`, 12 `<=`.
+- **Operaciones (FOROPE)**: confirmadas 1 `+`, 2 `-`, 3 `/`, 4 `x`, 5 `=`, 6 `>`, 7 `<`, 8 `NO`, 9 `FIN`, 11 `>=`, 12 `<=`. El 10 es `<>`: lo muestra así el PDF en el auxiliar 499 (`*N=`).
 - **Condiciones de la evaluación automática (CONEVO)**: 00 `=` confirmada; 03 `<>` y 05 `>` deducidas; 01 y 02 sin datos.
 - Letras de permanencia (CONPER) A, S y Q; marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.

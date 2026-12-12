@@ -130,7 +130,8 @@ class ConceptosCatalogo
     /**
      * FOROPE: código de operación.
      * clase: 'arit' (opera sobre el acumulado), 'comp' (abre un bloque), 'no', 'fin'.
-     * 1 a 5, 8 y 9 [confirmado]; 6, 7, 10, 11 y 12 [a confirmar].
+     * 1 a 9, 11 y 12 [confirmado]. 10 = distinto [confirmado por el PDF]: la línea 1 del auxiliar 499
+     * tiene código 10 en la base y el PDF la muestra como *MMAA RETRO *N= '0'.
      */
     public static function operaciones()
     {
@@ -140,11 +141,11 @@ class ConceptosCatalogo
             '4' => array('simbolo' => 'x', 'clase' => 'arit', 'nombre' => 'Multiplica'),
             '3' => array('simbolo' => '/', 'clase' => 'arit', 'nombre' => 'Divide'),
             '5' => array('simbolo' => '=', 'clase' => 'comp', 'nombre' => 'Si es igual'),
-            '6' => array('simbolo' => '<>', 'clase' => 'comp', 'nombre' => 'Si es distinto'),
+            '10' => array('simbolo' => '<>', 'clase' => 'comp', 'nombre' => 'Si es distinto'),
+            '6' => array('simbolo' => '>', 'clase' => 'comp', 'nombre' => 'Si es mayor'),
             '11' => array('simbolo' => '>=', 'clase' => 'comp', 'nombre' => 'Si es mayor o igual'),
-            '12' => array('simbolo' => '<=', 'clase' => 'comp', 'nombre' => 'Si es menor o igual'),
             '7' => array('simbolo' => '<', 'clase' => 'comp', 'nombre' => 'Si es menor'),
-            '10' => array('simbolo' => '>', 'clase' => 'comp', 'nombre' => 'Si es mayor'),
+            '12' => array('simbolo' => '<=', 'clase' => 'comp', 'nombre' => 'Si es menor o igual'),
             '8' => array('simbolo' => 'NO', 'clase' => 'no', 'nombre' => 'Si no (rama alternativa)'),
             '9' => array('simbolo' => 'FIN', 'clase' => 'fin', 'nombre' => 'Fin del bloque'),
         );

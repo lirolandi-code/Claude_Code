@@ -117,13 +117,13 @@ Relleno: los operadores y las constantes entre comillas se graban rellenados con
 | 3 | `/` | ✅ | Auxiliar 1: `/ '2'` |
 | 4 | `x` | ✅ | Auxiliar 3: `x UNIDAD 1` |
 | 5 | `=` (`*=`) | ✅ | Concepto 100: `IND-CALC-DISP *= '1'` |
-| 6 | `<>` (`*N=`) | 🟡 | Auxiliar 499 del PDF: `*MMAA RETRO *N= '0'` |
-| 7 | `<` | 🟡 | Concepto 150: `*IMPORTE < '0'` → `x '0'` (anula negativos) |
+| 6 | `>` | ✅ | Confirmado por el usuario |
+| 7 | `<` | ✅ | Concepto 150: `*IMPORTE < '0'` → `x '0'` (anula negativos) |
 | 8 | `*NO` (else) | ✅ | |
 | 9 | `*FIN` (cierra un bloque) | ✅ | |
-| 10 | `>` | 🟡 | Concepto 140: `PORCENT.CAPACIT. > '0'` → suma el cálculo |
-| 11 | `>=` | 🟡 | Auxiliar 56: `DIF FECHAS >= '2680'` → x 0,14; si no, `>= '2190'` → x 0,09 |
-| 12 | `<=` | 🟡 | Auxiliar 35: `PARTIDA <= AMPOS` → partida; si no, AMPOS (mínimo) |
+| 10 | `<>` (`*N=`) | ✅ | La línea 1 del auxiliar 499 tiene código 10 en la base, y el PDF la muestra como `*MMAA RETRO *N= '0'`. Es la única comparación que quedaba sin código |
+| 11 | `>=` | ✅ | Auxiliar 56: `DIF FECHAS >= '2680'` → x 0,14; si no, `>= '2190'` → x 0,09 |
+| 12 | `<=` | ✅ | Auxiliar 35: `PARTIDA <= AMPOS` → partida; si no, AMPOS (mínimo) |
 
 ### 3.3 Semántica de evaluación ✅
 
@@ -277,7 +277,7 @@ El listado completo de valores del sistema no está en ninguna tabla; está fijo
 
 ## 8. Preguntas pendientes
 
-1. Confirmar los códigos de operación 6, 7, 10, 11 y 12 (§3.2) y los códigos de `CONEVO` (§2.3).
+1. ~~Códigos de operación~~ (6, 7, 11 y 12 confirmados por el usuario; 10 por el PDF). Faltan los códigos de `CONEVO` (§2.3).
 2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Faltan las letras de permanencia (§2.2).
 3. El significado de `CONSIN='A'`, de `CONWUN` y de la marca `P` en el tipo 1 (`Q01Z49P`).
 4. El listado completo de valores del sistema (§5).
