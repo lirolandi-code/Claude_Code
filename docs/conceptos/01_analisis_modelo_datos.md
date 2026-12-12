@@ -78,12 +78,21 @@ Confirmado por el usuario. **No sigue el orden del combo de la pantalla:**
 
 El combo muestra Mensual, Anual, Fijo, Semestral y Quincenal, y el sistema verde muestra `*QUI`, `*MES`, `*A#O`, etc. En la base solo aparecen `M`, `F` y vacío. ❓ Faltan las letras de Anual, Semestral y Quincenal; probablemente sean `A`, `S` y `Q`.
 
-### 2.3 Evaluación automática: `CONEVO` ❓
+### 2.3 Evaluación automática: `CONEVO` ✅
 
-Usa un código de dos dígitos distinto del de las operaciones de fórmula (§3.2). Lo que se ve en los datos:
+Usa un código de dos dígitos distinto del de las operaciones de fórmula (§3.2). Confirmado por el usuario:
 
-| Código | Uso típico | Interpretación probable |
-|---|---|---|
+| Código | Condición | Casos en la base | Ejemplo |
+|---|---|---|---|
+| `00` | `=` | 70 | `O10O23 00 "S"` (tiene seguro = S) |
+| `01` | `<>` | 3 | `R94I81 01 "S"` en 175 |
+| `02` | `>=` | 2 | |
+| `03` | `<=` | 11 | `O10O08 03 '9'` en 405 Aporte jubilatorio |
+| `05` | `>` | 16 | `Q42D74 05 '0'` en 335 Inasist. movilidad |
+
+El `04` no aparece en los datos ni en la lista del usuario (por la secuencia podría ser `<`, pero no se ofrece).
+
+---|---|---|
 | `00` | `O10O23 00 "S"` (tiene seguro = S) | `=` (70 casos) |
 | `03` | `O10O08 03 '9'` en 405 Aporte jubilatorio | `<>` (aporta si la situación de cargo no es 9) |
 | `05` | `Q42D74 05 '0'` en 335 Inasist. movilidad | `>` |
@@ -277,7 +286,7 @@ El listado completo de valores del sistema no está en ninguna tabla; está fijo
 
 ## 8. Preguntas pendientes
 
-1. ~~Códigos de operación~~ (todos confirmados por el usuario). Faltan los códigos de `CONEVO` (§2.3).
+1. ~~Códigos de operación~~ (todos confirmados por el usuario). ~~Códigos de `CONEVO`~~ (confirmados, §2.3).
 2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Faltan las letras de permanencia (§2.2).
 3. El significado de `CONSIN='A'`, de `CONWUN` y de la marca `P` en el tipo 1 (`Q01Z49P`).
 4. El listado completo de valores del sistema (§5).

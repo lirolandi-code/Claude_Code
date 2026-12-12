@@ -97,17 +97,17 @@ class ConceptosCatalogo
     const MAX_HISTORIA = 24;
 
     /**
-     * CONEVO: condición de la evaluación automática.
-     * '00' [confirmado por uso, 70 casos]; '03' y '05' [a confirmar]; '01' y '02' sin deducir.
+     * CONEVO: condición de la evaluación automática. [confirmado por el usuario]
+     * No usa los mismos códigos que FOROPE. El 04 no se usa (ni aparece en los datos).
      */
     public static function condicionesEvaluacion()
     {
         return array(
             '00' => '= Igual',
-            '03' => '<> Distinto',
+            '01' => '<> Distinto',
             '05' => '> Mayor',
-            '01' => 'Código 01 (a confirmar)',
-            '02' => 'Código 02 (a confirmar)',
+            '02' => '>= Mayor o igual',
+            '03' => '<= Menor o igual',
         );
     }
 

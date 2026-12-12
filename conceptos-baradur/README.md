@@ -93,8 +93,7 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 ## Pendiente de confirmar
 
-Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) ya están todos confirmados.
+Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) y de condición de la evaluación automática (CONEVO) ya están confirmados.
 
-- **Condiciones de la evaluación automática (CONEVO)**: 00 `=` confirmada; 03 `<>` y 05 `>` deducidas; 01 y 02 sin datos.
 - Letras de permanencia (CONPER) A, S y Q; marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.
