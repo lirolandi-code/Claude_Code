@@ -42,16 +42,18 @@ class ConceptosCatalogo
         );
     }
 
-    /** CONPER. 'M', 'F' y vacío [confirmado]; 'A', 'S' y 'Q' [a confirmar]. */
+    /**
+     * CONPER: permanencia. Quincenal, mensual, anual o fija [confirmado por el usuario].
+     * En los datos solo aparecen 'M', 'F' y vacío; las letras 'Q' y 'A' [a confirmar].
+     */
     public static function permanencias()
     {
         return array(
             ' ' => 'Sin permanencia',
-            'M' => 'Mensual',
-            'F' => 'Fijo',
-            'A' => 'Anual',
-            'S' => 'Semestral',
             'Q' => 'Quincenal',
+            'M' => 'Mensual',
+            'A' => 'Anual',
+            'F' => 'Fija',
         );
     }
 

@@ -64,6 +64,7 @@ La prueba principal fue volver a grabar, sin cambios, las 753 fórmulas válidas
 - **Compatible con PHP 5.1.6 sin depender del conversor de Baradur**: no hay closures, namespaces, `[]` para arrays, `?:`, `json_*` ni `DateTime`. Las rutas usan la forma `'Controlador@metodo'`. `tests/compat_php516.php` revisa esto automáticamente.
 - **Escape de HTML**: en Baradur `{{ }}` imprime sin escapar. Todas las vistas usan `{{ Cc::e($valor) }}`. Si agrega campos, mantenga esa forma.
 - **Juego de caracteres**: las tablas son latin1. El módulo espera recibir UTF-8 de la conexión. PHP 5.1.6 ignora el `charset` del DSN: verifique que la conexión de Baradur ejecute `SET NAMES utf8` y que las Ñ se vean bien. Si no lo hace, los nombres con Ñ quedarían mal rellenados.
+- **Textos en CP850**: las columnas son latin1, pero los textos que grabó el sistema actual usan los códigos de CP850 (la Ñ es `A5`, la Ó es `E0`, la º es `A7`). Por eso el módulo pasa a mayúsculas solo las letras a–z: tocar otros caracteres cambiaría esos bytes. Hoy esos caracteres se ven como en latin1 (`A¥OS` en lugar de `AÑOS`) y una Ñ escrita en el módulo se graba como latin1 (`D1`), no como la graba el sistema. Falta decidir si se convierte de y hacia CP850 al leer y grabar.
 - **CSRF**: todos los formularios POST llevan `@csrf`. Borrar también es POST, con confirmación.
 - **Validación antes de grabar**: la forma de cálculo se valida completa (máximo 12 líneas, cada comparación cerrada con FIN, un solo NO por bloque, operadores existentes, división por cero, comillas sin cerrar). Además se detectan referencias circulares entre auxiliares y se avisa si un concepto usa uno de código mayor, que todavía no estaría liquidado.
 - **Borrados protegidos**: no se borra un operador usado en alguna fórmula, ni un concepto o auxiliar al que apunte algún operador. Tampoco se renombra un operador en uso.
@@ -95,5 +96,5 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) y de condición de la evaluación automática (CONEVO) ya están confirmados.
 
-- Letras de permanencia (CONPER) A, S y Q; marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
+- Letras de permanencia (CONPER) para Quincenal y Anual (se supone `Q` y `A`; en los datos solo hay `M` y `F`); marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.

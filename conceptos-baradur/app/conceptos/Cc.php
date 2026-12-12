@@ -89,13 +89,13 @@ class Cc
         return false;
     }
 
-    /** Pasa a mayúsculas también las letras acentuadas y la Ñ. */
+    /** Pasa a mayúsculas las letras a-z y deja el resto como está. */
     public static function mayus($texto)
     {
-        if (function_exists('mb_strtoupper')) {
-            return mb_strtoupper((string) $texto, 'UTF-8');
-        }
-        return strtoupper((string) $texto);
+        // Solo a-z. Los textos del sistema están grabados en CP850 dentro de columnas latin1:
+        // pasar a mayúsculas otros caracteres cambiaría bytes que el sistema actual interpreta
+        // distinto (por ejemplo, la Ó se guarda como E0, que en latin1 es «à», y se volvería «À»).
+        return strtr((string) $texto, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     }
 
     /* ------------------------------------------------------------------

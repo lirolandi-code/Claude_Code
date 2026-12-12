@@ -42,7 +42,7 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 | `CONDES` | Descripción, 20 caracteres | ✅ |
 | `CONTIP` | Tipo de concepto | ver tabla 2.1 |
 | `CONASI` | Tipo de asignación | `F` Fija · `V` Variable · `A` Automática ✅ |
-| `CONPER` | Permanencia | `M` Mensual · `F` Fijo · vacío. Hay más en el combo de la pantalla (ver 2.2) |
+| `CONPER` | Permanencia | `Q` Quincenal · `M` Mensual · `A` Anual · `F` Fija · vacío (ver 2.2) |
 | `CONPTR` | Modo de impresión | `I` Solo importe (`*IMP`) · `A` Unidades e importe (`*AMB`) · `N` No imprime (`*NO`) ✅ |
 | `CONHIS` | Períodos retroactivos (historia) | 0 a 24 ✅ |
 | `CONAGU` | Participa en aguinaldo | `S`/`N` ✅. También define qué conceptos toman los topes de aportes |
@@ -76,7 +76,7 @@ Confirmado por el usuario. **No sigue el orden del combo de la pantalla:**
 
 ### 2.2 `CONPER`: permanencia 🟡
 
-El combo muestra Mensual, Anual, Fijo, Semestral y Quincenal, y el sistema verde muestra `*QUI`, `*MES`, `*A#O`, etc. En la base solo aparecen `M`, `F` y vacío. ❓ Faltan las letras de Anual, Semestral y Quincenal; probablemente sean `A`, `S` y `Q`.
+Confirmado por el usuario: la permanencia puede ser quincenal, mensual, anual o fija (no hay semestral). En la base solo aparecen `M` (Mensual), `F` (Fija) y vacío. ❓ Falta confirmar las letras de Quincenal y Anual; se supone `Q` y `A`.
 
 ### 2.3 Evaluación automática: `CONEVO` ✅
 
@@ -286,7 +286,7 @@ El listado completo de valores del sistema no está en ninguna tabla; está fijo
 ## 8. Preguntas pendientes
 
 1. ~~Códigos de operación~~ (todos confirmados por el usuario). ~~Códigos de `CONEVO`~~ (confirmados, §2.3).
-2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Faltan las letras de permanencia (§2.2).
+2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Faltan las letras de Quincenal y Anual (§2.2).
 3. El significado de `CONSIN='A'`, de `CONWUN` y de la marca `P` en el tipo 1 (`Q01Z49P`).
 4. El listado completo de valores del sistema (§5).
 5. Si el liquidador lee estas tablas en línea (si migrar a InnoDB lo afecta).
