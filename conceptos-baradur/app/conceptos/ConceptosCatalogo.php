@@ -43,16 +43,16 @@ class ConceptosCatalogo
     }
 
     /**
-     * CONPER: permanencia. [confirmado por el usuario] Se usan 'M' (mensual) y 'F' (fija).
-     * El sistema admite también quincenal y anual, pero no se usan y no se conoce su letra:
-     * no se ofrecen para no grabar un código que el liquidador no reconozca. Si se confirma
-     * la letra, basta con agregarla acá.
+     * CONPER: permanencia. [confirmado por el usuario] Q quincenal, M mensual, A anual, F fija.
+     * En los datos solo aparecen M y F (las más usadas) y vacío.
      */
     public static function permanencias()
     {
         return array(
             ' ' => 'Sin permanencia',
+            'Q' => 'Quincenal',
             'M' => 'Mensual',
+            'A' => 'Anual',
             'F' => 'Fija',
         );
     }

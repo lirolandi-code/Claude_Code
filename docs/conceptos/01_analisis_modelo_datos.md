@@ -42,7 +42,7 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 | `CONDES` | Descripción, 20 caracteres | ✅ |
 | `CONTIP` | Tipo de concepto | ver tabla 2.1 |
 | `CONASI` | Tipo de asignación | `F` Fija · `V` Variable · `A` Automática ✅ |
-| `CONPER` | Permanencia | `M` Mensual · `F` Fija · vacío (ver 2.2) |
+| `CONPER` | Permanencia | `Q` Quincenal · `M` Mensual · `A` Anual · `F` Fija · vacío (ver 2.2) |
 | `CONPTR` | Modo de impresión | `I` Solo importe (`*IMP`) · `A` Unidades e importe (`*AMB`) · `N` No imprime (`*NO`) ✅ |
 | `CONHIS` | Períodos retroactivos (historia) | 0 a 24 ✅ |
 | `CONAGU` | Participa en aguinaldo | `S`/`N` ✅. También define qué conceptos toman los topes de aportes |
@@ -76,7 +76,17 @@ Confirmado por el usuario. **No sigue el orden del combo de la pantalla:**
 
 ### 2.2 `CONPER`: permanencia ✅
 
-Confirmado por el usuario: se usan `M` (Mensual, la más usada) y `F` (Fija), además del vacío. El sistema admite también quincenal y anual, pero no se usan y no hay registros, así que no se conoce su letra. La nueva versión no las ofrece; si hicieran falta, se agrega la letra en `ConceptosCatalogo::permanencias()`.
+Confirmado por el usuario:
+
+| Código | Permanencia | Uso |
+|---|---|---|
+| `Q` | Quincenal | sin registros |
+| `M` | Mensual | la más usada |
+| `A` | Anual | sin registros |
+| `F` | Fija | muy usada |
+| vacío | Sin permanencia | |
+
+No hay semestral.
 
 ### 2.3 Evaluación automática: `CONEVO` ✅
 
