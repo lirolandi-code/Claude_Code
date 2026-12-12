@@ -130,8 +130,7 @@ class ConceptosCatalogo
     /**
      * FOROPE: código de operación.
      * clase: 'arit' (opera sobre el acumulado), 'comp' (abre un bloque), 'no', 'fin'.
-     * 1 a 9, 11 y 12 [confirmado]. 10 = distinto [confirmado por el PDF]: la línea 1 del auxiliar 499
-     * tiene código 10 en la base y el PDF la muestra como *MMAA RETRO *N= '0'.
+     * Todos confirmados por el usuario (1 a 12).
      */
     public static function operaciones()
     {
