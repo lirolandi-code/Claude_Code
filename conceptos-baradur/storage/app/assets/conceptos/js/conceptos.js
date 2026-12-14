@@ -25,6 +25,24 @@
     return p.length ? '?' + p.join('&') : '';
   }
 
+  /* ---------- Sin vocales acentuadas ni Ñ: se reemplazan al escribir ---------- */
+  var ACENTOS = { '\u00c1': 'A', '\u00c0': 'A', '\u00c2': 'A', '\u00c4': 'A', '\u00e1': 'a', '\u00e2': 'a', '\u00e4': 'a',
+    '\u00c9': 'E', '\u00c8': 'E', '\u00ca': 'E', '\u00cb': 'E', '\u00e9': 'e', '\u00e8': 'e', '\u00ea': 'e', '\u00eb': 'e',
+    '\u00cd': 'I', '\u00cc': 'I', '\u00ce': 'I', '\u00cf': 'I', '\u00ed': 'i', '\u00ec': 'i', '\u00ee': 'i', '\u00ef': 'i',
+    '\u00d3': 'O', '\u00d2': 'O', '\u00d4': 'O', '\u00f3': 'o', '\u00f2': 'o', '\u00f4': 'o', '\u00f6': 'o',
+    '\u00da': 'U', '\u00d9': 'U', '\u00db': 'U', '\u00dc': 'U', '\u00fa': 'u', '\u00f9': 'u', '\u00fb': 'u', '\u00fc': 'u',
+    '\u00d1': 'N', '\u00f1': 'n' };
+  var RE_ACENTOS = /[\u00c1\u00c0\u00c2\u00c4\u00e1\u00e2\u00e4\u00c9\u00c8\u00ca\u00cb\u00e9\u00e8\u00ea\u00eb\u00cd\u00cc\u00ce\u00cf\u00ed\u00ec\u00ee\u00ef\u00d3\u00d2\u00d4\u00f3\u00f2\u00f4\u00f6\u00da\u00d9\u00db\u00dc\u00fa\u00f9\u00fb\u00fc\u00d1\u00f1]/g;
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== 'INPUT' || (el.type !== 'text' && el.type !== '') || !cerca(el, 'form[method=post]')) { return; }
+    if (!RE_ACENTOS.test(el.value)) { return; }
+    RE_ACENTOS.lastIndex = 0;
+    var pos = el.selectionStart;
+    el.value = el.value.replace(RE_ACENTOS, function (c) { return ACENTOS[c]; });
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  }, true);
+
   /* ---------- Confirmación de borrados ---------- */
   document.addEventListener('submit', function (ev) {
     var f = cerca(ev.target, '[data-confirmar]');

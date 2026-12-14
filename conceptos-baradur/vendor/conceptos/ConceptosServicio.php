@@ -147,7 +147,9 @@ class ConceptosServicio
             }
         }
 
-        $desc = Cc::mayus(trim($v['descripcion']));
+        // Sin acentos ni Ñ; si no se cambió, queda como está grabada.
+        $grabado = $nuevo ? null : $this->repo->concepto($cof, (int) $cod);
+        $desc = Cc::textoCargado($v['descripcion'], $grabado ? $grabado['CONDES'] : null);
         if ($desc === '') {
             $e['descripcion'] = 'Escriba la descripción.';
         } elseif (Cc::largo($desc) > 20) {
@@ -301,6 +303,10 @@ class ConceptosServicio
         $cam = strtoupper(trim($v['campo']));
         $cond = trim($v['condicion']);
         $valor = trim($v['valor']);
+        if ($valor !== '') {
+            $actual = $this->evaluacion($cod);
+            $valor = Cc::textoCargado($valor, $actual ? $actual['valor'] : null);
+        }
 
         if ($est === '' && $cam === '' && $valor === '') {
             $c = $this->repo->concepto('C', $cod);
@@ -371,11 +377,40 @@ class ConceptosServicio
     }
 
     /**
+     * Saca acentos y Ñ de los operandos escritos a mano. No toca los que ya estaban en la fórmula
+     * ni los nombres de operadores existentes (algunos del sistema actual tienen la Ñ en CP850).
+     */
+    protected function operandosSinAcentos($cof, $cod, $lineas, $mapa)
+    {
+        $conocidos = array();
+        foreach ($this->formula($cof, $cod) as $l) {
+            $conocidos[Cc::mayus(trim($l['op1']))] = true;
+            $conocidos[Cc::mayus(trim($l['op2']))] = true;
+        }
+        foreach ($lineas as $i => $l) {
+            foreach (array('op1', 'op2') as $k) {
+                if (!isset($l[$k])) {
+                    continue;
+                }
+                $op = trim((string) $l[$k]);
+                $clave = Cc::mayus($op);
+                if ($op === '' || isset($conocidos[$clave]) || isset($mapa[$clave])) {
+                    continue;
+                }
+                // Las constantes entre comillas conservan las comillas: solo cambian las letras.
+                $lineas[$i][$k] = strtr(strtr($op, Cc::acentos()), Cc::legadoCp850());
+            }
+        }
+        return $lineas;
+    }
+
+    /**
      * Valida y graba la fórmula. Devuelve el resultado del validador más 'grabado' => bool.
      */
     public function guardarFormula($cof, $cod, $lineasEntrada)
     {
         $mapa = $this->mapaOperadores();
+        $lineasEntrada = $this->operandosSinAcentos($cof, $cod, $lineasEntrada, $mapa);
         $tipos = array();
         foreach ($mapa as $n => $o) {
             $tipos[$n] = $o['tipo'];
@@ -697,7 +732,7 @@ class ConceptosServicio
         } elseif ($this->repo->existeConcepto($cof, (int) $nuevo)) {
             $e['codigo'] = 'Ese código ya existe.';
         }
-        $desc = Cc::mayus(trim($v['descripcion']));
+        $desc = Cc::textoCargado($v['descripcion'], $origen['CONDES']);
         if ($desc === '') {
             $e['descripcion'] = 'Escriba la descripción.';
         } elseif (Cc::largo($desc) > 20) {
@@ -901,7 +936,7 @@ class ConceptosServicio
     {
         $e = array();
         $avisos = array();
-        $nombre = Cc::mayus(trim(isset($v['nombre']) ? $v['nombre'] : ''));
+        $nombre = Cc::textoCargado(isset($v['nombre']) ? $v['nombre'] : '', $nombreActual);
         $tipo = trim(isset($v['tipo']) ? $v['tipo'] : '');
 
         if ($nombre === '') {
@@ -934,6 +969,15 @@ class ConceptosServicio
             $v['tipoValor'] = isset($v['tipoValor5']) ? $v['tipoValor5'] : '';
         } elseif ($tipo == '6') {
             $v['auxiliar'] = isset($v['auxiliar6']) ? $v['auxiliar6'] : '';
+        }
+        if (isset($v['constante']) && trim($v['constante']) !== '') {
+            $anterior = null;
+            if ($nombreActual !== null) {
+                $o = $this->repo->operador($nombreActual);
+                $pa = $o ? OperadorCodec::decodificar(trim($o['OPETIP']), $o['OPEDEF']) : null;
+                $anterior = ($pa && isset($pa['constante'])) ? $pa['constante'] : null;
+            }
+            $v['constante'] = Cc::textoCargado($v['constante'], $anterior);
         }
         $cod = OperadorCodec::codificar($tipo, $v);
         foreach ($cod['errores'] as $k => $m) {

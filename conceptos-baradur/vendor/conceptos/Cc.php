@@ -105,6 +105,56 @@ class Cc
         return strtr((string) $texto, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     }
 
+    /**
+     * Vocales con acento y Ñ que se escriben en la pantalla -> letra sin acento (en UTF-8).
+     * No incluye «à» ni «Ö»: en los textos del AS/400 son la Ó y la Í de CP850 (ver legadoCp850).
+     */
+    public static function acentos()
+    {
+        return array(
+            'Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ä' => 'A', 'á' => 'A', 'â' => 'A', 'ä' => 'A',
+            'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'é' => 'E', 'è' => 'E', 'ê' => 'E', 'ë' => 'E',
+            'Í' => 'I', 'Ì' => 'I', 'Î' => 'I', 'Ï' => 'I', 'í' => 'I', 'ì' => 'I', 'î' => 'I', 'ï' => 'I',
+            'Ó' => 'O', 'Ò' => 'O', 'Ô' => 'O', 'ó' => 'O', 'ò' => 'O', 'ô' => 'O', 'ö' => 'O',
+            'Ú' => 'U', 'Ù' => 'U', 'Û' => 'U', 'Ü' => 'U', 'ú' => 'U', 'ù' => 'U', 'û' => 'U', 'ü' => 'U',
+            'Ñ' => 'N', 'ñ' => 'N',
+        );
+    }
+
+    /**
+     * Letras de CP850 grabadas por el AS/400, como llegan leídas en latin1: A5 «¥» = Ñ, A4 «¤» = ñ,
+     * E0 «à» = Ó, D6 «Ö» = Í, B5 «µ» = Á, 90 = É, A2 «¢» = ó, A3 «£» = ú, 81/9A = ü/Ü, 82 = é.
+     * El º (A7, «§») no se toca.
+     */
+    public static function legadoCp850()
+    {
+        return array(
+            '¥' => 'N', '¤' => 'N', 'à' => 'O', 'Ö' => 'I', 'µ' => 'A', '¢' => 'O', '£' => 'U',
+            "\xC2\x90" => 'E', "\xC2\x82" => 'E', "\xC2\x81" => 'U', "\xC2\x9A" => 'U',
+        );
+    }
+
+    /** Texto en mayúsculas, sin vocales acentuadas ni Ñ (también las del AS/400 en CP850). */
+    public static function sinAcentos($texto)
+    {
+        $t = strtr((string) $texto, self::acentos());
+        $t = strtr($t, self::legadoCp850());
+        return self::mayus($t);
+    }
+
+    /**
+     * Texto que carga el usuario: sin acentos ni Ñ. Si no cambió respecto de lo grabado ($anterior),
+     * queda tal cual, para no tocar los textos del sistema actual que nadie editó.
+     */
+    public static function textoCargado($nuevo, $anterior = null)
+    {
+        $nuevo = trim((string) $nuevo);
+        if ($anterior !== null && self::mayus($nuevo) === self::mayus(self::rt($anterior))) {
+            return self::mayus($nuevo);
+        }
+        return self::sinAcentos($nuevo);
+    }
+
     /* ------------------------------------------------------------------
      * Usuario del sistema central
      * ------------------------------------------------------------------ */
