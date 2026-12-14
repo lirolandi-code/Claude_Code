@@ -23,7 +23,14 @@
         @if(count($filas))
         <div class="cc-opciones">
             @foreach($filas as $f)
+            @if(!empty($f['destino']))
+            <div class="cc-opcion-fila">
+                <button type="button" class="cc-opcion" data-valor="{{ Cc::e($f['nombre']) }}"><span class="mono">{{ Cc::e($f['nombre']) }}</span><small>{{ Cc::e($f['descripcion']) }}</small></button>
+                <a class="icon-btn cc-ir-aux" href="{{ Cc::e(Cc::urlFormula($f['destino']['cof'], $f['destino']['cod'])) }}" target="_blank" rel="noopener" title="{{ Cc::e($f['destino']['texto']) }} (en otra pestaña)" aria-label="{{ Cc::e($f['destino']['texto']) }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>
+            </div>
+            @else
             <button type="button" class="cc-opcion" data-valor="{{ Cc::e($f['nombre']) }}"><span class="mono">{{ Cc::e($f['nombre']) }}</span><small>{{ Cc::e($f['descripcion']) }}</small></button>
+            @endif
             @endforeach
         </div>
         @if($total > count($filas))

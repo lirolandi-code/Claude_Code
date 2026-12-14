@@ -79,3 +79,8 @@ details.cc-ayuda{margin-top:20px}
 /* Valores del sistema */
 .cc-grupo td { background: var(--surface-2); }
 .cc-desuso td { opacity: .65; }
+.cc-ir-txt { display: inline-flex; vertical-align: middle; }
+.cc-ir-txt svg { width: 16px; height: 16px; }
+.cc-opcion-fila { display: flex; gap: 6px; align-items: stretch; }
+.cc-opcion-fila .cc-opcion { flex: 1; min-width: 0; }
+.cc-opcion-fila .icon-btn { align-self: center; }

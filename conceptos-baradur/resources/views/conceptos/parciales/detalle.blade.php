@@ -10,8 +10,8 @@
     </dl>
     <p class="muted" style="margin:12px 0 0">{{ Cc::e($op['descripcion']) }}</p>
     <div class="cc-acciones-detalle">
-        @if(!empty($auxiliar))
-        <a class="btn sm primary" href="{{ Cc::e(Cc::urlFormula('X', $auxiliar, Cc::recorrido($desde))) }}"><svg class="i"><use xlink:href="#i-file"></use></svg>Ver la fórmula del auxiliar {{ (int) $auxiliar }}</a>
+        @if(!empty($op['destino']))
+        <a class="btn sm primary" href="{{ Cc::e(Cc::urlFormula($op['destino']['cof'], $op['destino']['cod'], Cc::recorrido($desde))) }}"><svg class="i"><use xlink:href="#i-file"></use></svg>{{ Cc::e($op['destino']['texto']) }}</a>
         @endif
         <a class="btn sm" href="{{ Cc::e(Cc::url('operadores/ver' . Cc::query(array('n' => $op['nombre'])))) }}" target="_blank" rel="noopener">Abrir la ficha del operador</a>
     </div>

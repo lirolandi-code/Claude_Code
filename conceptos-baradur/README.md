@@ -46,7 +46,7 @@ Configuración en `/var/www/conceptos/.env` (es el de la autogestión con estos 
 
 ### Seguir una fórmula
 
-En la forma de cálculo, cada operando que apunta a un auxiliar (tipo 6, o valor de tabla por código de auxiliar) tiene un ícono que abre la fórmula de ese auxiliar; la mano del operador ofrece lo mismo. La URL lleva el recorrido (`?desde=C1-X185`), con el que se arman las migas («Conceptos › Concepto 1 › Forma de cálculo › Fórmula auxiliar 185 · DESCRIPCIÓN») y el botón para volver a la fórmula anterior. Se puede seguir de un auxiliar a otro (hasta 8 niveles) y el recorrido se conserva al guardar. Si hay cambios sin guardar, avisa antes de salir.
+Donde aparece un concepto o un auxiliar hay un ícono para abrir su forma de cálculo: en cada operando del editor y de «Ver completo» que apunta a uno (tipos 3 y 5 → concepto; tipo 6 y valor de tabla por código de auxiliar → auxiliar), en la mano, en la ficha y el listado de operadores, en la lupa (abre en otra pestaña para no perder lo que se edita), en el listado de conceptos y auxiliares y en «Obtener unidades según auxiliar». La URL lleva el recorrido (`?desde=C1-X185`), con el que se arman las migas («Conceptos › Concepto 1 › Forma de cálculo › Fórmula auxiliar 185 · DESCRIPCIÓN») y el botón para volver a la fórmula anterior. Se puede seguir de un auxiliar a otro (hasta 8 niveles) y el recorrido se conserva al guardar. Si hay cambios sin guardar, avisa antes de salir.
 
 ### Ingreso desde Equipe
 

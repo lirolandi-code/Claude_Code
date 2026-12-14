@@ -493,11 +493,11 @@ class ConceptosController extends Controller
         $aqui = $recorrido;
         $aqui[] = array('cof' => $cof, 'cod' => $cod);
 
-        // Auxiliares que usa cada línea, para ir a su fórmula.
+        // Conceptos y auxiliares que usa cada línea, para ir a su fórmula.
         $mapa = $servicio->mapaOperadores();
         foreach ($lineas as $i => $l) {
-            $lineas[$i]['aux1'] = $servicio->auxiliarDeOperando($l['op1'], $mapa);
-            $lineas[$i]['aux2'] = $servicio->auxiliarDeOperando($l['op2'], $mapa);
+            $lineas[$i]['dest1'] = $servicio->destinoDeOperando($l['op1'], $mapa);
+            $lineas[$i]['dest2'] = empty($l['item2']) ? $servicio->destinoDeOperando($l['op2'], $mapa) : null;
         }
 
         $datos = array(
@@ -873,14 +873,11 @@ class ConceptosController extends Controller
             return '';
         }
         $nombre = $this->entrada('n');
-        $datos = array('op' => null, 'nombre' => Cc::mayus(trim($nombre)), 'texto' => '', 'auxiliar' => 0,
+        $datos = array('op' => null, 'nombre' => Cc::mayus(trim($nombre)), 'texto' => '',
             'desde' => Cc::textoRecorrido(Cc::recorrido()));
         $tipo = FormulaValidador::tipoOperando(FormulaValidador::normalizarOperando($nombre));
         if ($tipo == 'oper') {
             $datos['op'] = $this->servicio()->operador($nombre);
-            if ($datos['op']) {
-                $datos['auxiliar'] = $this->servicio()->auxiliarDeOperando($nombre, $this->servicio()->mapaOperadores());
-            }
         } elseif ($tipo == 'sist') {
             $s = ConceptosCatalogo::valoresSistema(true);
             $n = FormulaValidador::normalizarOperando($nombre);

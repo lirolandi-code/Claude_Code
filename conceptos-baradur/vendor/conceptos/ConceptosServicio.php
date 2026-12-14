@@ -485,6 +485,44 @@ class ConceptosServicio
         return null;
     }
 
+    /**
+     * Concepto o auxiliar cuya fórmula se puede ver desde un operador:
+     * tipos 3 y 5 -> concepto; tipo 6 y tipo 2 por código de auxiliar -> auxiliar.
+     * Devuelve array('cof' => 'C'|'X', 'cod' => int, 'texto' => 'Ver la fórmula del ...') o null.
+     */
+    public function destinoDeOperador($tipo, $definicion)
+    {
+        $tipo = trim((string) $tipo);
+        $p = OperadorCodec::decodificar($tipo, $definicion);
+        if (!$p['valido']) {
+            return null;
+        }
+        $cof = '';
+        $cod = 0;
+        if ($tipo == '3' || $tipo == '5') {
+            $cof = 'C';
+            $cod = (int) $p['concepto'];
+        } elseif ($tipo == '6' || ($tipo == '2' && $p['opcion'] == '1')) {
+            $cof = 'X';
+            $cod = (int) $p['auxiliar'];
+        }
+        if ($cod <= 0) {
+            return null;
+        }
+        return array('cof' => $cof, 'cod' => $cod,
+            'texto' => 'Ver la fórmula del ' . ($cof == 'X' ? 'auxiliar ' : 'concepto ') . $cod);
+    }
+
+    /** Lo mismo, a partir del nombre de un operando de una fórmula. */
+    public function destinoDeOperando($op, $mapa)
+    {
+        $n = Cc::mayus(Cc::rt($op));
+        if ($n === '' || !isset($mapa[$n])) {
+            return null;
+        }
+        return $this->destinoDeOperador($mapa[$n]['tipo'], $mapa[$n]['definicion']);
+    }
+
     /** Número de auxiliar al que apunta un operando (tipo 6 o tipo 2 opción 1), o 0. */
     public function auxiliarDeOperando($op, $mapa)
     {
@@ -555,6 +593,8 @@ class ConceptosServicio
                 'item2' => $l['item2'] == '1',
                 'ayuda1' => $this->ayudaOperando($l['op1'], $mapa),
                 'ayuda2' => $l['item2'] == '1' ? 'Valor de tabla' : $this->ayudaOperando($l['op2'], $mapa),
+                'dest1' => $this->destinoDeOperando($l['op1'], $mapa),
+                'dest2' => $l['item2'] == '1' ? null : $this->destinoDeOperando($l['op2'], $mapa),
             );
             if ($clase == 'comp' || $clase == 'no') {
                 $nivel++;
@@ -700,6 +740,7 @@ class ConceptosServicio
                 'tipoNombre' => isset($tipos[$t]) ? $tipos[$t] : $t,
                 'definicion' => Cc::rt($o['OPEDEF']),
                 'descripcion' => OperadorCodec::describir($t, $o['OPEDEF']),
+                'destino' => $this->destinoDeOperador($t, $o['OPEDEF']),
             );
         }
         $paginas = max(1, (int) ceil($res['total'] / $porPagina));
@@ -724,6 +765,7 @@ class ConceptosServicio
             'partes' => $p,
             'descripcion' => OperadorCodec::describir($tipo, $o['OPEDEF'], $this->nombresDe($p)),
             'detalle' => $this->detalleOperador($p),
+            'destino' => $this->destinoDeOperador($tipo, $o['OPEDEF']),
             'usos' => $this->repo->usosDeOperador($nombre),
         );
     }

@@ -59,9 +59,9 @@
                     @foreach($lineas as $i => $l)
                     <tr>
                         <td class="mono muted">{{ $i + 1 }}</td>
-                        <td><span class="cc-sangria" style="padding-left:{{ (int) $l['nivel'] * 22 }}px"></span>@if($l['op1'] !== '')<span class="tag" title="{{ Cc::e($l['ayuda1']) }}">{{ Cc::e($l['op1']) }}</span>@endif</td>
+                        <td><span class="cc-sangria" style="padding-left:{{ (int) $l['nivel'] * 22 }}px"></span>@if($l['op1'] !== '')<span class="tag" title="{{ Cc::e($l['ayuda1']) }}">{{ Cc::e($l['op1']) }}</span>@endif @if(!empty($l['dest1']))<a class="cc-ir-aux cc-ir-txt" href="{{ Cc::e(Cc::urlFormula($l['dest1']['cof'], $l['dest1']['cod'], array(array('cof' => $cof, 'cod' => (int) $cabecera['codigo'])))) }}" title="{{ Cc::e($l['dest1']['texto']) }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>@endif</td>
                         <td><span class="cc-ope cc-{{ $l['clase'] }}">{{ Cc::e($l['simbolo']) }}</span></td>
-                        <td>@if($l['op2'] !== '' || $l['item2'])<span class="tag" title="{{ Cc::e($l['ayuda2']) }}">{{ $l['op2'] === '' ? '(en blanco)' : Cc::e($l['op2']) }}</span> <small class="muted">{{ Cc::e($l['ayuda2']) }}</small>@endif</td>
+                        <td>@if($l['op2'] !== '' || $l['item2'])<span class="tag" title="{{ Cc::e($l['ayuda2']) }}">{{ $l['op2'] === '' ? '(en blanco)' : Cc::e($l['op2']) }}</span> @if(!empty($l['dest2']))<a class="cc-ir-aux cc-ir-txt" href="{{ Cc::e(Cc::urlFormula($l['dest2']['cof'], $l['dest2']['cod'], array(array('cof' => $cof, 'cod' => (int) $cabecera['codigo'])))) }}" title="{{ Cc::e($l['dest2']['texto']) }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a> @endif<small class="muted">{{ Cc::e($l['ayuda2']) }}</small>@endif</td>
                     </tr>
                     @endforeach
                 </tbody>

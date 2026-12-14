@@ -42,6 +42,9 @@
                     <td class="cc-desc">{{ Cc::e($f['descripcion']) }}</td>
                     <td>
                         <div class="acts">
+                            @if(!empty($f['destino']))
+                            <a class="icon-btn cc-ir-aux" href="{{ Cc::e(Cc::urlFormula($f['destino']['cof'], $f['destino']['cod'])) }}" title="{{ Cc::e($f['destino']['texto']) }}" aria-label="{{ Cc::e($f['destino']['texto']) }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>
+                            @endif
                             <a class="icon-btn" href="{{ Cc::e(Cc::url('operadores/ver' . Cc::query(array('n' => $f['nombre'])))) }}" title="Ver" aria-label="Ver {{ Cc::e($f['nombre']) }}"><svg class="i"><use xlink:href="#i-eye"></use></svg></a>
                             @if($puedeEditar)
                             <a class="icon-btn" href="{{ Cc::e(Cc::url('operadores/editar' . Cc::query(array('n' => $f['nombre'])))) }}" title="Modificar" aria-label="Modificar {{ Cc::e($f['nombre']) }}"><svg class="i"><use xlink:href="#i-edit"></use></svg></a>

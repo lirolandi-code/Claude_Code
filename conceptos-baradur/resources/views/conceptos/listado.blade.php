@@ -69,6 +69,7 @@
                                 <button class="icon-btn danger" type="submit" title="Borrar" aria-label="Borrar {{ (int) $f['codigo'] }}"><svg class="i"><use xlink:href="#i-trash"></use></svg></button>
                             </form>
                             @endif
+                            <a class="icon-btn cc-ir-aux" href="{{ Cc::e(Cc::urlFormula($cof, $f['codigo'])) }}" title="Forma de cálculo" aria-label="Forma de cálculo de {{ (int) $f['codigo'] }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>
                             <a class="icon-btn" href="{{ Cc::url(Cc::segmento($cof) . '/' . (int) $f['codigo'] . '/ver') }}" title="Ver completo" aria-label="Ver {{ (int) $f['codigo'] }}"><svg class="i"><use xlink:href="#i-eye"></use></svg></a>
                         </div>
                     </td>
