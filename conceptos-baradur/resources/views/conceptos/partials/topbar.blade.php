@@ -4,7 +4,9 @@
         <a href="{{ Cc::url() }}">Liquidación</a>
         @foreach($migas as $i => $miga)
             <svg class="i"><use xlink:href="#i-chev"></use></svg>
-            @if($i == count($migas) - 1)
+            @if(is_array($miga))
+                <a href="{{ Cc::e($miga['url']) }}">{{ Cc::e($miga['texto']) }}</a>
+            @elseif($i == count($migas) - 1)
                 <b>{{ Cc::e($miga) }}</b>
             @else
                 <span>{{ Cc::e($miga) }}</span>

@@ -442,7 +442,7 @@ class ConceptosController extends Controller
             $msg .= ' Atención: ' . implode(' ', $res['avisos']);
         }
         Cc::flash(count($res['avisos']) ? 'warn' : 'ok', $msg);
-        return redirect($this->urlConcepto($cof, $cod, 'formula'));
+        return redirect(Cc::urlFormula($cof, $cod, Cc::recorridoHasta(Cc::recorrido(), $cof, (int) $cod)));
     }
 
     /** Lee las líneas del editor: op1[], ope[], op2[], item2[]. */
@@ -484,10 +484,25 @@ class ConceptosController extends Controller
         for ($i = count($lineas); $i < $total; $i++) {
             $lineas[] = array('op1' => '', 'ope' => '', 'op2' => '', 'item2' => '');
         }
+        $servicio = $this->servicio();
         $nombre = $this->nombreTipo($cof);
+        $cabecera = $servicio->cabecera($cof, $cod);
+
+        // Recorrido: de qué fórmulas se vino (concepto -> auxiliar -> auxiliar...).
+        $recorrido = Cc::recorridoHasta(Cc::recorrido(), $cof, $cod);
+        $aqui = $recorrido;
+        $aqui[] = array('cof' => $cof, 'cod' => $cod);
+
+        // Auxiliares que usa cada línea, para ir a su fórmula.
+        $mapa = $servicio->mapaOperadores();
+        foreach ($lineas as $i => $l) {
+            $lineas[$i]['aux1'] = $servicio->auxiliarDeOperando($l['op1'], $mapa);
+            $lineas[$i]['aux2'] = $servicio->auxiliarDeOperando($l['op2'], $mapa);
+        }
+
         $datos = array(
             'cof' => $cof,
-            'cabecera' => $this->servicio()->cabecera($cof, $cod),
+            'cabecera' => $cabecera,
             'pestana' => 'formula',
             'lineas' => $lineas,
             'errores' => $errores,
@@ -496,10 +511,45 @@ class ConceptosController extends Controller
             'operaciones' => ConceptosCatalogo::operaciones(),
             'tiposOperador' => ConceptosCatalogo::tiposOperador(),
             'maxLineas' => ConceptosCatalogo::MAX_LINEAS,
-            'sugerencias' => array_merge(array_keys(ConceptosCatalogo::valoresSistema()), array_keys($this->servicio()->mapaOperadores())),
+            'sugerencias' => array_merge(array_keys(ConceptosCatalogo::valoresSistema()), array_keys($mapa)),
+            'desde' => Cc::textoRecorrido($recorrido),
+            'desdeAqui' => Cc::textoRecorrido($aqui),
         );
-        return $this->pantalla('formula', $cof == 'X' ? 'auxiliares' : 'conceptos', $nombre . ' ' . $cod,
-            array($cof == 'X' ? 'Auxiliares' : 'Conceptos', $nombre . ' ' . $cod, 'Forma de cálculo'), $datos);
+
+        $migas = array($cof == 'X' ? 'Auxiliares' : 'Conceptos', $nombre . ' ' . $cod, 'Forma de cálculo');
+        if (count($recorrido)) {
+            $migas = $this->migasRecorrido($recorrido);
+            $migas[] = 'Fórmula ' . strtolower($nombre) . ' ' . $cod . ($cabecera ? ' · ' . $cabecera['descripcion'] : '');
+            $ultimo = $recorrido[count($recorrido) - 1];
+            $datos['volver'] = array(
+                'url' => Cc::urlFormula($ultimo['cof'], $ultimo['cod'], array_slice($recorrido, 0, count($recorrido) - 1)),
+                'texto' => 'Volver a la fórmula del ' . strtolower($this->nombreTipo($ultimo['cof'])) . ' ' . $ultimo['cod'],
+            );
+        }
+        return $this->pantalla('formula', $cof == 'X' ? 'auxiliares' : 'conceptos', $nombre . ' ' . $cod, $migas, $datos);
+    }
+
+    /**
+     * Migas de las fórmulas anteriores, con enlaces: Conceptos > Concepto 1 > Forma de cálculo >
+     * Fórmula auxiliar 185 · DESCRIPCIÓN > ...
+     */
+    protected function migasRecorrido($recorrido)
+    {
+        $primero = $recorrido[0];
+        $migas = array(
+            array('texto' => $primero['cof'] == 'X' ? 'Auxiliares' : 'Conceptos', 'url' => Cc::url($primero['cof'] == 'X' ? '?tipo=X' : '')),
+            array('texto' => $this->nombreTipo($primero['cof']) . ' ' . $primero['cod'], 'url' => $this->urlConcepto($primero['cof'], $primero['cod'])),
+            array('texto' => 'Forma de cálculo', 'url' => Cc::urlFormula($primero['cof'], $primero['cod'])),
+        );
+        for ($i = 1; $i < count($recorrido); $i++) {
+            $paso = $recorrido[$i];
+            $cab = $this->servicio()->cabecera($paso['cof'], $paso['cod']);
+            $migas[] = array(
+                'texto' => 'Fórmula ' . strtolower($this->nombreTipo($paso['cof'])) . ' ' . $paso['cod'] . ($cab ? ' · ' . $cab['descripcion'] : ''),
+                'url' => Cc::urlFormula($paso['cof'], $paso['cod'], array_slice($recorrido, 0, $i)),
+            );
+        }
+        return $migas;
     }
 
     /* ==================================================================
@@ -627,7 +677,8 @@ class ConceptosController extends Controller
         $datos['tipo'] = $tipo;
         $datos['buscar'] = $buscar;
         $datos['tipos'] = $tipos;
-        $datos['valoresSistema'] = ConceptosCatalogo::valoresSistema();
+        $datos['valoresSistema'] = ConceptosCatalogo::valoresSistemaCompleto();
+        $datos['gruposSistema'] = ConceptosCatalogo::gruposValoresSistema();
         return $this->pantalla('operadores', 'operadores', 'Operadores', array('Operadores'), $datos);
     }
 
@@ -822,12 +873,16 @@ class ConceptosController extends Controller
             return '';
         }
         $nombre = $this->entrada('n');
-        $datos = array('op' => null, 'nombre' => Cc::mayus(trim($nombre)), 'texto' => '');
+        $datos = array('op' => null, 'nombre' => Cc::mayus(trim($nombre)), 'texto' => '', 'auxiliar' => 0,
+            'desde' => Cc::textoRecorrido(Cc::recorrido()));
         $tipo = FormulaValidador::tipoOperando(FormulaValidador::normalizarOperando($nombre));
         if ($tipo == 'oper') {
             $datos['op'] = $this->servicio()->operador($nombre);
+            if ($datos['op']) {
+                $datos['auxiliar'] = $this->servicio()->auxiliarDeOperando($nombre, $this->servicio()->mapaOperadores());
+            }
         } elseif ($tipo == 'sist') {
-            $s = ConceptosCatalogo::valoresSistema();
+            $s = ConceptosCatalogo::valoresSistema(true);
             $n = FormulaValidador::normalizarOperando($nombre);
             $datos['texto'] = 'Valor del sistema. ' . (isset($s[$n]) ? $s[$n] : 'No está en la lista de valores conocidos.');
         } elseif ($tipo == 'const') {

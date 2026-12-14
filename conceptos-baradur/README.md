@@ -44,6 +44,10 @@ Configuración en `/var/www/conceptos/.env` (es el de la autogestión con estos 
 - `CONCEPTOS_EDITORES=usuario1,usuario2`: usuarios de Equipe que pueden **modificar**. `*` = cualquiera que entre; vacío = nadie (todos ven en modo consulta).
 - `CONCEPTOS_CLAVE_MINUTOS=10`: diferencia aceptada entre la hora de la clave y la del servidor (0 = no controlar).
 
+### Seguir una fórmula
+
+En la forma de cálculo, cada operando que apunta a un auxiliar (tipo 6, o valor de tabla por código de auxiliar) tiene un ícono que abre la fórmula de ese auxiliar; la mano del operador ofrece lo mismo. La URL lleva el recorrido (`?desde=C1-X185`), con el que se arman las migas («Conceptos › Concepto 1 › Forma de cálculo › Fórmula auxiliar 185 · DESCRIPCIÓN») y el botón para volver a la fórmula anterior. Se puede seguir de un auxiliar a otro (hasta 8 niveles) y el recorrido se conserva al guardar. Si hay cambios sin guardar, avisa antes de salir.
+
 ### Ingreso desde Equipe
 
 El punto de menú abre `https://SU-SERVIDOR/conceptos/index?key=CLAVE&tema=light`. `CLAVE` es la que Equipe ya manda a expedientes: base64 de `USUARIO*0000*USUARIO*0000*HH:MM`. `Cc::validarClave` exige ese formato, el mismo usuario en las dos posiciones y una hora dentro de la ventana. Si la clave sirve, abre la sesión (`$_SESSION['cc_usuario']`, con el nombre de `sv_usrpr03`/`sv_usrpa01`) y redirige al listado. Si no, muestra «Ingrese desde Equipe» con el motivo. `tema=light|dark` se recuerda en el navegador. `Salir` cierra solo la sesión de conceptos.
@@ -123,5 +127,5 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) y de condición de la evaluación automática (CONEVO) ya están confirmados.
 
-- Marca `A` de sindicato; uso de CONWUN; marca `P` en los operadores de dato del legajo; lista completa de valores del sistema (tipo 4, que no están en ninguna tabla).
+- Respondido por haberes: CONSIN (informes especiales), CONAGU (tope de aportes), CONWUN (auxiliar que calcula las unidades), *NO/*PR/*SI y formatos de fecha en los operadores de dato del legajo, y la lista completa de valores del sistema. Falta confirmar qué letra se graba para *SI (el módulo usa `S`; ningún operador lo usa hoy).
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.

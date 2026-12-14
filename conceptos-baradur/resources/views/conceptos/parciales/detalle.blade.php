@@ -9,7 +9,12 @@
         @endforeach
     </dl>
     <p class="muted" style="margin:12px 0 0">{{ Cc::e($op['descripcion']) }}</p>
-    <div style="margin-top:14px"><a class="btn sm" href="{{ Cc::e(Cc::url('operadores/ver' . Cc::query(array('n' => $op['nombre'])))) }}" target="_blank" rel="noopener">Abrir la ficha del operador</a></div>
+    <div class="cc-acciones-detalle">
+        @if(!empty($auxiliar))
+        <a class="btn sm primary" href="{{ Cc::e(Cc::urlFormula('X', $auxiliar, Cc::recorrido($desde))) }}"><svg class="i"><use xlink:href="#i-file"></use></svg>Ver la fórmula del auxiliar {{ (int) $auxiliar }}</a>
+        @endif
+        <a class="btn sm" href="{{ Cc::e(Cc::url('operadores/ver' . Cc::query(array('n' => $op['nombre'])))) }}" target="_blank" rel="noopener">Abrir la ficha del operador</a>
+    </div>
     @elseif($texto !== '')
     <p style="margin:0"><span class="mono">{{ Cc::e($nombre) }}</span> · {{ Cc::e($texto) }}</p>
     @elseif($nombre === '')

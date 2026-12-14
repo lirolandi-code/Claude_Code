@@ -29,19 +29,19 @@
             <dt>Permanencia</dt><dd>{{ Cc::e(ConceptosCatalogo::etiqueta($catalogo['permanencias'], $definicion['permanencia'])) }}</dd>
             <dt>Modo de impresión</dt><dd>{{ Cc::e(ConceptosCatalogo::etiqueta($catalogo['impresiones'], $definicion['impresion'])) }}</dd>
             <dt>Períodos retroactivos</dt><dd class="mono">{{ Cc::ceros($definicion['historia'], 2) }}</dd>
-            <dt>Participa en aguinaldo</dt><dd>{{ $definicion['aguinaldo'] == 'S' ? 'Sí' : 'No' }}</dd>
+            <dt>Participa en tope de aportes</dt><dd>{{ $definicion['aguinaldo'] == 'S' ? 'Sí' : 'No' }}</dd>
             <dt>Participa en Imp. Ganancias</dt><dd>{{ $definicion['ganancias'] == 'S' ? 'Sí' : 'No' }}</dd>
         </dl>
     </div>
     <div class="card card-b">
         <div class="section-title"><h3>Atributos</h3></div>
         <dl class="cc-dl">
-            <dt>Sindicato</dt><dd>{{ $atributos['sindicato'] == 'N' ? 'No' : 'Sí (' . Cc::e($atributos['sindicato']) . ')' }}</dd>
+            <dt>Se usa en informes especiales</dt><dd>{{ $atributos['sindicato'] == 'N' ? 'No' : 'Sí' }}</dd>
             <dt>Obra social</dt><dd>{{ $atributos['obraSocial'] == 'S' ? 'Sí' : 'No' }}</dd>
             <dt>Transferencia de importe</dt><dd class="mono">@if($atributos['impEstructura'] !== ''){{ Cc::e($atributos['impEstructura'] . $atributos['impCampo']) }} ({{ Cc::e($atributos['impOperacion']) }})@else — @endif</dd>
             <dt>Transferencia de unidades</dt><dd class="mono">@if($atributos['uniEstructura'] !== ''){{ Cc::e($atributos['uniEstructura'] . $atributos['uniCampo']) }} ({{ Cc::e($atributos['uniOperacion']) }})@else — @endif</dd>
             @if($atributos['conceptoAsociado'] !== '')
-            <dt>Concepto asociado</dt><dd class="mono">{{ Cc::e($atributos['conceptoAsociado']) }}</dd>
+            <dt>Obtener unidades según auxiliar</dt><dd><a class="mono" href="{{ Cc::e(Cc::urlFormula('X', $atributos['conceptoAsociado'])) }}">{{ Cc::e($atributos['conceptoAsociado']) }}</a></dd>
             @endif
             <dt>Evaluación automática</dt>
             <dd>@if($evaluacion['estructura'] !== '')<span class="mono">{{ Cc::e($evaluacion['estructura'] . $evaluacion['campo']) }}</span> {{ Cc::e(ConceptosCatalogo::etiqueta($catalogo['condiciones'], $evaluacion['condicion'])) }} <span class="mono">{{ Cc::e($evaluacion['valor']) }}</span>@else — @endif</dd>

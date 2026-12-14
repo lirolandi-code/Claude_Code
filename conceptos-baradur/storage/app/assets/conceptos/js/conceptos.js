@@ -40,6 +40,7 @@
     destino.innerHTML = '<option value="">Cargando…</option>';
     pedir(base + '/diccionario/campos' + q({ estructura: est.value }), function (html) {
       destino.innerHTML = html !== null ? html : '<option value="">No se pudieron cargar los campos</option>';
+      var cambio = document.createEvent('Event'); cambio.initEvent('change', true, true); destino.dispatchEvent(cambio);
     });
   });
 
@@ -58,10 +59,21 @@
     cada(formOp.querySelectorAll('[data-subgrupo]'), function (el) {
       el.style.display = el.getAttribute('data-subgrupo') === opcion ? '' : 'none';
     });
+    // El formato de la fecha solo se ofrece si el campo elegido es una fecha.
+    var campo = formOp.querySelector('#campo');
+    var fecha = formOp.querySelector('[data-solo-fecha]');
+    if (campo && fecha && tipo === '1') {
+      var opc = campo.options[campo.selectedIndex];
+      var formato = opc ? opc.getAttribute('data-formato') : null;
+      var parte = formOp.querySelector('#parteFecha');
+      var esFecha = formato === 'fecha' || (formato === null && parte && parte.value !== '');
+      fecha.style.display = esFecha ? '' : 'none';
+      if (!esFecha && parte) { parte.value = ''; }
+    }
   }
   if (formOp) {
     formOp.addEventListener('change', function (ev) {
-      if (cerca(ev.target, '[data-grupos]') || cerca(ev.target, '[data-subgrupos]')) { pintarGrupos(); }
+      if (cerca(ev.target, '[data-grupos]') || cerca(ev.target, '[data-subgrupos]') || cerca(ev.target, '#campo')) { pintarGrupos(); }
     });
     pintarGrupos();
   }
@@ -102,6 +114,7 @@
     fila.querySelector('select').selectedIndex = 0;
     var chip = fila.querySelector('.cc-item');
     if (chip) { chip.parentNode.removeChild(chip); }
+    cada(fila.querySelectorAll('[data-ir-aux]'), function (a) { a.parentNode.removeChild(a); });
     fila.className = fila.className.replace(/\s*cc-mal/g, '');
     var sig = fila.nextElementSibling;
     if (sig && sig.className.indexOf('cc-error') >= 0) { sig.parentNode.removeChild(sig); }
@@ -191,7 +204,7 @@
     if (mano) {
       destino = mano.parentNode.querySelector('input[type=text]');
       abrir('Trabajar con operadores', '<div class="card-b muted">Cargando…</div>');
-      pedir(base + '/operadores/detalle' + q({ n: destino.value }), function (html) {
+      pedir(base + '/operadores/detalle' + q({ n: destino.value, desde: form.getAttribute('data-desde') || '' }), function (html) {
         modalCuerpo.innerHTML = html !== null ? html : '<div class="empty">No se pudo cargar el operador.</div>';
       });
     }
@@ -200,7 +213,25 @@
   form.addEventListener('change', function (ev) {
     if (cerca(ev.target, 'select')) { repintar(); }
   });
+  // Cambios sin guardar: se avisa antes de ir a la fórmula de un auxiliar.
+  var modificada = false;
+  form.addEventListener('input', function () { modificada = true; });
+  form.addEventListener('change', function () { modificada = true; });
+  form.addEventListener('submit', function () { modificada = false; });
+  document.addEventListener('click', function (ev) {
+    var ir = cerca(ev.target, '[data-ir-aux], .cc-acciones-detalle a.primary');
+    if (ir && modificada && !window.confirm('Hay cambios sin guardar en esta forma de cálculo. ¿Ir igual a la fórmula del auxiliar? Los cambios se pierden.')) {
+      ev.preventDefault();
+    }
+  });
+
   form.addEventListener('input', function (ev) {
+    // Si se cambia el operando, el enlace a la fórmula del auxiliar ya no corresponde.
+    var op = cerca(ev.target, 'input[name="op1[]"], input[name="op2[]"]');
+    if (op) {
+      var ir = op.parentNode.querySelector('[data-ir-aux]');
+      if (ir) { ir.parentNode.removeChild(ir); }
+    }
     var inp = cerca(ev.target, 'input[name="op2[]"]');
     if (inp && inp.value !== '') {
       var fila = cerca(inp, 'tr');

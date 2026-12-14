@@ -70,7 +70,7 @@
             </div>
             <div class="field">
                 <span class="cc-label">Participa en</span>
-                <label class="check"><input type="checkbox" name="aguinaldo" value="S" @if($valores['aguinaldo'] == 'S') checked @endif> Aguinaldo <small class="muted">· también define los topes de aportes</small></label>
+                <label class="check"><input type="checkbox" name="aguinaldo" value="S" @if($valores['aguinaldo'] == 'S') checked @endif> Tope de aportes</label>
                 <label class="check"><input type="checkbox" name="ganancias" value="S" @if($valores['ganancias'] == 'S') checked @endif> Impuesto a las Ganancias</label>
             </div>
             @endif

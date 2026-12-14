@@ -13,7 +13,7 @@
 <div class="callout warn" style="margin-bottom:18px"><svg class="i"><use xlink:href="#i-info"></use></svg><div>@foreach($avisos as $a)<div>{{ Cc::e($a) }}</div>@endforeach</div></div>
 @endif
 
-<form method="post" action="{{ Cc::url(Cc::segmento($cof) . '/' . (int) $cabecera['codigo'] . '/formula') }}" id="formula" data-max="{{ (int) $maxLineas }}" data-volver="{{ Cc::e(Cc::segmento($cof) . '/' . (int) $cabecera['codigo'] . '/formula') }}" novalidate>
+<form method="post" action="{{ Cc::e(Cc::url(Cc::segmento($cof) . '/' . (int) $cabecera['codigo'] . '/formula' . Cc::query(array('desde' => $desde)))) }}" id="formula" data-max="{{ (int) $maxLineas }}" data-volver="{{ Cc::e(Cc::segmento($cof) . '/' . (int) $cabecera['codigo'] . '/formula') }}" data-desde="{{ Cc::e($desdeAqui) }}" novalidate>
     @csrf
     <div class="card">
         <div class="card-h">
@@ -43,6 +43,7 @@
                                 <input class="input mono" type="text" name="op1[]" value="{{ Cc::e($l['op1']) }}" maxlength="17" list="ccOperadores" aria-label="Operador 1, línea {{ $i + 1 }}" autocomplete="off">
                                 <a class="icon-btn" href="{{ Cc::url('operadores') }}" target="_blank" rel="noopener" data-elegir title="Elegir operador" aria-label="Elegir operador"><svg class="i"><use xlink:href="#i-search"></use></svg></a>
                                 <button type="button" class="icon-btn" data-detalle title="Ver el operador" aria-label="Ver el operador"><svg class="i"><use xlink:href="#i-hand"></use></svg></button>
+                                @if(!empty($l['aux1']))<a class="icon-btn cc-ir-aux" data-ir-aux href="{{ Cc::e(Cc::urlFormula('X', $l['aux1'], Cc::recorrido($desdeAqui))) }}" title="Ver la fórmula del auxiliar {{ (int) $l['aux1'] }}" aria-label="Ver la fórmula del auxiliar {{ (int) $l['aux1'] }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>@endif
                             </div>
                         </td>
                         <td>
@@ -60,6 +61,7 @@
                                 @if($l['item2'] == '1')<span class="chip cc-item" title="Constante sin comillas tomada de una tabla del sistema (se guarda con 15 posiciones)">tabla</span>@endif
                                 <a class="icon-btn" href="{{ Cc::url('operadores') }}" target="_blank" rel="noopener" data-elegir title="Elegir operador" aria-label="Elegir operador"><svg class="i"><use xlink:href="#i-search"></use></svg></a>
                                 <button type="button" class="icon-btn" data-detalle title="Ver el operador" aria-label="Ver el operador"><svg class="i"><use xlink:href="#i-hand"></use></svg></button>
+                                @if(!empty($l['aux2']))<a class="icon-btn cc-ir-aux" data-ir-aux href="{{ Cc::e(Cc::urlFormula('X', $l['aux2'], Cc::recorrido($desdeAqui))) }}" title="Ver la fórmula del auxiliar {{ (int) $l['aux2'] }}" aria-label="Ver la fórmula del auxiliar {{ (int) $l['aux2'] }}"><svg class="i"><use xlink:href="#i-file"></use></svg></a>@endif
                             </div>
                         </td>
                         <td>

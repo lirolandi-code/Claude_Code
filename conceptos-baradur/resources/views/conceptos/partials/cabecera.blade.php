@@ -1,7 +1,11 @@
 {{-- Encabezado de un concepto o auxiliar con las pestañas. Requiere $cof, $cabecera (o $nuevo) y $pestana. --}}
 <div class="page-h">
     <div>
+        @if(isset($volver))
+        <a href="{{ Cc::e($volver['url']) }}" class="btn ghost sm" style="margin-left:-12px"><svg class="i"><use xlink:href="#i-back"></use></svg>{{ Cc::e($volver['texto']) }}</a>
+        @else
         <a href="{{ Cc::url($cof == 'X' ? '?tipo=X' : '') }}" class="btn ghost sm" style="margin-left:-12px"><svg class="i"><use xlink:href="#i-back"></use></svg>{{ $cof == 'X' ? 'Auxiliares' : 'Conceptos' }}</a>
+        @endif
         @if(isset($nuevo) && $nuevo)
         <h1 style="margin-top:6px">{{ $cof == 'X' ? 'Nuevo auxiliar' : 'Nuevo concepto' }}</h1>
         <p>{{ $cof == 'X' ? 'Un auxiliar es un cálculo intermedio que pueden usar los conceptos y otros auxiliares.' : 'Complete la definición y confirme para seguir con la forma de cálculo.' }}</p>

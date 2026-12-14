@@ -196,7 +196,7 @@ class ConceptosServicio
     }
 
     /* ==================================================================
-     * Atributos (sindicato, obra social y transferencias a la base)
+     * Atributos (informes especiales, obra social, auxiliar de unidades y transferencias)
      * ================================================================== */
 
     public function atributos($cod)
@@ -227,10 +227,11 @@ class ConceptosServicio
         $uni = $this->validarTransferencia($v, 'uni', $e);
 
         $asoc = isset($v['conceptoAsociado']) ? trim($v['conceptoAsociado']) : '';
+        // CONWUN: auxiliar que calcula las unidades del concepto. [confirmado por haberes]
         if ($asoc !== '' && (!Cc::esEntero($asoc) || (int) $asoc > 999)) {
-            $e['conceptoAsociado'] = 'Indique un código de concepto de 1 a 999, o déjelo vacío.';
-        } elseif ($asoc !== '' && (int) $asoc > 0 && !$this->repo->existeConcepto('C', (int) $asoc)) {
-            $e['conceptoAsociado'] = 'No existe el concepto ' . (int) $asoc . '.';
+            $e['conceptoAsociado'] = 'Indique un número de auxiliar de 1 a 999, o déjelo vacío.';
+        } elseif ($asoc !== '' && (int) $asoc > 0 && !$this->repo->existeConcepto('X', (int) $asoc)) {
+            $e['conceptoAsociado'] = 'No existe el auxiliar ' . (int) $asoc . '.';
         }
 
         if (count($e)) {
@@ -485,7 +486,7 @@ class ConceptosServicio
     }
 
     /** Número de auxiliar al que apunta un operando (tipo 6 o tipo 2 opción 1), o 0. */
-    protected function auxiliarDeOperando($op, $mapa)
+    public function auxiliarDeOperando($op, $mapa)
     {
         $n = Cc::mayus(Cc::rt($op));
         if ($n === '' || !isset($mapa[$n])) {
@@ -577,7 +578,7 @@ class ConceptosServicio
             return 'Constante';
         }
         if ($tipo == 'sist') {
-            $s = ConceptosCatalogo::valoresSistema();
+            $s = ConceptosCatalogo::valoresSistema(true);
             return isset($s[$op]) ? 'Valor del sistema: ' . $s[$op] : 'Valor del sistema';
         }
         if ($tipo == 'oper') {
@@ -769,8 +770,11 @@ class ConceptosServicio
             $partes = ConceptosCatalogo::partesFecha();
             $d['Estructura'] = $this->conNombre($p['estructura'], $nombres, 'estructura');
             $d['Campo'] = $this->conNombre($p['campo'], $nombres, 'campo');
-            $d['Parte de la fecha'] = isset($partes[$p['parteFecha']]) ? $partes[$p['parteFecha']] : $p['parteFecha'];
-            $d['Marca'] = $p['marca'];
+            if ($p['parteFecha'] !== '') {
+                $d['Formato de la fecha'] = isset($partes[$p['parteFecha']]) ? $partes[$p['parteFecha']] : $p['parteFecha'];
+            }
+            $marcas = ConceptosCatalogo::marcasDatoLegajo();
+            $d['Toma tabla o primario'] = isset($marcas[$p['marca']]) ? $marcas[$p['marca']] : $p['marca'];
         } elseif ($p['tipo'] == '2') {
             $ops = ConceptosCatalogo::opcionesTabla();
             $d['Código de tabla'] = $this->conNombre($p['tabla'], $nombres, 'tabla');

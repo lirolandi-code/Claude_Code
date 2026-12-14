@@ -98,22 +98,23 @@
                 </select>
                 @if(isset($errores['campo']))<span class="err">{{ Cc::e($errores['campo']) }}</span>@endif
             </div>
-            <div class="field @if(isset($errores['parteFecha'])) invalid @endif" data-grupo="1">
-                <label for="parteFecha">Parte de la fecha</label>
+            <div class="field @if(isset($errores['parteFecha'])) invalid @endif" data-grupo="1" data-solo-fecha>
+                <label for="parteFecha">Formato para la fecha recuperada</label>
                 <select class="select" id="parteFecha" name="parteFecha">
                     @foreach($partesFecha as $cod => $nombre)
                     <option value="{{ Cc::e($cod) }}" @if((string) $valores['parteFecha'] === (string) $cod) selected @endif>{{ Cc::e($nombre) }}</option>
                     @endforeach
                 </select>
-                @if(isset($errores['parteFecha']))<span class="err">{{ Cc::e($errores['parteFecha']) }}</span>@else<span class="help">Solo para campos fecha (se guardan como CAAMMDD).</span>@endif
+                @if(isset($errores['parteFecha']))<span class="err">{{ Cc::e($errores['parteFecha']) }}</span>@else<span class="help">Solo para campos de tipo fecha.</span>@endif
             </div>
             <div class="field" data-grupo="1">
-                <label for="marca">Marca</label>
+                <label for="marca">Toma tabla o primario</label>
                 <select class="select" id="marca" name="marca">
                     @foreach($marcas as $cod => $nombre)
                     <option value="{{ Cc::e($cod) }}" @if($valores['marca'] == $cod) selected @endif>{{ Cc::e($nombre) }}</option>
                     @endforeach
                 </select>
+                <span class="help">*SI y *PR, para campos que son un código.</span>
             </div>
         </div>
     </div>

@@ -45,9 +45,9 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 | `CONPER` | Permanencia | `Q` Quincenal · `M` Mensual · `A` Anual · `F` Fija · vacío (ver 2.2) |
 | `CONPTR` | Modo de impresión | `I` Solo importe (`*IMP`) · `A` Unidades e importe (`*AMB`) · `N` No imprime (`*NO`) ✅ |
 | `CONHIS` | Períodos retroactivos (historia) | 0 a 24 ✅ |
-| `CONAGU` | Participa en aguinaldo | `S`/`N` ✅. También define qué conceptos toman los topes de aportes |
+| `CONAGU` | Participa en el tope de aportes ✅ | `S`/`N` (la pantalla dice «Tope de aportes»; el nombre de la columna es histórico) |
 | `CONGAN` | Participa en Imp. Ganancias | `S`/`N` ✅ |
-| `CONSIN` | Concepto de sindicato | `A` / `N` (❓ qué significa `A`) |
+| `CONSIN` | Se usa en informes especiales ✅ | `A` sí / `N` no |
 | `CONOBR` | Concepto de obra social | `N` en todos los registros |
 | `CONTIE` + `CONTIC` | Transferencia del **importe** a estructura + campo | ✅ |
 | `CONOPI` | Operación de la transferencia de importe | `+` `-` `=` ✅ |
@@ -56,7 +56,7 @@ Como son MyISAM, no hay transacciones. Para grabar una fórmula completa de form
 | `CONEVE` + `CONEVC` | Evaluación automática: estructura + campo | ✅ |
 | `CONEVO` | Evaluación automática: código de comparación | `00` a `05` (ver 2.3) |
 | `CONEVV` | Evaluación automática: valor contra el que se compara | `'3'` numérico · `"S"` alfanumérico ✅ |
-| `CONWUN` | Código de concepto (❓ uso; por ejemplo, 290 → 192, 335 → 222) | |
+| `CONWUN` | Obtener unidades según auxiliar ✅ | Número de auxiliar que calcula las unidades (por ejemplo, 351 → 123); 0 = no |
 
 Los auxiliares (`X`) solo usan `CONCOD` y `CONDES`. El resto queda en blanco o en 0, con `CONPTR='N'` y `CONHIS=0`.
 
@@ -173,17 +173,20 @@ Formato: `EEE CCC F [S]`, sin espacios.
 
 - `EEE`: estructura (`estpref0.ESTCES`).
 - `CCC`: campo (`ddupref0.DDUCOD`). La columna física es `sv_usrp<eee>.<EEE><CCC>`.
-- `F`: casi siempre `N`; hay un único caso `P` (`Q01Z49P`). ❓ Qué significa.
-- `S`: parte de la fecha (opcional, solo para campos fecha `DDUFOR=3`). 🟡
+- `F`: «Toma tabla o primario» ✅, para campos que son un código:
+  - `N` = `*NO`: el código del legajo que se está valorizando (casi todos).
+  - `P` = `*PR`: el código del legajo primario (único caso: `Q01Z49P`, CODIGO O.SOCIAL.).
+  - `*SI`: el valor numérico de la tabla vinculada al campo en el diccionario. No aparece en los datos; el módulo lo graba como `S` (❓ confirmar la letra).
+- `S`: formato para la fecha recuperada ✅ (opcional, solo para campos fecha `DDUFOR=3`).
 
 | Sufijo | Devuelve | Ejemplo |
 |---|---|---|
-| (ninguno) | El valor completo (fecha en formato CAAMMDD) | `O10O06N` → ESCALAFON |
+| (ninguno) | El valor completo (fecha AAMMDD) | `O10O06N` → ESCALAFON |
 | `1` | AAMM | `Q09E99N1` → AAMM ACCIDENTE |
-| `3` | Año | `A01A41N3` → AÑO BAJA |
-| `4` | Mes | `A01A41N4` → MES BAJA |
-| `5` | Día | `Q09F01N5` → DIA ALTA |
-| `2` | ❓ (no aparece en los datos) | |
+| `2` | MMDD | (no aparece en los datos) |
+| `3` | Solo el año (AA) | `A01A41N3` → AÑO BAJA |
+| `4` | Solo el mes (MM) | `A01A41N4` → MES BAJA |
+| `5` | Solo el día (DD) | `Q09F01N5` → DIA ALTA |
 
 ### 4.2 Tipo 2: valor de tabla ✅
 
@@ -263,7 +266,7 @@ Son los que se usan en las fórmulas de prueba (cantidad de líneas):
 | `*SUMA HCA MES` / `*SUMA HSA MES` / `*SUMA BSF MES` | 2 / 1 / 2 | Sumas del mes de la carátula |
 | `*GANANCIAS`, `*AJUSTE GCIAS`, `*D COR/A#` | 1 c/u | Rutinas especiales ❓ |
 
-El listado completo de valores del sistema no está en ninguna tabla; está fijo en el programa RPG. ❓ **Pedir el listado completo** que muestra el selector "Valores del sistema" en el AS/400 o en la versión web actual.
+El listado completo no está en ninguna base de datos: es la TAB1/TAB1A del sistema actual, que pasó haberes. Tiene 120 valores en 18 grupos (los dos primeros dígitos del código: 01 acumuladores por tipo de concepto, 02 cálculos del legajo, 03 valores del concepto/auxiliar, 04 tipo de proceso, 05 fechas de la habilitación, 06 fechas del legajo, 07 a 18 acumuladores de tiempo). Haberes marcó 64 como los que se usan y devuelven un valor correcto (grupos 01 a 06, salvo `*MEJOR SALARIO`, `*MEJOR SAL. A#O`, `*QUINCENA` y los cuatro `* ING CPTDA`). Está completo en `ConceptosCatalogo::valoresSistemaCompleto()`: el editor solo ofrece los que se usan y avisa (sin impedir grabar) si una fórmula usa uno en desuso. Hoy el único caso es `*D COR/A#`, en una línea.
 
 ---
 
@@ -297,6 +300,6 @@ El listado completo de valores del sistema no está en ninguna tabla; está fijo
 
 1. ~~Códigos de operación~~ (todos confirmados por el usuario). ~~Códigos de `CONEVO`~~ (confirmados, §2.3).
 2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Permanencia resuelta (§2.2).
-3. El significado de `CONSIN='A'`, de `CONWUN` y de la marca `P` en el tipo 1 (`Q01Z49P`).
-4. El listado completo de valores del sistema (§5).
+3. ~~`CONSIN='A'`, `CONWUN`, marca `P`, formatos de fecha~~ (respondidos por haberes). Falta confirmar la letra que se graba para `*SI` en el tipo 1 (el módulo usa `S`).
+4. ~~Listado completo de valores del sistema~~ (§5). En el documento, los `*D COR/TR…` figuran con los códigos 1601 a 1604, repetidos con `*MS TRA…`; el módulo los toma como 1701 a 1704.
 5. Si el liquidador lee estas tablas en línea (si migrar a InnoDB lo afecta).

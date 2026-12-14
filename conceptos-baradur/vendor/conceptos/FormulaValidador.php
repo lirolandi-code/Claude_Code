@@ -49,7 +49,8 @@ class FormulaValidador
             $resultado['generales'][] = 'La forma de cálculo admite hasta ' . ConceptosCatalogo::MAX_LINEAS . ' líneas y tiene ' . count($norm) . '.';
         }
 
-        $sistema = ConceptosCatalogo::valoresSistema();
+        $sistema = ConceptosCatalogo::valoresSistema(true);
+        $enUso = ConceptosCatalogo::valoresSistema();
         $pila = array(); // bloques abiertos: array('linea' => i, 'tieneNo' => bool)
 
         foreach ($norm as $i => $l) {
@@ -118,6 +119,8 @@ class FormulaValidador
                 } elseif ($tipo == 'sist') {
                     if (!isset($sistema[$op])) {
                         $resultado['avisos'][] = 'Línea ' . ($i + 1) . ': ' . $op . ' no está en la lista de valores del sistema conocidos. Verifique que el liquidador lo reconozca.';
+                    } elseif (!isset($enUso[$op])) {
+                        $resultado['avisos'][] = 'Línea ' . ($i + 1) . ': ' . $op . ' es un valor del sistema en desuso: puede no devolver un valor correcto.';
                     }
                 } elseif ($tipo == 'oper') {
                     $esItem = $cual == 'op2' && $clase == 'comp' && ($l['item2'] || !isset($operadores[$op]));

@@ -61,10 +61,21 @@
 
 <details class="card card-b cc-ayuda" style="margin-top:20px">
     <summary><b>Valores del sistema (tipo 4)</b> <span class="muted">· no se crean: son palabras reservadas del liquidador</span></summary>
-    <dl class="cc-dl">
-        @foreach($valoresSistema as $valor => $desc)
-        <dt class="mono">{{ Cc::e($valor) }}</dt><dd>{{ Cc::e($desc) }}</dd>
+    <p class="muted">Agrupados por los dos primeros dígitos del código. Los marcados <span class="chip">en desuso</span> están definidos pero no se usan o no devuelven un valor correcto: no se ofrecen al armar una fórmula. En el liquidador la Ñ se escribe # (<span class="mono">*A#O LIQ</span>).</p>
+    <div class="table-wrap">
+    <table class="t">
+        <thead><tr><th style="width:70px">Código</th><th>Valor</th><th>Significado</th></tr></thead>
+        <tbody>
+        @foreach($gruposSistema as $grupo => $nombreGrupo)
+        <tr class="cc-grupo"><td class="mono"><b>{{ Cc::e($grupo) }}</b></td><td colspan="2"><b>{{ Cc::e($nombreGrupo) }}</b></td></tr>
+        @foreach($valoresSistema as $valor => $d)
+        @if($d['grupo'] == $grupo)
+        <tr @if(!$d['uso']) class="cc-desuso" @endif><td class="mono muted">{{ Cc::e($d['codigo']) }}</td><td class="mono">{{ Cc::e($valor) }}</td><td>{{ Cc::e($d['nombre']) }}@if(!$d['uso']) <span class="chip">en desuso</span>@endif</td></tr>
+        @endif
         @endforeach
-    </dl>
+        @endforeach
+        </tbody>
+    </table>
+    </div>
 </details>
 @endsection

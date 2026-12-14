@@ -71,3 +71,11 @@ details.cc-ayuda{margin-top:20px}
 /* Página "Ingrese desde Equipe" */
 .cc-acceso{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 .cc-acceso h2{margin:0}
+
+/* Fórmula: ir a la fórmula de un auxiliar */
+.cc-acciones-detalle { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cc-ir-aux { color: var(--brand); }
+
+/* Valores del sistema */
+.cc-grupo td { background: var(--surface-2); }
+.cc-desuso td { opacity: .65; }

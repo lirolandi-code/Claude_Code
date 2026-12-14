@@ -5,7 +5,7 @@
  *
  * El formato depende del tipo de operador (OPETIP):
  *
- *   1 Datos del legajo     EEE CCC M [F]   estructura, campo, marca y parte de fecha opcional
+ *   1 Datos del legajo     EEE CCC M [F]   estructura, campo, toma tabla o primario (N/P/S) y formato de fecha
  *                                          O10O06N  ·  Q09E99N1 (AAMM de la fecha)
  *   2 Valores de tabla     TTT O RESTO     tabla, opción y lo que define el ítem
  *                                          SI11034 (auxiliar 034) · LIQ2"002" (constante)
@@ -228,7 +228,8 @@ class OperadorCodec
                 $txt .= ' · ' . (isset($partes[$p['parteFecha']]) ? $partes[$p['parteFecha']] : 'parte ' . $p['parteFecha']);
             }
             if ($p['marca'] != 'N') {
-                $txt .= ' · marca ' . $p['marca'];
+                $marcas = ConceptosCatalogo::marcasDatoLegajo();
+                $txt .= ' · ' . (isset($marcas[$p['marca']]) ? $marcas[$p['marca']] : 'marca ' . $p['marca']);
             }
             return $txt;
         }

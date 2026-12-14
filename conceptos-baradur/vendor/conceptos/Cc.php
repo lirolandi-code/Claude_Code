@@ -436,6 +436,63 @@ class Cc
         return rtrim((string) config('app.url'), '/') . '/' . self::RUTA_SALIDA;
     }
 
+    /** Máximo de fórmulas que se recuerdan al ir de una fórmula a la de un auxiliar. */
+    const MAX_RECORRIDO = 8;
+
+    /**
+     * Recorrido de fórmulas por el que se llegó a la pantalla actual (?desde=C1-X185).
+     * Devuelve array de array('cof' => 'C'|'X', 'cod' => int). Si el valor no es válido, vacío.
+     */
+    public static function recorrido($texto = null)
+    {
+        if ($texto === null) {
+            $texto = isset($_GET['desde']) && !is_array($_GET['desde']) ? (string) $_GET['desde'] : '';
+        }
+        $texto = strtoupper(trim($texto));
+        $res = array();
+        if ($texto === '' || !preg_match('/^[CX]\d{1,3}(-[CX]\d{1,3})*$/', $texto)) {
+            return $res;
+        }
+        foreach (explode('-', $texto) as $paso) {
+            $res[] = array('cof' => substr($paso, 0, 1), 'cod' => (int) substr($paso, 1));
+        }
+        if (count($res) > self::MAX_RECORRIDO) {
+            $res = array_slice($res, count($res) - self::MAX_RECORRIDO);
+        }
+        return $res;
+    }
+
+    /** Texto del recorrido para la URL: C1-X185. */
+    public static function textoRecorrido($recorrido)
+    {
+        $partes = array();
+        foreach ($recorrido as $paso) {
+            $partes[] = $paso['cof'] . (int) $paso['cod'];
+        }
+        return implode('-', $partes);
+    }
+
+    /**
+     * Recorte del recorrido si la fórmula actual ya está en él (se volvió hacia atrás por otro
+     * camino): queda lo anterior a esa aparición.
+     */
+    public static function recorridoHasta($recorrido, $cof, $cod)
+    {
+        foreach ($recorrido as $i => $paso) {
+            if ($paso['cof'] == $cof && (int) $paso['cod'] == (int) $cod) {
+                return array_slice($recorrido, 0, $i);
+            }
+        }
+        return $recorrido;
+    }
+
+    /** URL de la forma de cálculo de un concepto o auxiliar, con el recorrido para volver. */
+    public static function urlFormula($cof, $cod, $recorrido = array())
+    {
+        return self::url(self::segmento($cof) . '/' . (int) $cod . '/formula'
+            . self::query(array('desde' => self::textoRecorrido($recorrido))));
+    }
+
     /** Arma una query string a partir de un array (sin depender de http_build_query de 5.1). */
     public static function query($parametros)
     {
