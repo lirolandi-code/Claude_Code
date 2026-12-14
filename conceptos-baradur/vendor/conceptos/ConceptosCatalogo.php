@@ -219,8 +219,8 @@ class ConceptosCatalogo
      * Tipo 1: "Toma tabla o primario" (letra después del campo). [confirmado por haberes]
      *   *NO: el código del legajo que se está valorizando ('N', casi todos).
      *   *PR: el código del legajo primario ('P', operador CODIGO O.SOCIAL.).
-     *   *SI: el valor numérico de la tabla vinculada al campo en el diccionario. Ningún operador
-     *        lo usa hoy; la letra 'S' está [a confirmar] con el sistema actual.
+     *   *SI: el valor numérico de la tabla vinculada al campo en el diccionario ('S'). Ningún
+     *        operador lo usa hoy.
      */
     public static function marcasDatoLegajo()
     {

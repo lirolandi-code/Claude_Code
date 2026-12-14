@@ -176,7 +176,7 @@ Formato: `EEE CCC F [S]`, sin espacios.
 - `F`: «Toma tabla o primario» ✅, para campos que son un código:
   - `N` = `*NO`: el código del legajo que se está valorizando (casi todos).
   - `P` = `*PR`: el código del legajo primario (único caso: `Q01Z49P`, CODIGO O.SOCIAL.).
-  - `*SI`: el valor numérico de la tabla vinculada al campo en el diccionario. No aparece en los datos; el módulo lo graba como `S` (❓ confirmar la letra).
+  - `*SI`: el valor numérico de la tabla vinculada al campo en el diccionario. Se graba `S` ✅. No aparece en los datos.
 - `S`: formato para la fecha recuperada ✅ (opcional, solo para campos fecha `DDUFOR=3`).
 
 | Sufijo | Devuelve | Ejemplo |
@@ -300,6 +300,6 @@ El listado completo no está en ninguna base de datos: es la TAB1/TAB1A del sist
 
 1. ~~Códigos de operación~~ (todos confirmados por el usuario). ~~Códigos de `CONEVO`~~ (confirmados, §2.3).
 2. ~~Confirmar el mapeo de `CONTIP`~~ (confirmado). Permanencia resuelta (§2.2).
-3. ~~`CONSIN='A'`, `CONWUN`, marca `P`, formatos de fecha~~ (respondidos por haberes). Falta confirmar la letra que se graba para `*SI` en el tipo 1 (el módulo usa `S`).
+3. ~~`CONSIN='A'`, `CONWUN`, marca `P`, formatos de fecha~~ (respondidos por haberes; `*SI` se graba `S`).
 4. ~~Listado completo de valores del sistema~~ (§5). En el documento, los `*D COR/TR…` figuran con los códigos 1601 a 1604, repetidos con `*MS TRA…`; el módulo los toma como 1701 a 1704.
 5. Si el liquidador lee estas tablas en línea (si migrar a InnoDB lo afecta).

@@ -127,5 +127,5 @@ y abra `http://127.0.0.1:8099/login` (el banco crea una sesión de prueba).
 
 Están marcados en `ConceptosCatalogo.php`. Los códigos de operación (FOROPE) y de condición de la evaluación automática (CONEVO) ya están confirmados.
 
-- Respondido por haberes: CONSIN (informes especiales), CONAGU (tope de aportes), CONWUN (auxiliar que calcula las unidades), *NO/*PR/*SI y formatos de fecha en los operadores de dato del legajo, y la lista completa de valores del sistema. Falta confirmar qué letra se graba para *SI (el módulo usa `S`; ningún operador lo usa hoy).
+- Respondido por haberes: CONSIN (informes especiales), CONAGU (tope de aportes), CONWUN (auxiliar que calcula las unidades), *NO/*PR/*SI y formatos de fecha en los operadores de dato del legajo, y la lista completa de valores del sistema. *SI se graba `S`.
 - En la base de prueba, 4 fórmulas usan operadores con «AÑOS» que el CSV exportó como «ANOS», y 2 operadores apuntan a las tablas TIR y TMP, que no vinieron en el CSV de tablas. Son problemas de la exportación, no del módulo.
