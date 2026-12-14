@@ -176,7 +176,8 @@ class Cc
             $res['error'] = 'La clave de ingreso no tiene un usuario válido.';
             return $res;
         }
-        if (!preg_match('/^(\d{1,2}):(\d{2})$/', trim($partes[4]), $m) || (int) $m[1] > 23 || (int) $m[2] > 59) {
+        // Equipe puede mandar la hora sin ceros a la izquierda: "9:05", "13:2".
+        if (!preg_match('/^(\d{1,2}):(\d{1,2})$/', trim($partes[4]), $m) || (int) $m[1] > 23 || (int) $m[2] > 59) {
             $res['error'] = 'La clave de ingreso no tiene una hora válida.';
             return $res;
         }
@@ -185,9 +186,24 @@ class Cc
             if ($ahora === null) {
                 $ahora = ((int) date('G')) * 60 + (int) date('i');
             }
-            $diferencia = abs($ahora - ((int) $m[1] * 60 + (int) $m[2]));
-            $diferencia = min($diferencia, 1440 - $diferencia); // por si cruza la medianoche
-            if ($diferencia > $tolerancia) {
+            // Con un solo dígito de minutos ("13:2") puede ser 13:02 (sin el cero) o 13:20 a 13:29
+            // (cortado): vale si alguna de esas horas está dentro de la tolerancia.
+            $minutos = array((int) $m[2]);
+            if (strlen($m[2]) == 1) {
+                for ($u = 0; $u <= 9; $u++) {
+                    $minutos[] = (int) $m[2] * 10 + $u;
+                }
+            }
+            $vale = false;
+            foreach ($minutos as $mi) {
+                $diferencia = abs($ahora - ((int) $m[1] * 60 + $mi));
+                $diferencia = min($diferencia, 1440 - $diferencia); // por si cruza la medianoche
+                if ($diferencia <= $tolerancia) {
+                    $vale = true;
+                    break;
+                }
+            }
+            if (!$vale) {
                 $res['error'] = 'La clave de ingreso venció. Vuelva a entrar desde el menú de Equipe.';
                 return $res;
             }
