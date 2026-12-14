@@ -11,11 +11,18 @@
  */
 class Cc
 {
-    /** Prefijo de las URL del módulo. */
+    /**
+     * Prefijo de las URL del módulo cuando se instala dentro de otro proyecto Baradur
+     * (por ejemplo .../conceptos/operadores). Instalado como proyecto propio, config/conceptos.php
+     * lo deja vacío y las pantallas quedan en la raíz de APP_URL.
+     */
     const PREFIJO = 'conceptos';
 
-    /** Ruta del ingreso del sistema central (a donde se manda al usuario sin sesión). */
+    /** Ruta del ingreso (a donde se manda al usuario sin sesión). */
     const RUTA_INGRESO = 'login';
+
+    /** Ruta de salida del sistema. */
+    const RUTA_SALIDA = 'logout';
 
     /** Filas por página en los listados. */
     const POR_PAGINA = 20;
@@ -72,10 +79,10 @@ class Cc
     /** Largo de un texto en caracteres (los datos llegan en UTF-8 desde la conexión). */
     public static function largo($texto)
     {
-        if (function_exists('mb_strlen')) {
-            return mb_strlen((string) $texto, 'UTF-8');
-        }
-        return strlen(utf8_decode((string) $texto));
+        // Cuenta caracteres UTF-8 con PCRE. No se consulta si existe mb_strlen porque el
+        // conversor de sintaxis de Baradur rompe esa consulta (la toma por una función anónima).
+        $n = @preg_match_all('/./us', (string) $texto, $m);
+        return ($n === false) ? strlen((string) $texto) : $n;
     }
 
     /** true si alguna fila de la lista tiene 'codigo' igual a $codigo. */
@@ -102,13 +109,45 @@ class Cc
      * Usuario del sistema central
      * ------------------------------------------------------------------ */
 
+    /**
+     * Lee un dato del usuario con sesión. Los modelos de Baradur no responden a isset() sobre
+     * sus atributos, por eso se usa getAttribute() cuando existe.
+     */
+    public static function datoUsuario($u, $campo)
+    {
+        if (!is_object($u)) {
+            return '';
+        }
+        if (method_exists($u, 'getAttribute')) {
+            $v = $u->getAttribute($campo);
+        } elseif (isset($u->$campo)) {
+            $v = $u->$campo;
+        } else {
+            $v = '';
+        }
+        return is_scalar($v) ? trim((string) $v) : '';
+    }
+
+    /** Identificador del usuario con sesión (su nombre de usuario), en minúsculas. */
+    public static function idUsuario()
+    {
+        if (!self::hayUsuario()) {
+            return '';
+        }
+        $u = Auth::user();
+        foreach (array('Usuarios', 'username', 'usuario', 'name') as $campo) {
+            $v = self::datoUsuario($u, $campo);
+            if ($v !== '') {
+                return strtolower($v);
+            }
+        }
+        return '';
+    }
+
     /** true si hay un usuario del sistema central con sesión iniciada. */
     public static function hayUsuario()
     {
-        if (class_exists('Auth')) {
-            return (bool) Auth::check();
-        }
-        return false;
+        return (bool) Auth::check();
     }
 
     /** Nombre para mostrar del usuario con sesión. */
@@ -118,15 +157,10 @@ class Cc
             return '';
         }
         $u = Auth::user();
-        if (is_object($u)) {
-            if (isset($u->name) && $u->name !== '') {
-                return (string) $u->name;
-            }
-            if (isset($u->nombre) && $u->nombre !== '') {
-                return (string) $u->nombre;
-            }
-            if (isset($u->username)) {
-                return (string) $u->username;
+        foreach (array('nombre', 'name', 'Usuarios', 'username') as $campo) {
+            $v = self::datoUsuario($u, $campo);
+            if ($v !== '') {
+                return $v;
             }
         }
         return 'Usuario';
@@ -146,12 +180,36 @@ class Cc
 
     /**
      * Permiso para modificar conceptos, auxiliares y operadores.
-     * Por defecto, cualquier usuario con sesión. Si su sistema tiene perfiles, este es el único
-     * punto a cambiar (por ejemplo: return Auth::user()->perfil == 'LIQUIDACION';).
+     * Se toma de config/conceptos.php ('editores'), que lee CONCEPTOS_EDITORES del .env:
+     *   - lista de usuarios separados por coma: solo ellos modifican; el resto, solo consulta;
+     *   - '*': cualquier usuario con sesión modifica;
+     *   - vacío: nadie modifica (todo en modo consulta).
+     * Si no existe config/conceptos.php (módulo instalado dentro de otro proyecto), modifica
+     * cualquier usuario con sesión, como antes.
      */
     public static function puedeEditar()
     {
-        return self::hayUsuario();
+        if (!self::hayUsuario()) {
+            return false;
+        }
+        $lista = config('conceptos.editores');
+        if ($lista === null) {
+            return true;
+        }
+        $lista = trim((string) $lista);
+        if ($lista === '*') {
+            return true;
+        }
+        $id = self::idUsuario();
+        if ($id === '' || $lista === '') {
+            return false;
+        }
+        foreach (explode(',', $lista) as $usuario) {
+            if (strtolower(trim($usuario)) === $id) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /* ------------------------------------------------------------------
@@ -177,17 +235,53 @@ class Cc
      * URLs
      * ------------------------------------------------------------------ */
 
-    /** URL absoluta dentro del módulo de conceptos. */
+    /** Prefijo efectivo: el de config/conceptos.php ('prefijo') o, si no existe, PREFIJO. */
+    public static function prefijo()
+    {
+        $p = config('conceptos.prefijo');
+        if ($p === null) {
+            $p = self::PREFIJO;
+        }
+        return trim((string) $p, '/');
+    }
+
+    /** Ruta para routes/conceptos.php: ruta('operadores') -> 'conceptos/operadores' u 'operadores'. */
+    public static function ruta($ruta = '')
+    {
+        $partes = array();
+        if (self::prefijo() !== '') {
+            $partes[] = self::prefijo();
+        }
+        if (trim($ruta, '/') !== '') {
+            $partes[] = trim($ruta, '/');
+        }
+        return count($partes) ? implode('/', $partes) : '/';
+    }
+
+    /** URL absoluta dentro del módulo de conceptos. Admite una query: url('?tipo=X'). */
     public static function url($ruta = '')
     {
         $base = rtrim((string) config('app.url'), '/');
-        return $base . '/' . self::PREFIJO . ($ruta === '' ? '' : '/' . ltrim($ruta, '/'));
+        $query = '';
+        $pos = strpos($ruta, '?');
+        if ($pos !== false) {
+            $query = substr($ruta, $pos);
+            $ruta = substr($ruta, 0, $pos);
+        }
+        $r = self::ruta($ruta);
+        return $base . ($r === '/' ? '/' : '/' . $r) . $query;
     }
 
-    /** URL del ingreso del sistema central. */
+    /** URL del ingreso. */
     public static function urlIngreso()
     {
         return rtrim((string) config('app.url'), '/') . '/' . self::RUTA_INGRESO;
+    }
+
+    /** URL para salir del sistema. */
+    public static function urlSalida()
+    {
+        return rtrim((string) config('app.url'), '/') . '/' . self::RUTA_SALIDA;
     }
 
     /** Arma una query string a partir de un array (sin depender de http_build_query de 5.1). */

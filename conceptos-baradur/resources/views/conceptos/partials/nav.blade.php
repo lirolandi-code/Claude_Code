@@ -10,7 +10,7 @@
 
     <div class="nav-group">
         <div class="nav-label">Sistema</div>
-        <a class="item" href="{{ Cc::e(rtrim((string) config('app.url'), '/') . '/') }}"><svg class="i"><use xlink:href="#i-grid"></use></svg><span>Volver a Portales</span></a>
+        <a class="item" href="{{ Cc::e(Cc::urlSalida()) }}"><svg class="i"><use xlink:href="#i-out"></use></svg><span>Salir</span></a>
     </div>
 
     <div class="nav-foot">Conceptos de cálculo · NEWROL RRHH</div>

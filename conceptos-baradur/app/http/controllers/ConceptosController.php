@@ -4,7 +4,7 @@
  * Administrador de Conceptos de Cálculo (conceptos, auxiliares y operadores).
  *
  * Capa fina: valida la sesión y el permiso, lee la entrada y arma la vista. La lógica está en
- * app/conceptos/ConceptosServicio.php y las consultas en ConceptosRepositorio.php.
+ * vendor/conceptos/ConceptosServicio.php y las consultas en ConceptosRepositorio.php.
  *
  * Compatible con PHP 5.1.6 (se escribió sin sintaxis moderna, así no depende del conversor de Baradur).
  */
@@ -90,6 +90,12 @@ class ConceptosController extends Controller
     /* ==================================================================
      * Listado
      * ================================================================== */
+
+    /** Destino después del ingreso ('home'): el listado de conceptos. */
+    public function inicio()
+    {
+        return redirect(Cc::url());
+    }
 
     public function listado()
     {

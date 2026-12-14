@@ -11,7 +11,14 @@ set_error_handler(function ($n, $s, $f, $l) { throw new ErrorException($s, 0, $n
 
 define('CC_RAIZ', dirname(dirname(__DIR__)));
 
-function config($clave) { return $clave == 'app.url' ? (getenv('CC_APP_URL') ?: 'http://localhost:8099') : null; }
+function config($clave)
+{
+    if ($clave == 'app.url') { return getenv('CC_APP_URL') ?: 'http://localhost:8099'; }
+    // Sin CC_PREFIJO / CC_EDITORES se comporta como el módulo dentro de otro proyecto (null).
+    if ($clave == 'conceptos.prefijo') { return getenv('CC_PREFIJO') === false ? null : getenv('CC_PREFIJO'); }
+    if ($clave == 'conceptos.editores') { return getenv('CC_EDITORES') === false ? null : getenv('CC_EDITORES'); }
+    return null;
+}
 function asset($ruta) { return rtrim(config('app.url'), '/') . '/' . ltrim($ruta, '/'); }
 function storage_path($r = '') { return CC_RAIZ . '/storage/' . $r; }
 
@@ -185,7 +192,7 @@ class Blade
 
 /* ---------------- Carga del módulo ---------------- */
 foreach (array('Cc', 'ConceptosCatalogo', 'OperadorCodec', 'FormulaValidador', 'ConceptosRepositorio', 'ConceptosServicio') as $c) {
-    require_once CC_RAIZ . '/app/conceptos/' . $c . '.php';
+    require_once CC_RAIZ . '/vendor/conceptos/' . $c . '.php';
 }
 require_once CC_RAIZ . '/app/http/controllers/ConceptosController.php';
 require CC_RAIZ . '/routes/conceptos.php';

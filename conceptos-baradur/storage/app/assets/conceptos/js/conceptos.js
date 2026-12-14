@@ -2,7 +2,7 @@
    JavaScript sin dependencias (ES5). Agrega comodidades; sin JavaScript todo se puede hacer igual
    (la lupa abre la lista de operadores en otra pestaña y los cambios se ven al confirmar). */
 (function () {
-  var base = document.body.getAttribute('data-base') || '';
+  var base = (document.body.getAttribute('data-base') || '').replace(/\/+$/, '');
 
   function cerca(el, selector) {
     while (el && el.nodeType === 1) {

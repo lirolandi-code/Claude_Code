@@ -1,5 +1,5 @@
 <?php
-// Uso: php tests/compat_php516.php app/conceptos/*.php app/http/controllers/*.php routes/*.php
+// Uso: php tests/compat_php516.php vendor/conceptos/*.php app/http/controllers/*.php routes/*.php
 // Busca construcciones posteriores a PHP 5.1.6 en los archivos dados.
 $prohibidas = array('json_encode','json_decode','array_fill_keys','date_create','str_getcsv','lcfirst','array_replace','spl_autoload_register','http_response_code','password_hash','random_bytes','intdiv','mb_str_pad','array_column','hex2bin','htmlspecialchars_decode','error_get_last','memory_get_peak_usage','sys_get_temp_dir','preg_last_error','array_key_first');
 foreach (array_slice($argv, 1) as $f) {

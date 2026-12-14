@@ -14,32 +14,46 @@ Pantallas:
 ## Contenido
 
 ```
-app/conceptos/Cc.php                       utilidades: escape HTML, relleno de campos, sesión, permisos
-app/conceptos/ConceptosCatalogo.php        TODOS los códigos (tipos, operaciones, condiciones…) en un solo lugar
-app/conceptos/OperadorCodec.php            arma y desarma la definición codificada de cada operador (OPEDEF)
-app/conceptos/FormulaValidador.php         reglas de la forma de cálculo (bloques, FIN, NO, operandos)
-app/conceptos/ConceptosRepositorio.php     TODAS las consultas SQL
-app/conceptos/ConceptosServicio.php        lógica de cada pantalla y validaciones
+vendor/conceptos/Cc.php                    utilidades: escape HTML, relleno de campos, sesión, permisos, URLs
+vendor/conceptos/ConceptosCatalogo.php     TODOS los códigos (tipos, operaciones, condiciones…) en un solo lugar
+vendor/conceptos/OperadorCodec.php         arma y desarma la definición codificada de cada operador (OPEDEF)
+vendor/conceptos/FormulaValidador.php      reglas de la forma de cálculo (bloques, FIN, NO, operandos)
+vendor/conceptos/ConceptosRepositorio.php  TODAS las consultas SQL
+vendor/conceptos/ConceptosServicio.php     lógica de cada pantalla y validaciones
 app/http/controllers/ConceptosController.php
-routes/conceptos.php                       rutas para pegar en routes/web.php
+routes/conceptos.php                       rutas (para instalarlo dentro de otro proyecto)
 resources/views/conceptos/                 vistas Blade
 storage/app/assets/conceptos/              CSS y JS (sin dependencias)
+independiente/                             archivos propios del proyecto independiente (ver abajo)
 tests/                                     banco de pruebas (solo para desarrollo, no se instala)
 ```
 
-## Instalación
+**Por qué las clases van en `vendor/conceptos` y no en `app`:** Baradur pasa todo lo que está en `app/` por su conversor de sintaxis, y ese conversor rompe las expresiones regulares (toma los `[...]` como arrays) y las llamadas a `function_exists`. Las clases del módulo ya están escritas para PHP 5.1.6, así que se registran en `vendor/autoload.php`, que Baradur carga sin convertir. El controlador sí va en `app/`: se verificó que la conversión no lo cambia.
 
-1. Copie las carpetas `app`, `resources` y `storage` sobre su proyecto Baradur. No pisan archivos existentes. La carpeta `tests` no se copia.
-2. Pegue el contenido de `routes/conceptos.php` al final de `routes/web.php`.
-3. Borre la caché de clases para que Baradur encuentre las nuevas: `storage/framework/config/classes.php` (y `artisan_classes.php` si existe).
-4. Ingrese al sistema central y entre a `/conceptos`.
+## Instalación como proyecto independiente (recomendada)
 
-No hay tablas nuevas que crear.
+Es un proyecto Baradur propio, con la misma base y el mismo ingreso (Active Directory) que la autogestión, y una sesión separada. Se arma con dos carpetas:
 
-### Ingreso y permisos
+- `/var/www/conceptos`: el proyecto. Lleva el `vendor`, `config` y `lang` de la autogestión, más el módulo y los archivos de `independiente/www/conceptos`.
+- `/var/www/html/conceptos`: la parte pública. Lleva `index.php`, `.htaccess` (de `independiente/html/conceptos`) y `assets/conceptos`. Apache sirve los assets desde acá: Baradur no los sirve.
 
-- Sin sesión del sistema central (`Auth::check()`), redirige a `Cc::RUTA_INGRESO` (por defecto `login`). Cámbiela si su ingreso está en otra ruta.
-- Quién puede modificar se decide en un solo lugar: `Cc::puedeEditar()`. Hoy alcanza con tener sesión. Si quiere restringirlo a un rol o a una lista de usuarios, cambie solo esa función. Sin permiso, las pantallas se ven en modo consulta y los POST se rechazan.
+Configuración en `/var/www/conceptos/.env` (es el de la autogestión con estos cambios, ver `.env.ejemplo`):
+
+- `APP_URL=https://SU-SERVIDOR/conceptos`
+- `DEBUG_INFO=false`: con `true`, Baradur vuelca en la consola del navegador las consultas SQL de cada página.
+- `CONCEPTOS_EDITORES=usuario1,usuario2`: quién puede **modificar**. `*` = cualquier usuario con sesión; vacío = nadie (todos ven en modo consulta). Hace falta porque el ingreso por Active Directory deja entrar a cualquier usuario del organismo.
+
+`storage/` tiene que poder escribirla Apache: Baradur guarda ahí las clases convertidas, la configuración y las vistas compiladas.
+
+## Instalación dentro de otro proyecto Baradur
+
+1. Copie `app`, `resources`, `storage` y `vendor/conceptos` sobre el proyecto.
+2. Agregue las 6 clases a `vendor/autoload.php`, como en `independiente/www/conceptos/vendor/autoload.php`.
+3. Pegue el contenido de `routes/conceptos.php` en `routes/web.php` (sin `require`: el conversor no lo admite).
+4. Copie `storage/app/assets/conceptos` también a la carpeta pública del proyecto, en `assets/conceptos`.
+5. Borre la caché de Baradur: `storage/framework/config/*` y `storage/framework/classes/*`.
+
+Las pantallas quedan en `APP_URL/conceptos`. Sin `config/conceptos.php`, puede modificar cualquier usuario con sesión; para limitarlo, copie ese archivo y cambie `'prefijo' => ''` por `'prefijo' => 'conceptos'`.
 
 ## Cómo se graba (compatibilidad con el sistema actual)
 
@@ -81,7 +95,9 @@ Probado en PHP 8.3 con MariaDB 10.11, sobre la copia de prueba de `milegajo`, co
 - alta, renombre y baja de un operador; intento de borrar uno en uso (se rechaza);
 - revisión automática de sintaxis no compatible con PHP 5.1.6.
 
-No se pudo probar en PHP 5.1.6, en Baradur real ni en MySQL 5.7. Antes de usarlo, recorra las pantallas en su servidor de pruebas.
+Además, el proyecto independiente se probó con **el Baradur real de la autogestión** (mismo `vendor`), en PHP 8.3 contra la misma base, con un servidor que imita el `.htaccess` de Apache: ingreso con el usuario de pruebas, todas las pantallas, la lupa y la mano, los campos dependientes, guardar sin cambios, copiar, fórmula con errores y corregida, alta y baja de operador, borrar, salir, el modo consulta (con `CONCEPTOS_EDITORES` vacío se rechaza un guardado forzado) y sin errores de JavaScript. Para que ese Baradur corra en PHP 8 hubo que tocar dos líneas de su `vendor` solo en la copia de prueba (en PHP 5.1.6 no hace falta): una constante entre comillas en `Core.php` y la línea de estado HTTP en `CoreLoader.php`.
+
+No se pudo probar en PHP 5.1.6 ni en MySQL 5.7. Antes de usarlo, recorra las pantallas en su servidor de pruebas.
 
 Para levantar el banco de pruebas (PHP 7 o superior):
 
