@@ -32,7 +32,7 @@ tests/                                     banco de pruebas (solo para desarroll
 
 ## Instalación como proyecto independiente (recomendada)
 
-Es un proyecto Baradur propio, con la misma base y el mismo ingreso (Active Directory) que la autogestión, y una sesión separada. Se arma con dos carpetas:
+Es un proyecto Baradur propio, con la misma base que la autogestión y una sesión separada. No tiene login propio: se entra desde el menú de Equipe (Java), igual que expedientes. Se arma con dos carpetas:
 
 - `/var/www/conceptos`: el proyecto. Lleva el `vendor`, `config` y `lang` de la autogestión, más el módulo y los archivos de `independiente/www/conceptos`.
 - `/var/www/html/conceptos`: la parte pública. Lleva `index.php`, `.htaccess` (de `independiente/html/conceptos`) y `assets/conceptos`. Apache sirve los assets desde acá: Baradur no los sirve.
@@ -41,7 +41,18 @@ Configuración en `/var/www/conceptos/.env` (es el de la autogestión con estos 
 
 - `APP_URL=https://SU-SERVIDOR/conceptos`
 - `DEBUG_INFO=false`: con `true`, Baradur vuelca en la consola del navegador las consultas SQL de cada página.
-- `CONCEPTOS_EDITORES=usuario1,usuario2`: quién puede **modificar**. `*` = cualquier usuario con sesión; vacío = nadie (todos ven en modo consulta). Hace falta porque el ingreso por Active Directory deja entrar a cualquier usuario del organismo.
+- `CONCEPTOS_EDITORES=usuario1,usuario2`: usuarios de Equipe que pueden **modificar**. `*` = cualquiera que entre; vacío = nadie (todos ven en modo consulta).
+- `CONCEPTOS_CLAVE_MINUTOS=10`: diferencia aceptada entre la hora de la clave y la del servidor (0 = no controlar).
+
+### Ingreso desde Equipe
+
+El punto de menú abre `https://SU-SERVIDOR/conceptos/index?key=CLAVE&tema=light`. `CLAVE` es la que Equipe ya manda a expedientes: base64 de `USUARIO*0000*USUARIO*0000*HH:MM`. `Cc::validarClave` exige ese formato, el mismo usuario en las dos posiciones y una hora dentro de la ventana. Si la clave sirve, abre la sesión (`$_SESSION['cc_usuario']`, con el nombre de `sv_usrpr03`/`sv_usrpa01`) y redirige al listado. Si no, muestra «Ingrese desde Equipe» con el motivo. `tema=light|dark` se recuerda en el navegador. `Salir` cierra solo la sesión de conceptos.
+
+A diferencia de expedientes, no se acepta `?user=`, ni una cookie, ni se toma un usuario por defecto cuando falta la clave.
+
+**Límite:** la clave no está firmada. Quien conozca el formato puede armar una con cualquier usuario; la ventana de minutos solo evita reusar una vieja. Por eso los permisos de escritura dependen de la lista `CONCEPTOS_EDITORES`. Lo recomendable es que Equipe agregue una firma (HMAC-SHA256 con una clave compartida) y que se valide en `Cc::validarClave`.
+
+El modo se elige en `config/conceptos.php` con `'ingreso' => 'clave'`. Sin ese valor, el módulo usa el `Auth` de Baradur del proyecto que lo contiene.
 
 `storage/` tiene que poder escribirla Apache: Baradur guarda ahí las clases convertidas, la configuración y las vistas compiladas.
 
@@ -95,7 +106,7 @@ Probado en PHP 8.3 con MariaDB 10.11, sobre la copia de prueba de `milegajo`, co
 - alta, renombre y baja de un operador; intento de borrar uno en uso (se rechaza);
 - revisión automática de sintaxis no compatible con PHP 5.1.6.
 
-Además, el proyecto independiente se probó con **el Baradur real de la autogestión** (mismo `vendor`), en PHP 8.3 contra la misma base, con un servidor que imita el `.htaccess` de Apache: ingreso con el usuario de pruebas, todas las pantallas, la lupa y la mano, los campos dependientes, guardar sin cambios, copiar, fórmula con errores y corregida, alta y baja de operador, borrar, salir, el modo consulta (con `CONCEPTOS_EDITORES` vacío se rechaza un guardado forzado) y sin errores de JavaScript. Para que ese Baradur corra en PHP 8 hubo que tocar dos líneas de su `vendor` solo en la copia de prueba (en PHP 5.1.6 no hace falta): una constante entre comillas en `Core.php` y la línea de estado HTTP en `CoreLoader.php`.
+Además, el proyecto independiente se probó con **el Baradur real de la autogestión** (mismo `vendor`), en PHP 8.3 contra la misma base, con un servidor que imita el `.htaccess` de Apache: ingreso con clave de Equipe (válida, vencida, mal formada, sin clave, usuario sin permiso de edición) y tema, todas las pantallas, la lupa y la mano, los campos dependientes, guardar sin cambios, copiar, fórmula con errores y corregida, alta y baja de operador, borrar, salir, el modo consulta (con `CONCEPTOS_EDITORES` vacío se rechaza un guardado forzado) y sin errores de JavaScript. Para que ese Baradur corra en PHP 8 hubo que tocar dos líneas de su `vendor` solo en la copia de prueba (en PHP 5.1.6 no hace falta): una constante entre comillas en `Core.php` y la línea de estado HTTP en `CoreLoader.php`.
 
 No se pudo probar en PHP 5.1.6 ni en MySQL 5.7. Antes de usarlo, recorra las pantallas en su servidor de pruebas.
 

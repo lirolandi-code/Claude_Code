@@ -375,6 +375,26 @@ class ConceptosRepositorio
         return $this->ejecutar('DELETE FROM ' . self::T_OPERADORES . ' WHERE OPEOPE = ?', array($nombre));
     }
 
+    /* ---------------- usuarios del sistema central ---------------- */
+
+    /**
+     * Nombre de la persona a partir del usuario de Equipe: sv_usrpr03 (R03X98 usuario -> R03A01
+     * legajo) y sv_usrpa01 (A01A01 legajo -> A01A02 nombre), como en expedientes.
+     * Si las tablas no existen o no hay datos, devuelve ''.
+     */
+    public function nombreDeUsuario($usuario)
+    {
+        try {
+            $v = $this->valor(
+                'SELECT a.A01A02 FROM sv_usrpr03 r JOIN sv_usrpa01 a ON a.A01A01 = r.R03A01 WHERE r.R03X98 = ?',
+                array((string) $usuario)
+            );
+        } catch (Exception $e) {
+            return '';
+        }
+        return $v === null ? '' : Cc::rt($v);
+    }
+
     /* ---------------- estructuras, campos y tablas ---------------- */
 
     public function estructuras()

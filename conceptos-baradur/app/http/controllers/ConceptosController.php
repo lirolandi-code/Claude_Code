@@ -23,14 +23,57 @@ class ConceptosController extends Controller
         return view('conceptos.' . $vista, array_merge($comun, $datos));
     }
 
+    /** Error de la última clave de Equipe recibida ('' si no hubo o era válida). */
+    protected $errorClave = '';
+
+    /**
+     * true si no hay usuario. Antes procesa la clave de Equipe (?key=), si vino en la URL:
+     * así el menú de Equipe puede abrir cualquier pantalla del módulo.
+     */
     protected function sinSesion()
     {
+        $this->errorClave = Cc::tomarClave();
         return !Cc::hayUsuario();
     }
 
+    /** Sin usuario: con la clave de Equipe, página de acceso; dentro de otro proyecto, su login. */
     protected function alIngreso()
     {
+        if (Cc::modoClave()) {
+            return $this->sinAcceso($this->errorClave);
+        }
         return redirect(Cc::urlIngreso());
+    }
+
+    protected function sinAcceso($error, $cerrada = false)
+    {
+        return view('conceptos.sin-acceso', array(
+            'error' => $error,
+            'cerrada' => $cerrada,
+            'tema' => Cc::tema(),
+        ));
+    }
+
+    /**
+     * Punto de entrada del menú de Equipe: /index?key=...&tema=light. Valida la clave y lleva
+     * al listado con una URL limpia (sin la clave a la vista ni en el historial).
+     */
+    public function ingreso()
+    {
+        if ($this->sinSesion()) {
+            return $this->alIngreso();
+        }
+        return redirect(Cc::url());
+    }
+
+    /** Cierra la sesión del módulo. */
+    public function salir()
+    {
+        Cc::cerrarSesion();
+        if (Cc::modoClave()) {
+            return $this->sinAcceso('', true);
+        }
+        return redirect(Cc::urlSalida());
     }
 
     /** Respuesta para quien no tiene permiso de modificar. */

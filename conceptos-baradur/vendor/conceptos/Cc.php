@@ -128,11 +128,138 @@ class Cc
         return is_scalar($v) ? trim((string) $v) : '';
     }
 
+    /* ------------------------------------------------------------------
+     * Ingreso desde el sistema central Equipe (parámetro key)
+     *
+     * El menú de Equipe (Java) abre la URL con ?key=BASE64, donde BASE64 codifica
+     *     USUARIO*0000*USUARIO*0000*HH:MM
+     * (usuario, dos campos fijos y la hora de la llamada). La clave no está firmada: cualquiera
+     * que conozca el formato puede armarla. Por eso se valida todo lo que el formato permite
+     * (estructura, usuario repetido, hora dentro de una ventana de minutos) y el permiso para
+     * modificar sigue dependiendo de la lista de editores.
+     * ------------------------------------------------------------------ */
+
+    /** true si este proyecto ingresa con la clave de Equipe (config/conceptos.php 'ingreso' => 'clave'). */
+    public static function modoClave()
+    {
+        return config('conceptos.ingreso') === 'clave';
+    }
+
+    /** Minutos de tolerancia entre la hora de la clave y la del servidor (0 = no se controla). */
+    public static function minutosClave()
+    {
+        $m = config('conceptos.clave_minutos');
+        return ($m === null || $m === '') ? 10 : max(0, (int) $m);
+    }
+
+    /**
+     * Valida una clave de Equipe. Devuelve array('usuario' => ..., 'error' => '').
+     * $ahora (minutos desde medianoche) se puede pasar para las pruebas.
+     */
+    public static function validarClave($clave, $ahora = null)
+    {
+        $res = array('usuario' => '', 'error' => '');
+        // Si la URL no viene codificada, el + del Base64 llega como espacio.
+        $clave = str_replace(' ', '+', trim((string) $clave));
+        if ($clave === '' || strlen($clave) > 200 || !preg_match('/^[A-Za-z0-9+\/]+={0,2}$/', $clave)) {
+            $res['error'] = 'La clave de ingreso no tiene un formato válido.';
+            return $res;
+        }
+        $texto = base64_decode($clave);
+        $partes = explode('*', (string) $texto);
+        if (count($partes) != 5) {
+            $res['error'] = 'La clave de ingreso no tiene un formato válido.';
+            return $res;
+        }
+        $usuario = self::mayus(trim($partes[0]));
+        if (!preg_match('/^[A-Z0-9_.\-]{1,30}$/', $usuario) || self::mayus(trim($partes[2])) !== $usuario) {
+            $res['error'] = 'La clave de ingreso no tiene un usuario válido.';
+            return $res;
+        }
+        if (!preg_match('/^(\d{1,2}):(\d{2})$/', trim($partes[4]), $m) || (int) $m[1] > 23 || (int) $m[2] > 59) {
+            $res['error'] = 'La clave de ingreso no tiene una hora válida.';
+            return $res;
+        }
+        $tolerancia = self::minutosClave();
+        if ($tolerancia > 0) {
+            if ($ahora === null) {
+                $ahora = ((int) date('G')) * 60 + (int) date('i');
+            }
+            $diferencia = abs($ahora - ((int) $m[1] * 60 + (int) $m[2]));
+            $diferencia = min($diferencia, 1440 - $diferencia); // por si cruza la medianoche
+            if ($diferencia > $tolerancia) {
+                $res['error'] = 'La clave de ingreso venció. Vuelva a entrar desde el menú de Equipe.';
+                return $res;
+            }
+        }
+        $res['usuario'] = $usuario;
+        return $res;
+    }
+
+    /**
+     * Si la URL trae ?key=, la valida y abre (o reemplaza) la sesión. Devuelve '' o el error.
+     * También toma ?tema=light|dark para que la pantalla use el mismo tema que Equipe.
+     */
+    public static function tomarClave()
+    {
+        if (isset($_GET['tema']) && in_array($_GET['tema'], array('light', 'dark'), true)) {
+            $_SESSION['cc_tema'] = $_GET['tema'];
+            $_SESSION['cc_tema_nuevo'] = $_GET['tema'];
+        }
+        if (!self::modoClave() || !isset($_GET['key']) || is_array($_GET['key'])) {
+            return '';
+        }
+        $r = self::validarClave($_GET['key']);
+        if ($r['error'] !== '') {
+            unset($_SESSION['cc_usuario']);
+            return $r['error'];
+        }
+        $anterior = isset($_SESSION['cc_usuario']['usuario']) ? $_SESSION['cc_usuario']['usuario'] : '';
+        if ($anterior !== $r['usuario']) {
+            // Nuevo usuario en esta sesión: id de sesión nuevo (evita fijación de sesión).
+            @session_regenerate_id(true);
+        }
+        $repo = new ConceptosRepositorio();
+        $nombre = $repo->nombreDeUsuario($r['usuario']);
+        $_SESSION['cc_usuario'] = array(
+            'usuario' => $r['usuario'],
+            'nombre' => $nombre !== '' ? $nombre : $r['usuario'],
+            'desde' => date('Y-m-d H:i:s'),
+        );
+        return '';
+    }
+
+    /** Cierra la sesión abierta con la clave de Equipe. */
+    public static function cerrarSesion()
+    {
+        unset($_SESSION['cc_usuario'], $_SESSION['cc_flash']);
+    }
+
+    /** Tema recién recibido de Equipe (una sola vez) o ''. */
+    public static function temaNuevo()
+    {
+        if (!isset($_SESSION['cc_tema_nuevo'])) {
+            return '';
+        }
+        $t = $_SESSION['cc_tema_nuevo'];
+        unset($_SESSION['cc_tema_nuevo']);
+        return $t;
+    }
+
+    /** Tema de Equipe para esta sesión ('light', 'dark' o ''). */
+    public static function tema()
+    {
+        return isset($_SESSION['cc_tema']) ? $_SESSION['cc_tema'] : '';
+    }
+
     /** Identificador del usuario con sesión (su nombre de usuario), en minúsculas. */
     public static function idUsuario()
     {
         if (!self::hayUsuario()) {
             return '';
+        }
+        if (self::modoClave()) {
+            return strtolower($_SESSION['cc_usuario']['usuario']);
         }
         $u = Auth::user();
         foreach (array('Usuarios', 'username', 'usuario', 'name') as $campo) {
@@ -144,9 +271,12 @@ class Cc
         return '';
     }
 
-    /** true si hay un usuario del sistema central con sesión iniciada. */
+    /** true si hay un usuario con sesión: por la clave de Equipe o, dentro de otro proyecto, por Auth. */
     public static function hayUsuario()
     {
+        if (self::modoClave()) {
+            return isset($_SESSION['cc_usuario']['usuario']) && $_SESSION['cc_usuario']['usuario'] !== '';
+        }
         return (bool) Auth::check();
     }
 
@@ -155,6 +285,9 @@ class Cc
     {
         if (!self::hayUsuario()) {
             return '';
+        }
+        if (self::modoClave()) {
+            return $_SESSION['cc_usuario']['nombre'];
         }
         $u = Auth::user();
         foreach (array('nombre', 'name', 'Usuarios', 'username') as $campo) {
@@ -278,9 +411,12 @@ class Cc
         return rtrim((string) config('app.url'), '/') . '/' . self::RUTA_INGRESO;
     }
 
-    /** URL para salir del sistema. */
+    /** URL para salir: la del módulo con la clave de Equipe; la del proyecto dentro de otro. */
     public static function urlSalida()
     {
+        if (self::modoClave()) {
+            return self::url('salir');
+        }
         return rtrim((string) config('app.url'), '/') . '/' . self::RUTA_SALIDA;
     }
 

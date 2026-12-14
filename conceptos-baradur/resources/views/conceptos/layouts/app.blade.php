@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" @if(Cc::tema()) data-theme="{{ Cc::e(Cc::tema()) }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,8 +9,14 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="{{ asset('assets/conceptos/css/newrol.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/conceptos/css/conceptos.css') }}">
+    {{-- El tema que manda Equipe (?tema=) se aplica al entrar; después, el que elija el usuario. --}}
     <script>
-        try { var t = localStorage.getItem('cc_tema'); if (t) { document.documentElement.setAttribute('data-theme', t); } } catch (e) {}
+        try {
+            var nuevo = '{{ Cc::e(Cc::temaNuevo()) }}';
+            if (nuevo) { localStorage.setItem('cc_tema', nuevo); }
+            var t = localStorage.getItem('cc_tema');
+            if (t) { document.documentElement.setAttribute('data-theme', t); }
+        } catch (e) {}
     </script>
 </head>
 <body data-base="{{ Cc::e(Cc::url()) }}">

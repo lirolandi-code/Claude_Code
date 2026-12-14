@@ -4,15 +4,15 @@
 |--------------------------------------------------------------------------
 | Administrador de Conceptos de Cálculo
 |--------------------------------------------------------------------------
-| Ingreso con el mismo usuario y contraseña que la autogestión (Active Directory).
-| El ingreso redirige a 'home', que lleva al listado de conceptos.
+| Se entra desde el menú de Equipe: /conceptos/index?key=...&tema=light
+| (la clave lleva el usuario; ver Cc::validarClave). No hay login propio.
+| Las líneas son las mismas que routes/conceptos.php del módulo.
 */
 
-Auth::routes(array('register' => false, 'reset' => false));
+// Entrada desde el menú de Equipe (?key=...&tema=...) y salida
+Route::get(Cc::ruta('index'), 'ConceptosController@ingreso');
+Route::get(Cc::ruta('salir'), 'ConceptosController@salir');
 
-Route::get('home', 'ConceptosController@inicio');
-
-// Pantallas del administrador (las mismas líneas que routes/conceptos.php).
 // Operadores
 Route::get(Cc::ruta('operadores'), 'ConceptosController@operadores');
 Route::get(Cc::ruta('operadores/ver'), 'ConceptosController@verOperador');

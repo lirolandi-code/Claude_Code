@@ -67,3 +67,7 @@ details.cc-ayuda{margin-top:20px}
   .savebar .grow{flex:1 1 100%;font-size:12px}
   .savebar .btn{flex:1 1 0;justify-content:center;white-space:nowrap}
 }
+
+/* Página "Ingrese desde Equipe" */
+.cc-acceso{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.cc-acceso h2{margin:0}

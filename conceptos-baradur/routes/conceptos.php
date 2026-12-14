@@ -11,6 +11,10 @@
 | Cc::ruta() agrega el prefijo 'conceptos' (o ninguno si config/conceptos.php lo deja vacío).
 */
 
+// Entrada desde el menú de Equipe (?key=...&tema=...) y salida
+Route::get(Cc::ruta('index'), 'ConceptosController@ingreso');
+Route::get(Cc::ruta('salir'), 'ConceptosController@salir');
+
 // Operadores
 Route::get(Cc::ruta('operadores'), 'ConceptosController@operadores');
 Route::get(Cc::ruta('operadores/ver'), 'ConceptosController@verOperador');
