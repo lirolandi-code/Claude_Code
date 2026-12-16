@@ -4,7 +4,7 @@ Carga diaria de `milegajo.nomina_vigente` a partir de `milegajo.qrydatosbi` y ta
 
 | Archivo | Qué hace |
 |---|---|
-| `01_nomina_vigente_carga.sql` | Crea la tabla de equivalencias de vínculo, la bitácora, las funciones de conversión, el procedimiento `sp_carga_nomina_vigente` y el evento diario. Se puede volver a ejecutar sin perder datos. |
+| `01_nomina_vigente_carga.sql` | Crea la tabla de equivalencias de vínculo, la bitácora, las funciones de conversión y el procedimiento `sp_carga_nomina_vigente`. Se puede volver a ejecutar sin perder datos. |
 | `02_validaciones.sql` | Consultas de control: códigos sin mapear, duplicados, distribución de valores, altas y bajas del día. |
 
 ## Puesta en marcha
@@ -13,7 +13,6 @@ Carga diaria de `milegajo.nomina_vigente` a partir de `milegajo.qrydatosbi` y ta
 SOURCE 01_nomina_vigente_carga.sql;
 CALL milegajo.sp_carga_nomina_vigente();     -- primera carga manual
 SELECT * FROM milegajo.nomina_vigente_log ORDER BY id DESC;
-SET GLOBAL event_scheduler = ON;             -- y event_scheduler=ON en my.cnf
 ```
 
 ## Cómo funciona
@@ -23,7 +22,7 @@ SET GLOBAL event_scheduler = ON;             -- y event_scheduler=ON en my.cnf
 3. Controla que haya registros y que no sean menos del 80 % de la carga anterior. Si falla algún control, aborta, registra el error en `nomina_vigente_log` y **deja intacta** la tabla vigente.
 4. Hace un `RENAME TABLE` atómico: `nomina_vigente` pasa a ser `nomina_vigente_anterior` y la nueva ocupa su lugar. El sistema externo nunca ve la tabla vacía.
 
-Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen baja pasada (`sv_usrpa01.A01A41` nula o mayor o igual a hoy). Si un documento aparece con más de un legajo, se queda con el de situación activa y legajo mayor.
+Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con documento y sin baja pasada (`sv_usrpa01.A01A41` nula o mayor o igual a hoy). Si un documento aparece con más de un legajo activo, se queda con el legajo mayor.
 
 ## Mapeo de campos
 
@@ -44,7 +43,7 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 | info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` |
 | nivel_fe | `sv_usrpo10.O10O16` (en números romanos) |
 | estado_fe, desde_fe | último `sv_usrpp06` (`MAX(P06U47)`, `P06D08<>0`); estado = `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06J07`; desde = `P06U47` |
-| adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad |
+| adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad salvo `Ato` y `ATP` |
 | escalafon | `sv_escalafones.escalafon` |
 | proyd | fijo `NO` |
 | descrip_titulo, descrip_nivel, fecha_titulo_mayor | `IDTIMY`, `IDNIMY` (fuera de lista → `X`), `IDTFEC` |
@@ -59,12 +58,15 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 | fecha_minima_nivel, fecha_minima_nivel_grado, fevig | `NULL` (sin origen definido) |
 | jefatura | `''` (sin origen definido) |
 
-## Pendientes a confirmar (marcados `>>> VALIDAR` en el script)
+## Definiciones tomadas
 
-1. **`fevig`, `jefatura`, `fecha_minima_nivel*`**: el Excel no indica origen. En los ejemplos, `fevig` de Ley Marco es `2026-01-01` (inicio de contrato).
-2. **`info_cargo` y `funcion_ejecutiva`** tienen la misma fuente en el Excel, pero en los ejemplos son datos distintos.
-3. **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).
-4. **Columna de legajo de `sv_usrpp06`**: se asumió `P06A01`.
-5. **Licencia**: hoy cuenta cualquier novedad vigente que no sea `Adde`/`Coms`. Puede hacer falta excluir códigos como las salidas `Ato`/`ATP`.
-6. **Filtro de activos**: no se filtra por `IDSICA` porque los ejemplos incluyen licencias y `SIN_DATOS`. Si hiciera falta, la línea está comentada en el `WHERE`.
-7. **Horario del evento**: 06:00. Tiene que correr después de que se actualice `qrydatosbi`.
+- `fevig`, `jefatura`, `fecha_minima_nivel` y `fecha_minima_nivel_grado` quedan en blanco hasta definir su origen.
+- `info_cargo` y `funcion_ejecutiva` llevan el mismo dato (`sv_usrpq20.Q20Z89`).
+- La columna de legajo de `sv_usrpp06` es `P06A01`.
+- `licencia` = novedad vigente hoy en `sip400_bronovp182` que no sea `Adde`, `Coms`, `Ato` ni `ATP` (estas dos son ausencias temporales).
+- Solo se cargan agentes con `IDSICA > 0 AND IDSICA < 7`.
+- La carga es manual (`CALL milegajo.sp_carga_nomina_vigente();`). El evento diario quedó comentado al final del script para cuando se defina el horario.
+
+## Pendiente
+
+- **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).

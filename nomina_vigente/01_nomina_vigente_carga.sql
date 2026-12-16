@@ -13,7 +13,7 @@
 --    2. nomina_vigente_log     -> bitácora de cada corrida
 --    3. fn_nv_fecha / fn_nv_entero / fn_nv_hora  -> helpers de conversión
 --    4. sp_carga_nomina_vigente -> procedimiento que regenera la tabla
---    5. ev_carga_nomina_vigente -> evento diario que llama al procedimiento
+--    5. (comentado) evento para automatizar la carga; por ahora es manual
 --
 --  Estrategia de carga: se arma la tabla completa en nomina_vigente_nueva y
 --  recién al final se hace un RENAME atómico. El sistema externo nunca ve la
@@ -234,7 +234,6 @@ BEGIN
   -- Estado y fecha desde de la FE: último registro (MAX(P06U47)) de
   -- sv_usrpp06 con P06D08 <> 0. Estado = P06J07 descripto con
   -- nr_infinite_tabpdat2 WHERE TABCOD='ASU' AND TABITE=P06J07.
-  -- >>> VALIDAR: se asume que la columna de legajo de sv_usrpp06 es P06A01.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
   CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
     SELECT P06A01 AS legajo, MAX(P06U47) AS desde
@@ -271,28 +270,28 @@ BEGIN
 
   -- Novedades vigentes hoy: adscripción, comisión y licencia
   -- (sip400_bronovp182, legajo = P18LEG)
-  -- >>> VALIDAR: "licencia" = cualquier otra novedad vigente hoy que no sea
-  --     adscripción ni comisión. Si hay que limitarlo a ciertos P18CNO
-  --     (excluir salidas 'Ato'/'ATP', por ejemplo) agregarlos al NOT IN.
+  -- "licencia" = cualquier otra novedad vigente hoy, salvo adscripción,
+  -- comisión y las ausencias temporales Ato / ATP.  Para excluir otros
+  -- códigos, agregarlos a la lista NOT IN.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_nov;
   CREATE TEMPORARY TABLE tmp_nv_nov (KEY (legajo)) ENGINE=MyISAM AS
     SELECT P18LEG AS legajo,
-           MAX(TRIM(P18CNO) = 'Adde')                  AS adscripcion,
-           MAX(TRIM(P18CNO) = 'Coms')                  AS comision,
-           MAX(TRIM(P18CNO) NOT IN ('Adde', 'Coms'))   AS licencia
+           MAX(UPPER(TRIM(P18CNO)) = 'ADDE')           AS adscripcion,
+           MAX(UPPER(TRIM(P18CNO)) = 'COMS')           AS comision,
+           MAX(UPPER(TRIM(P18CNO)) NOT IN ('ADDE', 'COMS', 'ATO', 'ATP')) AS licencia
       FROM sip400_bronovp182
      WHERE DATE(P18FDE) <= CURDATE()
        AND DATE(P18FHA) >= CURDATE()
      GROUP BY P18LEG;
 
-  SELECT COUNT(*) INTO v_origen FROM qrydatosbi;
+  SELECT COUNT(*) INTO v_origen FROM qrydatosbi WHERE IDSICA > 0 AND IDSICA < 7;
 
   -- ===== Armado de la tabla nueva ============================================
   DROP TABLE IF EXISTS nomina_vigente_nueva;
   CREATE TABLE nomina_vigente_nueva LIKE nomina_vigente;
 
-  -- INSERT IGNORE: la PK es numdoc; si una persona tiene más de un legajo se
-  -- queda con el primero según el ORDER BY (situación activa y legajo mayor).
+  -- INSERT IGNORE: la PK es numdoc; si una persona tiene más de un legajo
+  -- activo se queda con el legajo mayor (ORDER BY).
   INSERT IGNORE INTO nomina_vigente_nueva (
     codigo_dep_presu, descrip_dep_presu,
     codigo_dep_fisica, descrip_dep_fisica,
@@ -346,7 +345,7 @@ BEGIN
     IF(UPPER(LEFT(TRIM(q.IDSEXO), 1)) IN ('F', 'M'),
        UPPER(LEFT(TRIM(q.IDSEXO), 1)), '')                     AS sexo,
 
-    NULL                                                       AS fevig,      -- >>> VALIDAR: sin origen definido en el Excel
+    NULL                                                       AS fevig,      -- en blanco hasta definir origen
     fn_nv_fecha(pa.A01A41)                                     AS febaja,
     IFNULL(TRIM(q.IDNIVE), '')                                 AS nivel,
     fn_nv_entero(q.IDGRAD)                                     AS grado,
@@ -363,8 +362,7 @@ BEGIN
     fn_nv_entero(q.IDPROG)                                     AS programa,
     fn_nv_entero(q.IDACTI)                                     AS actividad,
 
-    -- >>> VALIDAR: el Excel indica la misma fuente (sv_usrpq20.Q20Z89) para
-    --     info_cargo y funcion_ejecutiva; en los ejemplos son datos distintos.
+    -- info_cargo y funcion_ejecutiva llevan el mismo dato (sv_usrpq20.Q20Z89)
     IFNULL(cg.descripcion, '')                                 AS info_cargo,
     IFNULL(cg.descripcion, '')                                 AS funcion_ejecutiva,
     -- Nivel FE en romanos (si viene 1..6 se convierte, si ya viene I..VI queda)
@@ -375,7 +373,7 @@ BEGIN
     END, '')                                                   AS nivel_fe,
     IFNULL(fe.estado_fe, '')                                   AS estado_fe,
     fe.desde_fe                                                AS desde_fe,
-    ''                                                         AS jefatura,   -- >>> VALIDAR: sin origen definido
+    ''                                                         AS jefatura,   -- en blanco hasta definir origen
 
     IF(IFNULL(nv.adscripcion, 0) = 1, 'SI', 'NO')              AS adscripcion,
     IF(IFNULL(nv.comision, 0)    = 1, 'SI', 'NO')              AS comision,
@@ -414,8 +412,8 @@ BEGIN
     fn_nv_entero(q.IDMMME)                                     AS antiguedad_meses_mecon,
     fn_nv_entero(q.IDAPOR)                                     AS anos_de_aporte,
     fn_nv_fecha(q.IDFING)                                      AS fecha_de_ingreso,
-    NULL                                                       AS fecha_minima_nivel,
-    NULL                                                       AS fecha_minima_nivel_grado,
+    NULL                                                       AS fecha_minima_nivel,       -- en blanco hasta definir origen
+    NULL                                                       AS fecha_minima_nivel_grado, -- en blanco hasta definir origen
 
     -- nr_infinite_tabpdat2 WHERE TABCOD='CAR' AND TABITE=IDSICA
     -- (se ignoran ceros a la izquierda: '01' = 1). Sin descripción -> SIN_DATOS.
@@ -442,17 +440,16 @@ BEGIN
   WHERE fn_nv_entero(q.IDDOCU) > 0                                   -- con documento
     AND (fn_nv_fecha(pa.A01A41) IS NULL                              -- sin baja o
          OR fn_nv_fecha(pa.A01A41) >= CURDATE())                     -- baja futura
-    -- >>> VALIDAR: en tablero/n8n se usa IDSICA BETWEEN 1 AND 6 para "activos".
-    --     Los ejemplos incluyen licencias y SIN_DATOS, por eso no se filtra.
-    -- AND q.IDSICA BETWEEN 1 AND 6
-  ORDER BY (q.IDSICA BETWEEN 1 AND 6) DESC, q.IDLEGA DESC;
+    AND q.IDSICA > 0 AND q.IDSICA < 7                                -- situación de cargo activa
+  ORDER BY q.IDLEGA DESC;
 
   SELECT COUNT(*) INTO v_nuevos   FROM nomina_vigente_nueva;
   SELECT COUNT(*) INTO v_actuales FROM nomina_vigente;
   SELECT COUNT(*) INTO v_sin_map
     FROM qrydatosbi q
     LEFT JOIN nv_map_vinculo mv ON mv.codigo = TRIM(q.IDCVIN)
-   WHERE mv.codigo IS NULL;
+   WHERE mv.codigo IS NULL
+     AND q.IDSICA > 0 AND q.IDSICA < 7;
 
   -- ===== Controles antes de publicar ========================================
   IF v_nuevos = 0 THEN
@@ -490,23 +487,23 @@ DELIMITER ;
 
 
 -- -----------------------------------------------------------------------------
--- 5. Evento diario (06:00). Requiere event_scheduler = ON:
---      SET GLOBAL event_scheduler = ON;      -- y en my.cnf: event_scheduler=ON
---  >>> VALIDAR el horario: tiene que correr DESPUÉS de que se actualiza
---      qrydatosbi y ANTES de que el sistema externo lea la tabla.
+-- 5. Ejecución automática (DESACTIVADA: por ahora la carga es manual)
 -- -----------------------------------------------------------------------------
-DROP EVENT IF EXISTS ev_carga_nomina_vigente;
-
-CREATE EVENT ev_carga_nomina_vigente
-  ON SCHEDULE EVERY 1 DAY
-  STARTS TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '06:00:00')
-  ON COMPLETION PRESERVE
-  ENABLE
-  COMMENT 'Regenera milegajo.nomina_vigente para la interfase'
-  DO CALL sp_carga_nomina_vigente();
+--  Cuando se defina el horario, descomentar. Requiere event_scheduler = ON
+--  (SET GLOBAL event_scheduler = ON; y event_scheduler=ON en my.cnf).
+--  Debe correr después de que se actualice qrydatosbi y antes de que el
+--  sistema externo lea la tabla.
+--
+-- CREATE EVENT ev_carga_nomina_vigente
+--   ON SCHEDULE EVERY 1 DAY
+--   STARTS TIMESTAMP(CURDATE() + INTERVAL 1 DAY, '06:00:00')
+--   ON COMPLETION PRESERVE
+--   ENABLE
+--   COMMENT 'Regenera milegajo.nomina_vigente para la interfase'
+--   DO CALL sp_carga_nomina_vigente();
 
 SET SQL_MODE = @OLD_SQL_MODE;
 
--- Primera carga manual:
+-- Ejecución manual:
 --   CALL milegajo.sp_carga_nomina_vigente();
 --   SELECT * FROM milegajo.nomina_vigente_log ORDER BY id DESC LIMIT 5;
