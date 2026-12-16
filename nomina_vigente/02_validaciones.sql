@@ -46,16 +46,16 @@ SELECT TRIM(q.IDSICA) AS idsica, t.TABNOM, COUNT(*) AS agentes
    AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(q.IDSICA))
  GROUP BY TRIM(q.IDSICA), t.TABNOM;
 
--- 6. Para encontrar el TABCOD del estado de la FE (sv_usrpp06.P06U80):
---    muestra qué TABCOD contienen los códigos que se usan en P06U80.
-SELECT t.TABCOD, COUNT(DISTINCT t.TABITE) AS codigos_que_coinciden
-  FROM (SELECT DISTINCT TRIM(LEADING '0' FROM TRIM(P06U80)) AS cod
-          FROM sv_usrpp06 WHERE P06D08 <> 0) p
-  JOIN nr_infinite_tabpdat2 t
-    ON TRIM(LEADING '0' FROM TRIM(t.TABITE)) = p.cod
- GROUP BY t.TABCOD
- ORDER BY codigos_que_coinciden DESC
- LIMIT 20;
+-- 6. Estado de la FE: códigos de sv_usrpp06.P06J07 y su descripción en
+--    tabpdat2 'ASU'. Una descripción NULL indica un código sin alta en ASU.
+SELECT TRIM(p.P06J07) AS p06j07, t.TABNOM, COUNT(*) AS registros
+  FROM sv_usrpp06 p
+  LEFT JOIN nr_infinite_tabpdat2 t
+    ON t.TABCOD = 'ASU'
+   AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(p.P06J07))
+ WHERE p.P06D08 <> 0
+ GROUP BY TRIM(p.P06J07), t.TABNOM
+ ORDER BY registros DESC;
 
 -- 7. Distribución de los campos con valores de lista, para comparar contra
 --    los valores admitidos del Excel

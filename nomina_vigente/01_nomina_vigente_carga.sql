@@ -160,9 +160,9 @@ BEGIN
   -- TABCOD de nr_infinite_tabpdat2 con la descripción de situación de cargo
   -- (TABITE = qrydatosbi.IDSICA).
   DECLARE c_tabcod_sit_cargo VARCHAR(10) DEFAULT 'CAR';
-  -- >>> VALIDAR: TABCOD de nr_infinite_tabpdat2 que describe sv_usrpp06.P06U80
-  --     (estado de la función ejecutiva). En el Excel quedó sin completar.
-  DECLARE c_tabcod_estado_fe VARCHAR(10) DEFAULT 'COMPLETAR';
+  -- TABCOD de nr_infinite_tabpdat2 con la descripción del estado de la FE
+  -- (TABITE = sv_usrpp06.P06J07).
+  DECLARE c_tabcod_estado_fe VARCHAR(10) DEFAULT 'ASU';
   -- Si la carga nueva trae menos de este % de filas que la vigente, se aborta
   -- y se conserva la tabla anterior (protege ante un qrydatosbi incompleto).
   DECLARE c_min_ratio DECIMAL(4,2) DEFAULT 0.80;
@@ -232,7 +232,8 @@ BEGIN
      GROUP BY TRIM(LEADING '0' FROM TRIM(TABITE));
 
   -- Estado y fecha desde de la FE: último registro (MAX(P06U47)) de
-  -- sv_usrpp06 con P06D08 <> 0, descripto con nr_infinite_tabpdat2.
+  -- sv_usrpp06 con P06D08 <> 0. Estado = P06J07 descripto con
+  -- nr_infinite_tabpdat2 WHERE TABCOD='ASU' AND TABITE=P06J07.
   -- >>> VALIDAR: se asume que la columna de legajo de sv_usrpp06 es P06A01.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
   CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
@@ -245,12 +246,12 @@ BEGIN
   CREATE TEMPORARY TABLE tmp_nv_fe (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo,
            fn_nv_fecha(u.desde)                          AS desde_fe,
-           MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS estado_fe
+           MAX(COALESCE(t.descripcion, TRIM(p.P06J07)))  AS estado_fe
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
         ON p.P06A01 = u.legajo AND p.P06U47 = u.desde AND p.P06D08 <> 0
       LEFT JOIN tmp_nv_tab_fe t
-        ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
+        ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06J07))
      GROUP BY u.legajo, u.desde;
 
   -- Función del contratado vigente hoy (sv_usrps08.S08J07)

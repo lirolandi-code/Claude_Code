@@ -43,7 +43,7 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 | programa, actividad | `IDPROG`, `IDACTI` |
 | info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` |
 | nivel_fe | `sv_usrpo10.O10O16` (en números romanos) |
-| estado_fe, desde_fe | último `sv_usrpp06` (`MAX(P06U47)`, `P06D08<>0`); `P06U80` descripto con `nr_infinite_tabpdat2` |
+| estado_fe, desde_fe | último `sv_usrpp06` (`MAX(P06U47)`, `P06D08<>0`); estado = `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06J07`; desde = `P06U47` |
 | adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad |
 | escalafon | `sv_escalafones.escalafon` |
 | proyd | fijo `NO` |
@@ -61,11 +61,10 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 
 ## Pendientes a confirmar (marcados `>>> VALIDAR` en el script)
 
-1. **`TABCOD` del estado de FE**: en el procedimiento figura `c_tabcod_estado_fe = 'COMPLETAR'`. La consulta 6 de `02_validaciones.sql` ayuda a encontrarlo.
-2. **`fevig`, `jefatura`, `fecha_minima_nivel*`**: el Excel no indica origen. En los ejemplos, `fevig` de Ley Marco es `2026-01-01` (inicio de contrato).
-3. **`info_cargo` y `funcion_ejecutiva`** tienen la misma fuente en el Excel, pero en los ejemplos son datos distintos.
-4. **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).
-5. **Columna de legajo de `sv_usrpp06`**: se asumió `P06A01`.
-6. **Licencia**: hoy cuenta cualquier novedad vigente que no sea `Adde`/`Coms`. Puede hacer falta excluir códigos como las salidas `Ato`/`ATP`.
-7. **Filtro de activos**: no se filtra por `IDSICA` porque los ejemplos incluyen licencias y `SIN_DATOS`. Si hiciera falta, la línea está comentada en el `WHERE`.
-8. **Horario del evento**: 06:00. Tiene que correr después de que se actualice `qrydatosbi`.
+1. **`fevig`, `jefatura`, `fecha_minima_nivel*`**: el Excel no indica origen. En los ejemplos, `fevig` de Ley Marco es `2026-01-01` (inicio de contrato).
+2. **`info_cargo` y `funcion_ejecutiva`** tienen la misma fuente en el Excel, pero en los ejemplos son datos distintos.
+3. **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).
+4. **Columna de legajo de `sv_usrpp06`**: se asumió `P06A01`.
+5. **Licencia**: hoy cuenta cualquier novedad vigente que no sea `Adde`/`Coms`. Puede hacer falta excluir códigos como las salidas `Ato`/`ATP`.
+6. **Filtro de activos**: no se filtra por `IDSICA` porque los ejemplos incluyen licencias y `SIN_DATOS`. Si hiciera falta, la línea está comentada en el `WHERE`.
+7. **Horario del evento**: 06:00. Tiene que correr después de que se actualice `qrydatosbi`.
