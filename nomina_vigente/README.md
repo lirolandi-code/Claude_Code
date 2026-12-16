@@ -31,7 +31,7 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 |---|---|
 | codigo/descrip dep_presu, dep_fisica, _dirgen, _subsec, _sec | `IDCDEP/IDDDEP`, `IDCDES/IDDDES`, `IDCDGS/IDDDGS`, `IDCSSS/IDDSSS`, `IDCSES/IDDSES` |
 | legajo | `IDLEGA` |
-| empleabilidad, vinculacion, tipo_designacion, dtpp, pnp | `IDCVIN` traducido con la tabla **`nv_map_vinculo`** |
+| empleabilidad, vinculacion, tipo_designacion, dtpp, pnp | `IDCVIN` traducido con la tabla **`nv_map_vinculo`**. Si el código no está en la tabla: empleabilidad `OTROS` y vinculacion = `IDDVIN` (descripción del vínculo) |
 | tipo_doc | fijo `DNI` |
 | numdoc, cuil | `IDDOCU`, `IDCUIL` (sin guiones) |
 | apellido / nombre | `IDAPNO` separado por la coma |
@@ -51,7 +51,7 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 | estado, tipo_financiamiento, auditoria | fijos `DEFINITIVO`, `INTERNO`, `PRUEBA` |
 | antiguedad, rango_antiguedad | `IDANTI`; `IDRANT` si ya trae el texto esperado, si no se calcula |
 | antiguedad_anos/meses_mecon, anos_de_aporte, fecha_de_ingreso | `IDAAME`, `IDMMME`, `IDAPOR`, `IDFING` |
-| situacion_cargo | `IDSICA` descripto con `nr_infinite_tabpdat2` (`TABCOD='CAR'`) |
+| situacion_cargo | `nr_infinite_tabpdat2.TABNOM` con `TABCOD='CAR' AND TABITE=IDSICA` (sin descripción → `SIN_DATOS`) |
 | funcion_contratado | `sv_usrps08.S08J07` vigente hoy |
 | clave, origen, origen_info | fijos `SV3000`, `SV3000`, `A000000000` |
 | mail_laboral | `IDMAIL` (en mayúsculas) |
@@ -64,7 +64,7 @@ Filas que se cargan: todas las de `qrydatosbi` que tienen documento y no tienen 
 1. **`TABCOD` del estado de FE**: en el procedimiento figura `c_tabcod_estado_fe = 'COMPLETAR'`. La consulta 6 de `02_validaciones.sql` ayuda a encontrarlo.
 2. **`fevig`, `jefatura`, `fecha_minima_nivel*`**: el Excel no indica origen. En los ejemplos, `fevig` de Ley Marco es `2026-01-01` (inicio de contrato).
 3. **`info_cargo` y `funcion_ejecutiva`** tienen la misma fuente en el Excel, pero en los ejemplos son datos distintos.
-4. **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).
+4. **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta. Hay valores de `tipo_designacion` que no salen solo de `IDCVIN` (*por concurso*, *de otro organismo / SAF*, *asignación de funciones transitorias*).
 5. **Columna de legajo de `sv_usrpp06`**: se asumió `P06A01`.
 6. **Licencia**: hoy cuenta cualquier novedad vigente que no sea `Adde`/`Coms`. Puede hacer falta excluir códigos como las salidas `Ato`/`ATP`.
 7. **Filtro de activos**: no se filtra por `IDSICA` porque los ejemplos incluyen licencias y `SIN_DATOS`. Si hiciera falta, la línea está comentada en el `WHERE`.

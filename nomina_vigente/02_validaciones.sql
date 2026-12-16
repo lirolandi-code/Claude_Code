@@ -8,16 +8,24 @@ USE milegajo;
 SELECT * FROM nomina_vigente_log ORDER BY id DESC LIMIT 10;
 
 -- 2. Códigos de vínculo de qrydatosbi SIN equivalencia en nv_map_vinculo.
---    Cada código que aparezca acá hay que darlo de alta en nv_map_vinculo.
-SELECT TRIM(q.IDCVIN) AS idcvin, COUNT(*) AS agentes
+--    Mientras no se den de alta se cargan con empleabilidad OTROS y
+--    vinculacion = IDDVIN.
+SELECT TRIM(q.IDCVIN) AS idcvin, MAX(TRIM(q.IDDVIN)) AS iddvin, COUNT(*) AS agentes
   FROM qrydatosbi q
   LEFT JOIN nv_map_vinculo m ON m.codigo = TRIM(q.IDCVIN)
  WHERE m.codigo IS NULL
  GROUP BY TRIM(q.IDCVIN)
  ORDER BY agentes DESC;
 
+-- 2b. Plantilla para darlos de alta (completar empleabilidad / vinculacion /
+--     tipo_designacion con los valores del Excel antes de ejecutarla):
+-- INSERT INTO nv_map_vinculo (codigo, descripcion_sv, empleabilidad, vinculacion, tipo_designacion, dtpp, pnp)
+-- SELECT DISTINCT TRIM(q.IDCVIN), TRIM(q.IDDVIN), 'OTROS', TRIM(q.IDDVIN), '', 'NO', 'NO'
+--   FROM qrydatosbi q LEFT JOIN nv_map_vinculo m ON m.codigo = TRIM(q.IDCVIN)
+--  WHERE m.codigo IS NULL;
+
 -- 3. Todos los códigos de vínculo en uso, con su equivalencia actual
-SELECT TRIM(q.IDCVIN) AS idcvin, COUNT(*) AS agentes,
+SELECT TRIM(q.IDCVIN) AS idcvin, MAX(TRIM(q.IDDVIN)) AS iddvin, COUNT(*) AS agentes,
        m.empleabilidad, m.vinculacion, m.tipo_designacion, m.dtpp, m.pnp
   FROM qrydatosbi q
   LEFT JOIN nv_map_vinculo m ON m.codigo = TRIM(q.IDCVIN)

@@ -44,7 +44,7 @@ SET SQL_MODE = 'NO_ENGINE_SUBSTITUTION';
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS nv_map_vinculo (
   codigo            varchar(10)  NOT NULL,          -- valor de qrydatosbi.IDCVIN
-  descripcion_sv    varchar(100) DEFAULT NULL,      -- solo informativo
+  descripcion_sv    varchar(250) DEFAULT NULL,      -- qrydatosbi.IDDVIN (informativo)
   empleabilidad     varchar(250) NOT NULL,
   vinculacion       varchar(250) NOT NULL,
   tipo_designacion  varchar(250) NOT NULL DEFAULT '',
@@ -157,8 +157,8 @@ DELIMITER $$
 CREATE PROCEDURE sp_carga_nomina_vigente()
 BEGIN
   -- ===== Parámetros ==========================================================
-  -- Código de nr_infinite_tabpdat2 con la descripción de situación de cargo
-  -- (IDSICA). Tomado de tablero-v2 (DatosService: TABCOD='CAR').
+  -- TABCOD de nr_infinite_tabpdat2 con la descripción de situación de cargo
+  -- (TABITE = qrydatosbi.IDSICA).
   DECLARE c_tabcod_sit_cargo VARCHAR(10) DEFAULT 'CAR';
   -- >>> VALIDAR: TABCOD de nr_infinite_tabpdat2 que describe sv_usrpp06.P06U80
   --     (estado de la función ejecutiva). En el Excel quedó sin completar.
@@ -214,6 +214,23 @@ BEGIN
       FROM sv_usrpo10
      GROUP BY O10A01;
 
+  -- Descripciones de nr_infinite_tabpdat2 que se usan (situación de cargo y
+  -- estado de FE), con el código normalizado e indexado: evita recorrer las
+  -- ~68.000 filas de tabpdat2 por cada agente.
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_tab_car;
+  CREATE TEMPORARY TABLE tmp_nv_tab_car (KEY (cod)) ENGINE=MyISAM AS
+    SELECT TRIM(LEADING '0' FROM TRIM(TABITE)) AS cod, MAX(TRIM(TABNOM)) AS descripcion
+      FROM nr_infinite_tabpdat2
+     WHERE TABCOD = c_tabcod_sit_cargo
+     GROUP BY TRIM(LEADING '0' FROM TRIM(TABITE));
+
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_tab_fe;
+  CREATE TEMPORARY TABLE tmp_nv_tab_fe (KEY (cod)) ENGINE=MyISAM AS
+    SELECT TRIM(LEADING '0' FROM TRIM(TABITE)) AS cod, MAX(TRIM(TABNOM)) AS descripcion
+      FROM nr_infinite_tabpdat2
+     WHERE TABCOD = c_tabcod_estado_fe
+     GROUP BY TRIM(LEADING '0' FROM TRIM(TABITE));
+
   -- Estado y fecha desde de la FE: último registro (MAX(P06U47)) de
   -- sv_usrpp06 con P06D08 <> 0, descripto con nr_infinite_tabpdat2.
   -- >>> VALIDAR: se asume que la columna de legajo de sv_usrpp06 es P06A01.
@@ -228,13 +245,12 @@ BEGIN
   CREATE TEMPORARY TABLE tmp_nv_fe (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo,
            fn_nv_fecha(u.desde)                          AS desde_fe,
-           MAX(COALESCE(t.TABNOM, TRIM(p.P06U80)))       AS estado_fe
+           MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS estado_fe
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
         ON p.P06A01 = u.legajo AND p.P06U47 = u.desde AND p.P06D08 <> 0
-      LEFT JOIN nr_infinite_tabpdat2 t
-        ON t.TABCOD = c_tabcod_estado_fe
-       AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(p.P06U80))
+      LEFT JOIN tmp_nv_tab_fe t
+        ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
      GROUP BY u.legajo, u.desde;
 
   -- Función del contratado vigente hoy (sv_usrps08.S08J07)
@@ -314,7 +330,8 @@ BEGIN
       WHEN mv.vinculacion = 'PLANTA PERMANENTE'
            AND fe.estado_fe = 'SIN ESTABILIDAD'
         THEN 'DESIGNACION PERMANENTE CON RESERVA PP'
-      ELSE COALESCE(mv.vinculacion, 'OTROS')
+      -- Código sin equivalencia: se usa la descripción del vínculo (IDDVIN)
+      ELSE LEFT(COALESCE(mv.vinculacion, NULLIF(TRIM(q.IDDVIN), ''), 'OTROS'), 250)
     END                                                        AS vinculacion,
     'DNI'                                                      AS tipo_doc,
     LEFT(CAST(fn_nv_entero(q.IDDOCU) AS CHAR), 8)              AS numdoc,
@@ -399,9 +416,9 @@ BEGIN
     NULL                                                       AS fecha_minima_nivel,
     NULL                                                       AS fecha_minima_nivel_grado,
 
-    -- IDSICA es un código: se describe con tabpdat2 'CAR'. Si ya viene en
-    -- texto se usa tal cual.  >>> VALIDAR textos contra los del sistema destino
-    COALESCE(sc.TABNOM, NULLIF(TRIM(q.IDSICA), ''), 'SIN_DATOS') AS situacion_cargo,
+    -- nr_infinite_tabpdat2 WHERE TABCOD='CAR' AND TABITE=IDSICA
+    -- (se ignoran ceros a la izquierda: '01' = 1). Sin descripción -> SIN_DATOS.
+    COALESCE(sc.descripcion, 'SIN_DATOS')                      AS situacion_cargo,
     IFNULL(fc.funcion, '')                                     AS funcion_contratado,
     'SV3000'                                                   AS clave,
     'SV3000'                                                   AS origen,
@@ -420,9 +437,7 @@ BEGIN
   LEFT JOIN tmp_nv_func           fc ON fc.legajo  = q.IDLEGA
   LEFT JOIN tmp_nv_esc            es ON es.legajo  = q.IDLEGA
   LEFT JOIN tmp_nv_nov            nv ON nv.legajo  = q.IDLEGA
-  LEFT JOIN nr_infinite_tabpdat2  sc ON sc.TABCOD  = c_tabcod_sit_cargo
-                                    AND TRIM(LEADING '0' FROM TRIM(sc.TABITE))
-                                      = TRIM(LEADING '0' FROM TRIM(q.IDSICA))
+  LEFT JOIN tmp_nv_tab_car        sc ON sc.cod     = TRIM(LEADING '0' FROM TRIM(q.IDSICA))
   WHERE fn_nv_entero(q.IDDOCU) > 0                                   -- con documento
     AND (fn_nv_fecha(pa.A01A41) IS NULL                              -- sin baja o
          OR fn_nv_fecha(pa.A01A41) >= CURDATE())                     -- baja futura
@@ -462,12 +477,12 @@ BEGIN
          descartados = v_origen - v_nuevos,
          sin_mapeo_vin = v_sin_map,
          mensaje = IF(v_sin_map > 0,
-                      CONCAT(v_sin_map, ' filas con IDCVIN sin equivalencia en nv_map_vinculo (cargadas como OTROS)'),
+                      CONCAT(v_sin_map, ' filas con IDCVIN sin equivalencia en nv_map_vinculo (empleabilidad OTROS, vinculacion = IDDVIN)'),
                       NULL)
    WHERE id = v_log_id;
 
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_cargo, tmp_nv_nivfe,
-       tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
+       tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
 END$$
 
 DELIMITER ;
