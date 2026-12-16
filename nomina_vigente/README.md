@@ -40,7 +40,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 | compensacion | `sv_usrpr16.R16F61`, con formato `7,5` / `10` / `20` |
 | jurisdiccion, saf | fijos `50`, `357` |
 | programa, actividad | `IDPROG`, `IDACTI` |
-| info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` |
+| info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` del cargo vigente hoy (`Q20D85` ≤ hoy y `Q20D86` vacía o ≥ hoy; si hay varios, el de `Q20D85` más reciente) |
 | nivel_fe | `sv_usrpo10.O10O16` (en números romanos) |
 | estado_fe, desde_fe | último `sv_usrpp06` (`MAX(P06U47)`, `P06D08<>0`); estado = `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06J07`; desde = `P06U47` |
 | adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad salvo `Ato` y `ATP` |
@@ -61,7 +61,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 ## Definiciones tomadas
 
 - `fevig`, `jefatura`, `fecha_minima_nivel` y `fecha_minima_nivel_grado` quedan en blanco hasta definir su origen.
-- `info_cargo` y `funcion_ejecutiva` llevan el mismo dato (`sv_usrpq20.Q20Z89`).
+- `info_cargo` y `funcion_ejecutiva` llevan el mismo dato (`sv_usrpq20.Q20Z89`) del cargo vigente.
 - La columna de legajo de `sv_usrpp06` es `P06A01`.
 - `licencia` = novedad vigente hoy en `sip400_bronovp182` que no sea `Adde`, `Coms`, `Ato` ni `ATP` (estas dos son ausencias temporales).
 - Solo se cargan agentes con `IDSICA > 0 AND IDSICA < 7`.

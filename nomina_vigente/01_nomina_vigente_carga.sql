@@ -198,14 +198,29 @@ BEGIN
       FROM sv_usrpr16
      GROUP BY R16A01;
 
-  -- Info cargo / función ejecutiva (sv_usrpq20.Q20Z89)
-  -- >>> VALIDAR: si la tabla guarda historia, falta el filtro de vigencia.
-  DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo;
-  CREATE TEMPORARY TABLE tmp_nv_cargo (KEY (legajo)) ENGINE=MyISAM AS
-    SELECT Q20A01 AS legajo, MAX(TRIM(Q20Z89)) AS descripcion
+  -- Info cargo / función ejecutiva (sv_usrpq20.Q20Z89): cargo vigente hoy.
+  -- Q20D85 = fecha desde, Q20D86 = fecha hasta (vacía = sin vencimiento).
+  -- Si hay más de un cargo vigente se toma el de fecha desde más reciente.
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo_vig;
+  CREATE TEMPORARY TABLE tmp_nv_cargo_vig (KEY (legajo, desde)) ENGINE=MyISAM AS
+    SELECT Q20A01 AS legajo, fn_nv_fecha(Q20D85) AS desde, TRIM(Q20Z89) AS descripcion
       FROM sv_usrpq20
      WHERE TRIM(IFNULL(Q20Z89, '')) <> ''
-     GROUP BY Q20A01;
+       AND fn_nv_fecha(Q20D85) <= CURDATE()
+       AND (fn_nv_fecha(Q20D86) IS NULL OR fn_nv_fecha(Q20D86) >= CURDATE());
+
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo_ult;
+  CREATE TEMPORARY TABLE tmp_nv_cargo_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
+    SELECT legajo, MAX(desde) AS desde
+      FROM tmp_nv_cargo_vig
+     GROUP BY legajo;
+
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo;
+  CREATE TEMPORARY TABLE tmp_nv_cargo (KEY (legajo)) ENGINE=MyISAM AS
+    SELECT u.legajo, MAX(v.descripcion) AS descripcion
+      FROM tmp_nv_cargo_ult u
+      JOIN tmp_nv_cargo_vig v ON v.legajo = u.legajo AND v.desde = u.desde
+     GROUP BY u.legajo;
 
   -- Nivel de la función ejecutiva (sv_usrpo10.O10O16)
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_nivfe;
@@ -479,7 +494,8 @@ BEGIN
                       NULL)
    WHERE id = v_log_id;
 
-  DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_cargo, tmp_nv_nivfe,
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_cargo_vig, tmp_nv_cargo_ult,
+       tmp_nv_cargo, tmp_nv_nivfe,
        tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
 END$$
 
