@@ -42,7 +42,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 | compensacion | `sv_usrpr16.R16F61`: `U` = `20`, `T` = `10`. Ley Marco sin compensación cargada = `7,5`. Resto vacío |
 | jurisdiccion, saf | fijos `50`, `357` |
 | programa, actividad | `IDPROG`, `IDACTI` |
-| info_cargo, funcion_ejecutiva | descripción en `nr_infinite_tabpdat2` (`TABCOD='CCA' AND TABITE=Q20Z89`) del cargo vigente hoy en `sv_usrpq20` (`Q20D85` ≤ hoy y `Q20D86` vacía o ≥ hoy; si hay varios, el de `Q20D85` más reciente) |
+| info_cargo, funcion_ejecutiva | descripción en `nr_infinite_tabpdat2` (`TABCOD='CCA' AND TABITE=Q20Z89`) del cargo vigente en `sv_usrpq20`: sin fecha hasta (`Q20D86` vacía o en cero); si hay varios, el de `Q20D85` más reciente |
 | nivel_fe | `sv_usrpo10.O10O16` (en números romanos) |
 | estado_fe, desde_fe | último acto de `sv_usrpp06` (`P06D08<>0`, mayor `P06U47`): estado = `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06U80`; desde = `P06U47`. Solo para agentes con función ejecutiva (`nivel_fe` informado) |
 | adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad salvo `Ato` y `ATP` |

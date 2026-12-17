@@ -334,8 +334,8 @@ BEGIN
   -- Info cargo / función ejecutiva: cargo vigente hoy en sv_usrpq20.
   -- Q20Z89 es el código del cargo; la descripción está en
   -- nr_infinite_tabpdat2 WHERE TABCOD='CCA' AND TABITE=Q20Z89.
-  -- Q20D85 = fecha desde, Q20D86 = fecha hasta (vacía = sin vencimiento).
-  -- Si hay más de un cargo vigente se toma el de fecha desde más reciente.
+  -- Cargo vigente = sin fecha hasta (Q20D86 vacía o en cero).
+  -- Si hay más de uno abierto se toma el de fecha desde (Q20D85) más reciente.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_tab_cca;
   CREATE TEMPORARY TABLE tmp_nv_tab_cca (KEY (cod)) ENGINE=MyISAM AS
     SELECT TRIM(LEADING '0' FROM TRIM(TABITE)) AS cod, MAX(TRIM(TABNOM)) AS descripcion
@@ -349,8 +349,7 @@ BEGIN
       FROM sv_usrpq20 c
       JOIN tmp_nv_tab_cca t ON t.cod = TRIM(LEADING '0' FROM TRIM(c.Q20Z89))
      WHERE TRIM(IFNULL(c.Q20Z89, '')) NOT IN ('', '0')
-       AND fn_nv_fecha(c.Q20D85) <= CURDATE()
-       AND (fn_nv_fecha(c.Q20D86) IS NULL OR fn_nv_fecha(c.Q20D86) >= CURDATE());
+       AND TRIM(IFNULL(c.Q20D86, '')) REGEXP '^[0 /:.-]*$';
 
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo_ult;
   CREATE TEMPORARY TABLE tmp_nv_cargo_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
@@ -362,7 +361,7 @@ BEGIN
   CREATE TEMPORARY TABLE tmp_nv_cargo (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo, MAX(v.descripcion) AS descripcion
       FROM tmp_nv_cargo_ult u
-      JOIN tmp_nv_cargo_vig v ON v.legajo = u.legajo AND v.desde = u.desde
+      JOIN tmp_nv_cargo_vig v ON v.legajo = u.legajo AND v.desde <=> u.desde
      GROUP BY u.legajo;
 
   -- Nivel de la función ejecutiva (sv_usrpo10.O10O16)
