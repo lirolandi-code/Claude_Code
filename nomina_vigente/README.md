@@ -65,6 +65,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 - `fevig`, `jefatura`, `fecha_minima_nivel` y `fecha_minima_nivel_grado` quedan en blanco hasta definir su origen.
 - `info_cargo` y `funcion_ejecutiva` llevan el mismo dato (`sv_usrpq20.Q20Z89`) del cargo vigente.
 - La columna de legajo de `sv_usrpp06` es `P06A01`.
+- `tipo_designacion` y `estado_fe` son el mismo dato: `P06U80` del último acto de `sv_usrpp06`, descripto con `TABCOD='ASU'`. `estado_fe` y `desde_fe` se informan solo para agentes con función ejecutiva.
 - `licencia` = novedad vigente hoy en `sip400_bronovp182` que no sea `Adde`, `Coms`, `Ato` ni `ATP` (estas dos son ausencias temporales).
 - Solo se cargan agentes con `IDSICA > 0 AND IDSICA < 7`.
 - La carga es manual (`CALL milegajo.sp_carga_nomina_vigente();`). El evento diario quedó comentado al final del script para cuando se defina el horario.
