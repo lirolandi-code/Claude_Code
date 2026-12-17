@@ -394,7 +394,12 @@ BEGIN
   -- De este acto salen estado_fe, desde_fe (= P06U47) y tipo_designacion.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
   CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
-    SELECT P06A01 AS legajo, MAX(fn_nv_fecha(P06U47)) AS desde
+    -- desde     = fecha más reciente ya convertida a DATE
+    -- desde_raw = valor original más alto (se usa si P06U47 no se puede
+    --             convertir, para no perder el estado de la FE)
+    SELECT P06A01 AS legajo,
+           MAX(fn_nv_fecha(P06U47)) AS desde,
+           MAX(P06U47)              AS desde_raw
       FROM sv_usrpp06
      WHERE P06D08 <> 0
      GROUP BY P06A01;
@@ -406,7 +411,9 @@ BEGIN
            MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS descripcion
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
-        ON p.P06A01 = u.legajo AND fn_nv_fecha(p.P06U47) = u.desde AND p.P06D08 <> 0
+        ON p.P06A01 = u.legajo AND p.P06D08 <> 0
+       AND ((u.desde IS NOT NULL AND fn_nv_fecha(p.P06U47) = u.desde)
+         OR (u.desde IS NULL     AND p.P06U47 = u.desde_raw))
       LEFT JOIN tmp_nv_tab_fe t
         ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
      GROUP BY u.legajo, u.desde;
