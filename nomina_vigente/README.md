@@ -35,11 +35,11 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 | dtpp, pnp | `SI` si tipo_designacion es *DESIGNACION TRANSITORIA EN PLANTA PERMANENTE* / *PLANTA NO PERMANENTE*, o si el vínculo está marcado así en `nv_map_vinculo` |
 | tipo_doc | fijo `DNI` |
 | numdoc, cuil | `IDDOCU`, `IDCUIL` (sin guiones) |
-| apellido / nombre | `IDAPNO` separado por la coma |
+| apellido / nombre | `sv_usrpa01.A01A02` (Apellido y Nombre juntos; si está vacío, `IDAPNO`) separado con `fn_nv_apellido` / `fn_nv_nombre`: 1) por la coma si la hay; 2) por el mail laboral (inicial del nombre + apellido, también con solo el primer apellido); 3) primera palabra más partículas (DE, DEL, LA…). La consulta 10 de validaciones lista los casos dudosos |
 | fecha_nacimiento, edad, sexo | `IDFNAC`, `IDEDAD`, `IDSEXO` |
 | febaja | `sv_usrpa01.A01A41` (join `A01A01 = IDLEGA`) |
 | nivel, grado, agrupamiento, tramo | `IDNIVE`, `IDGRAD`, `IDDAGR`, `IDDTRA` |
-| compensacion | `sv_usrpr16.R16F61`, con formato `7,5` / `10` / `20` |
+| compensacion | `sv_usrpr16.R16F61`: `U` = `20`, `T` = `10`. Ley Marco sin compensación cargada = `7,5`. Resto vacío |
 | jurisdiccion, saf | fijos `50`, `357` |
 | programa, actividad | `IDPROG`, `IDACTI` |
 | info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` del cargo vigente hoy (`Q20D85` ≤ hoy y `Q20D86` vacía o ≥ hoy; si hay varios, el de `Q20D85` más reciente) |

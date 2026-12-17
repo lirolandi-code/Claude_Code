@@ -95,3 +95,15 @@ SELECT 'BAJA', a.numdoc, a.apellido, a.nombre, a.vinculacion
   FROM nomina_vigente_anterior a
   LEFT JOIN nomina_vigente n ON n.numdoc = a.numdoc
  WHERE n.numdoc IS NULL;
+
+-- 10. Apellido / nombre a revisar: nombres de 3 palabras o más cuyo mail no
+--     confirma el corte (mail distinto de inicial del nombre + apellido).
+--     En estos casos el corte se decidió por partículas o por el primer
+--     apellido y puede estar mal (p. ej. apellidos dobles sin mail).
+SELECT n.legajo, n.apellido, n.nombre, n.mail_laboral
+  FROM nomina_vigente n
+ WHERE CHAR_LENGTH(CONCAT(n.apellido, ' ', n.nombre))
+     - CHAR_LENGTH(REPLACE(CONCAT(n.apellido, ' ', n.nombre), ' ', '')) >= 2
+   AND SUBSTRING_INDEX(n.mail_laboral, '@', 1) NOT LIKE
+       CONCAT(LEFT(n.nombre, 1), REPLACE(n.apellido, ' ', ''), '%')
+ ORDER BY n.apellido, n.nombre;

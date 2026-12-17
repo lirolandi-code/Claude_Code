@@ -98,6 +98,9 @@ CREATE TABLE IF NOT EXISTS nomina_vigente_log (
 DROP FUNCTION IF EXISTS fn_nv_fecha;
 DROP FUNCTION IF EXISTS fn_nv_entero;
 DROP FUNCTION IF EXISTS fn_nv_hora;
+DROP FUNCTION IF EXISTS fn_nv_apnom_norm;
+DROP FUNCTION IF EXISTS fn_nv_apellido;
+DROP FUNCTION IF EXISTS fn_nv_nombre;
 
 DELIMITER $$
 
@@ -147,6 +150,101 @@ BEGIN
   RETURN MAKETIME(h, m, 0);
 END$$
 
+
+-- Normaliza "Apellido y Nombre": mayúsculas, sin espacios dobles.
+CREATE FUNCTION fn_nv_apnom_norm(p VARCHAR(250)) RETURNS VARCHAR(250)
+DETERMINISTIC NO SQL
+BEGIN
+  DECLARE v VARCHAR(250);
+  SET v = UPPER(TRIM(IFNULL(p, '')));
+  WHILE LOCATE('  ', v) > 0 DO
+    SET v = REPLACE(v, '  ', ' ');
+  END WHILE;
+  RETURN v;
+END$$
+
+-- Devuelve el APELLIDO de un "Apellido y Nombre" guardado en un solo campo
+-- (sv_usrpa01.A01A02). Criterios, en orden:
+--   1. Si tiene coma: lo que está antes de la coma.
+--   2. Mail laboral: el usuario del mail es la inicial del nombre + el
+--      apellido sin espacios (VCASTRO@ -> CASTRO). Se prueba cortando el
+--      texto en cada espacio hasta encontrar el corte que coincide, lo que
+--      resuelve apellidos compuestos (GARCIA LOPEZ JUAN con mail JGARCIALOPEZ
+--      o JGARCIA).
+--   3. Sin coincidencia: la primera palabra, sumando las partículas
+--      DE / DEL / LA / LOS / DI / VAN ... (DE LA FUENTE JUAN -> DE LA FUENTE).
+--   Siempre deja al menos una palabra para el nombre.
+CREATE FUNCTION fn_nv_apellido(p_apnom VARCHAR(250), p_mail VARCHAR(250)) RETURNS VARCHAR(250)
+DETERMINISTIC NO SQL
+BEGIN
+  DECLARE v    VARCHAR(250);
+  DECLARE usr  VARCHAR(250);
+  DECLARE ap   VARCHAR(250);
+  DECLARE nom  VARCHAR(250);
+  DECLARE w    VARCHAR(100);
+  DECLARE n    INT;
+  DECLARE k    INT;
+
+  SET v = fn_nv_apnom_norm(p_apnom);
+  IF v = '' THEN RETURN ''; END IF;
+  IF LOCATE(',', v) > 0 THEN RETURN TRIM(SUBSTRING_INDEX(v, ',', 1)); END IF;
+
+  SET n = CHAR_LENGTH(v) - CHAR_LENGTH(REPLACE(v, ' ', '')) + 1;
+  IF n = 1 THEN RETURN v; END IF;
+
+  -- 2. Por mail (se ignoran números finales: JPEREZ2@ -> JPEREZ)
+  SET usr = UPPER(TRIM(SUBSTRING_INDEX(IFNULL(p_mail, ''), '@', 1)));
+  WHILE usr <> '' AND RIGHT(usr, 1) REGEXP '[0-9]' DO
+    SET usr = LEFT(usr, CHAR_LENGTH(usr) - 1);
+  END WHILE;
+  SET usr = REPLACE(REPLACE(REPLACE(usr, '.', ''), '_', ''), '-', '');
+  IF usr <> '' THEN
+    SET k = 1;
+    WHILE k < n DO
+      SET ap  = SUBSTRING_INDEX(v, ' ', k);
+      SET nom = TRIM(SUBSTRING(v, CHAR_LENGTH(ap) + 2));
+      IF usr = REPLACE(REPLACE(REPLACE(CONCAT(LEFT(nom, 1), ap), ' ', ''), '''', ''), 'Ñ', 'N') THEN
+        RETURN ap;
+      END IF;
+      SET k = k + 1;
+    END WHILE;
+    -- 2b. Mail armado solo con el primer apellido (JGARCIA@ para
+    --     GARCIA LOPEZ JUAN): se busca el corte donde el nombre empieza con
+    --     la inicial del mail.
+    SET k = 2;
+    WHILE k < n DO
+      SET ap  = SUBSTRING_INDEX(v, ' ', k);
+      SET nom = TRIM(SUBSTRING(v, CHAR_LENGTH(ap) + 2));
+      IF usr = REPLACE(REPLACE(CONCAT(LEFT(nom, 1), SUBSTRING_INDEX(ap, ' ', 1)), '''', ''), 'Ñ', 'N') THEN
+        RETURN ap;
+      END IF;
+      SET k = k + 1;
+    END WHILE;
+  END IF;
+
+  -- 3. Primera palabra + partículas
+  SET k  = 1;
+  SET ap = SUBSTRING_INDEX(v, ' ', 1);
+  SET w  = ap;
+  WHILE k < n - 1 AND w IN ('DE','DEL','LA','LAS','LOS','DI','DA','DAL','DOS','DU',
+                            'VAN','VON','MAC','MC','SAN','SANTA','DELLA','DALLA','LE','LO') DO
+    SET k  = k + 1;
+    SET w  = SUBSTRING_INDEX(SUBSTRING_INDEX(v, ' ', k), ' ', -1);
+    SET ap = CONCAT(ap, ' ', w);
+  END WHILE;
+  RETURN ap;
+END$$
+
+-- Devuelve el NOMBRE: lo que queda después del apellido.
+CREATE FUNCTION fn_nv_nombre(p_apnom VARCHAR(250), p_mail VARCHAR(250)) RETURNS VARCHAR(250)
+DETERMINISTIC NO SQL
+BEGIN
+  DECLARE v VARCHAR(250);
+  SET v = fn_nv_apnom_norm(p_apnom);
+  IF LOCATE(',', v) > 0 THEN RETURN TRIM(SUBSTRING(v, LOCATE(',', v) + 1)); END IF;
+  RETURN TRIM(SUBSTRING(v, CHAR_LENGTH(fn_nv_apellido(p_apnom, p_mail)) + 1));
+END$$
+
 DELIMITER ;
 
 
@@ -194,10 +292,10 @@ BEGIN
   -- Se pre-agregan para que el SELECT principal sea un LEFT JOIN 1 a 1 y no
   -- multiplique filas si alguna tabla tiene más de un registro por legajo.
 
-  -- Compensación (sv_usrpr16.R16F61)
+  -- Compensación (sv_usrpr16.R16F61): código de nivel (U = 20, T = 10)
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp;
   CREATE TEMPORARY TABLE tmp_nv_comp (KEY (legajo)) ENGINE=MyISAM AS
-    SELECT R16A01 AS legajo, MAX(R16F61) AS compensacion
+    SELECT R16A01 AS legajo, MAX(UPPER(TRIM(R16F61))) AS codigo
       FROM sv_usrpr16
      GROUP BY R16A01;
 
@@ -358,9 +456,10 @@ BEGIN
     LEFT(CAST(fn_nv_entero(q.IDDOCU) AS CHAR), 8)              AS numdoc,
     LEFT(REPLACE(REPLACE(REPLACE(TRIM(q.IDCUIL), '-', ''), '/', ''), ' ', ''), 11) AS cuil,
 
-    -- IDAPNO viene como "APELLIDO, NOMBRE". Sin coma va todo a apellido.
-    TRIM(IF(LOCATE(',', q.IDAPNO) > 0, SUBSTRING_INDEX(q.IDAPNO, ',', 1), q.IDAPNO)) AS apellido,
-    TRIM(IF(LOCATE(',', q.IDAPNO) > 0, SUBSTRING(q.IDAPNO, LOCATE(',', q.IDAPNO) + 1), '')) AS nombre,
+    -- sv_usrpa01.A01A02 guarda "Apellido y Nombre" junto; se separa con el
+    -- mail laboral como guía (ver fn_nv_apellido). Sin A01A02 se usa IDAPNO.
+    fn_nv_apellido(COALESCE(NULLIF(TRIM(pa.A01A02), ''), q.IDAPNO), q.IDMAIL) AS apellido,
+    fn_nv_nombre  (COALESCE(NULLIF(TRIM(pa.A01A02), ''), q.IDAPNO), q.IDMAIL) AS nombre,
     fn_nv_fecha(q.IDFNAC)                                      AS fecha_nacimiento,
     fn_nv_entero(q.IDEDAD)                                     AS edad,
     IF(UPPER(LEFT(TRIM(q.IDSEXO), 1)) IN ('F', 'M'),
@@ -372,10 +471,12 @@ BEGIN
     fn_nv_entero(q.IDGRAD)                                     AS grado,
     IFNULL(TRIM(q.IDDAGR), '')                                 AS agrupamiento,
     IFNULL(TRIM(q.IDDTRA), '')                                 AS tramo,
-    -- 7.50 -> '7,5' ; 20.00 -> '20' ; 0/NULL -> ''  (formato de los ejemplos)
-    IF(IFNULL(cp.compensacion, 0) = 0, '',
-       REPLACE(TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM
-               CAST(cp.compensacion AS DECIMAL(10,2)))), '.', ','))  AS compensacion,
+    -- R16F61: U = 20, T = 10. Ley Marco sin compensación cargada cobra 7,5.
+    CASE cp.codigo
+      WHEN 'U' THEN '20'
+      WHEN 'T' THEN '10'
+      ELSE IF(mv.empleabilidad = 'LEY MARCO', '7,5', '')
+    END                                                        AS compensacion,
 
     -- Tipo de designación del último acto administrativo (sv_usrpp06.P06U80).
     -- Sin acto, el valor por defecto del vínculo en nv_map_vinculo.
