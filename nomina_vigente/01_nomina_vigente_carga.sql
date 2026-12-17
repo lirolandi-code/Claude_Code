@@ -21,15 +21,21 @@
 --  nomina_vigente_anterior por si hay que volver atrás.
 --
 --  Las líneas marcadas con  >>> VALIDAR  son supuestos que hay que confirmar.
+--
+--  CÓMO EJECUTARLO: todas las sentencias terminan en $$ (no hay comandos
+--  DELIMITER, que phpMyAdmin 2.x no interpreta bien).
+--    * phpMyAdmin, solapa SQL: pegar el script y poner $$ en el campo
+--      "Delimitador" antes de ejecutar.
+--    * Línea de comandos:  mysql --delimiter='$$' -u USUARIO -p milegajo < 01_nomina_vigente_carga.sql
 -- =============================================================================
 
-USE milegajo;
+USE milegajo$$
 
 -- Las rutinas guardan el sql_mode con el que se crean. Se crean sin modo
 -- estricto para que una fecha o número mal cargado en el origen termine en
 -- NULL en lugar de abortar la carga completa.
-SET @OLD_SQL_MODE = @@SQL_MODE;
-SET SQL_MODE = 'NO_ENGINE_SUBSTITUTION';
+SET @OLD_SQL_MODE = @@SQL_MODE$$
+SET SQL_MODE = 'NO_ENGINE_SUBSTITUTION'$$
 
 
 -- -----------------------------------------------------------------------------
@@ -54,7 +60,7 @@ CREATE TABLE IF NOT EXISTS nv_map_vinculo (
   dtpp              char(2)      NOT NULL DEFAULT 'NO',
   pnp               char(2)      NOT NULL DEFAULT 'NO',
   PRIMARY KEY (codigo)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1$$
 
 INSERT IGNORE INTO nv_map_vinculo
   (codigo, descripcion_sv, empleabilidad, vinculacion, tipo_designacion, dtpp, pnp)
@@ -72,7 +78,7 @@ VALUES
   ('EXT','EXTRA ESCALAFONARIO',                 'FUNCIONARIOS FUERA DE NIVEL','EXTRAESCALAFONARIOS','','NO','NO'),
   ('EMB','EMBARCADOS',                          'EMBARCADOS','EMBARCADOS','','NO','NO'),
   ('COM','COMISIONADOS',                        'AGENTES EXTERNOS','AGENTES EXTERNOS','','NO','NO'),
-  ('ADS','ADSCRIPTOS',                          'AGENTES EXTERNOS','AGENTES EXTERNOS','','NO','NO');
+  ('ADS','ADSCRIPTOS',                          'AGENTES EXTERNOS','AGENTES EXTERNOS','','NO','NO')$$
 
 
 -- -----------------------------------------------------------------------------
@@ -89,20 +95,19 @@ CREATE TABLE IF NOT EXISTS nomina_vigente_log (
   sin_mapeo_vin int(11)      DEFAULT NULL,       -- filas con IDCVIN sin equivalencia
   mensaje       varchar(500) DEFAULT NULL,
   PRIMARY KEY (id)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1$$
 
 
 -- -----------------------------------------------------------------------------
 -- 3. Funciones de conversión
 -- -----------------------------------------------------------------------------
-DROP FUNCTION IF EXISTS fn_nv_fecha;
-DROP FUNCTION IF EXISTS fn_nv_entero;
-DROP FUNCTION IF EXISTS fn_nv_hora;
-DROP FUNCTION IF EXISTS fn_nv_apnom_norm;
-DROP FUNCTION IF EXISTS fn_nv_apellido;
-DROP FUNCTION IF EXISTS fn_nv_nombre;
+DROP FUNCTION IF EXISTS fn_nv_fecha$$
+DROP FUNCTION IF EXISTS fn_nv_entero$$
+DROP FUNCTION IF EXISTS fn_nv_hora$$
+DROP FUNCTION IF EXISTS fn_nv_apnom_norm$$
+DROP FUNCTION IF EXISTS fn_nv_apellido$$
+DROP FUNCTION IF EXISTS fn_nv_nombre$$
 
-DELIMITER $$
 
 -- Convierte a DATE los formatos de fecha que aparecen en SV3000 / AS400.
 -- Vacío, cero o fecha inválida -> NULL. Formatos reconocidos:
@@ -277,15 +282,13 @@ BEGIN
   RETURN TRIM(SUBSTRING(v, CHAR_LENGTH(fn_nv_apellido(p_apnom, p_mail)) + 1));
 END$$
 
-DELIMITER ;
 
 
 -- -----------------------------------------------------------------------------
 -- 4. Procedimiento de carga
 -- -----------------------------------------------------------------------------
-DROP PROCEDURE IF EXISTS sp_carga_nomina_vigente;
+DROP PROCEDURE IF EXISTS sp_carga_nomina_vigente$$
 
-DELIMITER $$
 
 CREATE PROCEDURE sp_carga_nomina_vigente()
 BEGIN
@@ -672,7 +675,6 @@ BEGIN
        tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
 END$$
 
-DELIMITER ;
 
 
 -- -----------------------------------------------------------------------------
@@ -691,7 +693,7 @@ DELIMITER ;
 --   COMMENT 'Regenera milegajo.nomina_vigente para la interfase'
 --   DO CALL sp_carga_nomina_vigente();
 
-SET SQL_MODE = @OLD_SQL_MODE;
+SET SQL_MODE = @OLD_SQL_MODE$$
 
 -- Ejecución manual:
 --   CALL milegajo.sp_carga_nomina_vigente();

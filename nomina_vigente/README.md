@@ -9,10 +9,14 @@ Carga diaria de `milegajo.nomina_vigente` a partir de `milegajo.qrydatosbi` y ta
 
 ## Puesta en marcha
 
+1. **Instalar** `01_nomina_vigente_carga.sql` (una vez, o cada vez que cambie). Todas sus sentencias terminan en `$$` y no usa comandos `DELIMITER`:
+   - **phpMyAdmin, solapa SQL**: pegar el script y escribir `$$` en el campo **Delimitador** antes de ejecutar. Con `;` da el error #1303.
+   - **Línea de comandos**: `mysql --delimiter='$$' -u USUARIO -p milegajo < 01_nomina_vigente_carga.sql`
+2. **Cargar** la tabla (cada vez que se quiera actualizar), con el delimitador normal `;`:
+
 ```sql
-SOURCE 01_nomina_vigente_carga.sql;
-CALL milegajo.sp_carga_nomina_vigente();     -- primera carga manual
-SELECT * FROM milegajo.nomina_vigente_log ORDER BY id DESC;
+CALL milegajo.sp_carga_nomina_vigente();
+SELECT * FROM milegajo.nomina_vigente_log ORDER BY id DESC LIMIT 5;
 ```
 
 ## Cómo funciona
