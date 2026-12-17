@@ -110,9 +110,11 @@ DELIMITER $$
 --   'DD/MM/AAAA', 'DD-MM-AAAA', 'DD.MM.AAAA' (día y mes de 1 o 2 dígitos)
 --   'DD/MM/AA' (AA > año actual -> 19AA)
 --   8 dígitos: AAAAMMDD, o DDMMAAAA si no es una AAAAMMDD válida
---   7 dígitos: CAAMMDD del AS400 (1 = siglo 20xx: 1240315 = 2024-03-15),
+--   7 dígitos: CAAMMDD de SV3000, siglo = 18 + C:
+--                1 = 19xx (1650211 = 1965-02-11)
+--                2 = 20xx (2260719 = 2026-07-19)
 --              o DMMAAAA (DDMMAAAA que perdió el cero inicial)
---   6 dígitos: AAMMDD del AS400 con siglo 19 (650211 = 1965-02-11)
+--   6 dígitos: AAMMDD con siglo 19 (650211 = 1965-02-11)
 --   Numéricos con decimales ('19650211.00') se toman sin la parte decimal.
 CREATE FUNCTION fn_nv_fecha(p VARCHAR(30)) RETURNS DATE
 DETERMINISTIC NO SQL
@@ -138,8 +140,8 @@ BEGIN
   ELSEIF v REGEXP '^[0-9]{8}$' THEN
     SET d = STR_TO_DATE(v, '%Y%m%d');
     IF d IS NULL OR YEAR(d) < 1850 THEN SET d = STR_TO_DATE(v, '%d%m%Y'); END IF;
-  ELSEIF v REGEXP '^[01][0-9]{6}$' THEN
-    SET d = STR_TO_DATE(CONCAT(19 + LEFT(v, 1), SUBSTRING(v, 2)), '%Y%m%d');
+  ELSEIF v REGEXP '^[12][0-9]{6}$' THEN
+    SET d = STR_TO_DATE(CONCAT(18 + LEFT(v, 1), SUBSTRING(v, 2)), '%Y%m%d');
     IF d IS NULL THEN SET d = STR_TO_DATE(CONCAT('0', v), '%d%m%Y'); END IF;
   ELSEIF v REGEXP '^[0-9]{7}$' THEN
     SET d = STR_TO_DATE(CONCAT('0', v), '%d%m%Y');

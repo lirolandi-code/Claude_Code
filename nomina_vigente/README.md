@@ -76,4 +76,4 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 
 ## Fechas
 
-Todas las fechas pasan por `fn_nv_fecha`, que reconoce: `AAAA-MM-DD` (y con `/` o `.`), `DD/MM/AAAA`, `DD-MM-AAAA`, `DD/MM/AA`, `AAAAMMDD`, `DDMMAAAA`, el formato AS400 `CYYMMDD` (`650211` = 1965-02-11, `1240315` = 2024-03-15) y números con decimales en cero. Si una fecha no se puede convertir queda en `NULL`; la consulta 11 de `02_validaciones.sql` lista esos casos con el valor original.
+Todas las fechas pasan por `fn_nv_fecha`, que reconoce: `AAAA-MM-DD` (y con `/` o `.`), `DD/MM/AAAA`, `DD-MM-AAAA`, `DD/MM/AA`, `AAAAMMDD`, `DDMMAAAA`, el formato `CYYMMDD` de SV3000, con siglo = 18 + C (`1650211` = 1965-02-11, `2260719` = 2026-07-19) y números con decimales en cero. Si una fecha no se puede convertir queda en `NULL`; la consulta 11 de `02_validaciones.sql` lista esos casos con el valor original.
