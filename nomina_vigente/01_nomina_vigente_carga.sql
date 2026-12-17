@@ -127,6 +127,11 @@ BEGIN
   DECLARE v VARCHAR(30);
   DECLARE d DATE;
   SET v = TRIM(p);
+  -- Camino rápido para el formato habitual de SV3000: CYYMMDD (7 dígitos)
+  IF CHAR_LENGTH(v) = 7 AND LEFT(v, 1) IN ('1', '2') AND v REGEXP '^[0-9]+$' THEN
+    SET d = STR_TO_DATE(CONCAT(18 + LEFT(v, 1), SUBSTRING(v, 2)), '%Y%m%d');
+    IF d IS NOT NULL THEN RETURN d; END IF;
+  END IF;
   IF v IS NULL OR v = '' OR v REGEXP '^[0 /:.-]+$' THEN
     RETURN NULL;
   END IF;
@@ -397,14 +402,13 @@ BEGIN
   -- P06D08 <> 0 y la fecha P06U47 más reciente. Su código P06U80 se describe
   -- con nr_infinite_tabpdat2 WHERE TABCOD='ASU' AND TABITE=P06U80.
   -- De este acto salen estado_fe, desde_fe (= P06U47) y tipo_designacion.
+  -- El último acto se elige por el valor original de P06U47: en el formato
+  -- CYYMMDD de SV3000 (7 dígitos, siglo adelante) el orden del valor es el
+  -- mismo que el de la fecha, y así se usa el índice sin convertir cada
+  -- fila. Solo se convierte a DATE la fecha del acto elegido.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
-  CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
-    -- desde     = fecha más reciente ya convertida a DATE
-    -- desde_raw = valor original más alto (se usa si P06U47 no se puede
-    --             convertir, para no perder el estado de la FE)
-    SELECT P06A01 AS legajo,
-           MAX(fn_nv_fecha(P06U47)) AS desde,
-           MAX(P06U47)              AS desde_raw
+  CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde_raw)) ENGINE=MyISAM AS
+    SELECT P06A01 AS legajo, MAX(P06U47) AS desde_raw
       FROM sv_usrpp06
      WHERE P06D08 <> 0
      GROUP BY P06A01;
@@ -412,16 +416,14 @@ BEGIN
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe;
   CREATE TEMPORARY TABLE tmp_nv_fe (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo,
-           u.desde                                       AS desde_fe,
+           fn_nv_fecha(u.desde_raw)                      AS desde_fe,
            MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS descripcion
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
-        ON p.P06A01 = u.legajo AND p.P06D08 <> 0
-       AND ((u.desde IS NOT NULL AND fn_nv_fecha(p.P06U47) = u.desde)
-         OR (u.desde IS NULL     AND p.P06U47 = u.desde_raw))
+        ON p.P06A01 = u.legajo AND p.P06U47 = u.desde_raw AND p.P06D08 <> 0
       LEFT JOIN tmp_nv_tab_fe t
         ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
-     GROUP BY u.legajo, u.desde;
+     GROUP BY u.legajo, u.desde_raw;
 
   -- Función del contratado vigente hoy (sv_usrps08.S08J07)
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_func;
