@@ -5,13 +5,17 @@ Carga diaria de `milegajo.nomina_vigente` a partir de `milegajo.qrydatosbi` y ta
 | Archivo | Qué hace |
 |---|---|
 | `01_nomina_vigente_carga.sql` | Crea la tabla de equivalencias de vínculo, la bitácora, las funciones de conversión y el procedimiento `sp_carga_nomina_vigente`. Se puede volver a ejecutar sin perder datos. |
-| `01_nomina_vigente_carga_phpmyadmin.sql` | La misma instalación sin comentarios, para phpMyAdmin (más liviana de procesar). Se genera con `generar_version_phpmyadmin.py`; no editarla a mano. |
+| `phpmyadmin/1_tablas.sql`, `phpmyadmin/2_funciones.sql`, `phpmyadmin/3_procedimiento.sql` | La misma instalación partida en tres archivos chicos y sin comentarios, para phpMyAdmin. Se generan con `generar_version_phpmyadmin.py`; no editarlos a mano. |
 | `02_validaciones.sql` | Consultas de control: códigos sin mapear, duplicados, distribución de valores, altas y bajas del día. |
 
 ## Puesta en marcha
 
 1. **Instalar** `01_nomina_vigente_carga.sql` (una vez, o cada vez que cambie). Todas sus sentencias terminan en `$$` y no usa comandos `DELIMITER`:
-   - **phpMyAdmin, solapa SQL**: usar `01_nomina_vigente_carga_phpmyadmin.sql` (sin comentarios: phpMyAdmin 2.x tarda mucho en procesar el script completo). Pegarlo y escribir `$$` en el campo **Delimitador** antes de ejecutar. Con `;` da el error #1303.
+   - **phpMyAdmin, solapa SQL**: ejecutar los tres archivos de la carpeta `phpmyadmin/`, **de a uno y en orden**, pegando cada uno por separado:
+     1. `1_tablas.sql` con el campo **Delimitador** en `;`
+     2. `2_funciones.sql` con **Delimitador** `//`
+     3. `3_procedimiento.sql` con **Delimitador** `//`
+     Con `;` en los pasos 2 y 3 da el error #1303.
    - **Línea de comandos**: `mysql --delimiter='$$' -u USUARIO -p milegajo < 01_nomina_vigente_carga.sql`
 2. **Cargar** la tabla (cada vez que se quiera actualizar), con el delimitador normal `;`:
 
