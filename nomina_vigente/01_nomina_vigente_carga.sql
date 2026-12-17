@@ -104,23 +104,53 @@ DROP FUNCTION IF EXISTS fn_nv_nombre;
 
 DELIMITER $$
 
--- Convierte a DATE cualquier formato habitual del origen:
--- DATE/DATETIME, 'YYYY-MM-DD', 'YYYYMMDD', 'DD/MM/YYYY'. Vacío o ceros -> NULL.
+-- Convierte a DATE los formatos de fecha que aparecen en SV3000 / AS400.
+-- Vacío, cero o fecha inválida -> NULL. Formatos reconocidos:
+--   DATE / DATETIME / 'AAAA-MM-DD' / 'AAAA/MM/DD' / 'AAAA.MM.DD'
+--   'DD/MM/AAAA', 'DD-MM-AAAA', 'DD.MM.AAAA' (día y mes de 1 o 2 dígitos)
+--   'DD/MM/AA' (AA > año actual -> 19AA)
+--   8 dígitos: AAAAMMDD, o DDMMAAAA si no es una AAAAMMDD válida
+--   7 dígitos: CAAMMDD del AS400 (1 = siglo 20xx: 1240315 = 2024-03-15),
+--              o DMMAAAA (DDMMAAAA que perdió el cero inicial)
+--   6 dígitos: AAMMDD del AS400 con siglo 19 (650211 = 1965-02-11)
+--   Numéricos con decimales ('19650211.00') se toman sin la parte decimal.
 CREATE FUNCTION fn_nv_fecha(p VARCHAR(30)) RETURNS DATE
 DETERMINISTIC NO SQL
 BEGIN
   DECLARE v VARCHAR(30);
+  DECLARE d DATE;
   SET v = TRIM(p);
-  IF v IS NULL OR v = '' OR v REGEXP '^[0 /:-]+$' THEN
+  IF v IS NULL OR v = '' OR v REGEXP '^[0 /:.-]+$' THEN
     RETURN NULL;
-  ELSEIF v REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN
-    RETURN STR_TO_DATE(LEFT(v, 10), '%Y-%m-%d');
-  ELSEIF v REGEXP '^[0-9]{8}$' THEN
-    RETURN STR_TO_DATE(v, '%Y%m%d');
-  ELSEIF v REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}' THEN
-    RETURN STR_TO_DATE(SUBSTRING_INDEX(v, ' ', 1), '%d/%m/%Y');
   END IF;
-  RETURN NULL;
+  -- número con decimales en cero: 19650211.00 -> 19650211
+  IF v REGEXP '^[0-9]+[.,]0+$' THEN
+    SET v = SUBSTRING_INDEX(REPLACE(v, ',', '.'), '.', 1);
+  END IF;
+
+  IF v REGEXP '^[0-9]{4}[-/.][0-9]{1,2}[-/.][0-9]{1,2}' THEN
+    SET d = STR_TO_DATE(REPLACE(REPLACE(SUBSTRING_INDEX(v, ' ', 1), '/', '-'), '.', '-'), '%Y-%m-%d');
+  ELSEIF v REGEXP '^[0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4}' THEN
+    SET d = STR_TO_DATE(REPLACE(REPLACE(SUBSTRING_INDEX(v, ' ', 1), '-', '/'), '.', '/'), '%d/%m/%Y');
+  ELSEIF v REGEXP '^[0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2}$' THEN
+    SET d = STR_TO_DATE(REPLACE(REPLACE(v, '-', '/'), '.', '/'), '%d/%m/%y');
+    IF d > CURDATE() THEN SET d = d - INTERVAL 100 YEAR; END IF;
+  ELSEIF v REGEXP '^[0-9]{8}$' THEN
+    SET d = STR_TO_DATE(v, '%Y%m%d');
+    IF d IS NULL OR YEAR(d) < 1850 THEN SET d = STR_TO_DATE(v, '%d%m%Y'); END IF;
+  ELSEIF v REGEXP '^[01][0-9]{6}$' THEN
+    SET d = STR_TO_DATE(CONCAT(19 + LEFT(v, 1), SUBSTRING(v, 2)), '%Y%m%d');
+    IF d IS NULL THEN SET d = STR_TO_DATE(CONCAT('0', v), '%d%m%Y'); END IF;
+  ELSEIF v REGEXP '^[0-9]{7}$' THEN
+    SET d = STR_TO_DATE(CONCAT('0', v), '%d%m%Y');
+  ELSEIF v REGEXP '^[0-9]{6}$' THEN
+    SET d = STR_TO_DATE(CONCAT('19', v), '%Y%m%d');
+  END IF;
+
+  IF d IS NULL OR YEAR(d) < 1850 OR YEAR(d) > 2200 THEN
+    RETURN NULL;
+  END IF;
+  RETURN d;
 END$$
 
 -- Número entero >= 0 o NULL si viene vacío / no numérico.
@@ -261,6 +291,8 @@ BEGIN
   -- TABCOD de nr_infinite_tabpdat2 con la descripción de situación de cargo
   -- (TABITE = qrydatosbi.IDSICA).
   DECLARE c_tabcod_sit_cargo VARCHAR(10) DEFAULT 'CAR';
+  -- TABCOD con la descripción del cargo (TABITE = sv_usrpq20.Q20Z89).
+  DECLARE c_tabcod_cargo VARCHAR(10) DEFAULT 'CCA';
   -- TABCOD de nr_infinite_tabpdat2 con la descripción del acto
   -- administrativo (TABITE = sv_usrpp06.P06U80).
   DECLARE c_tabcod_estado_fe VARCHAR(10) DEFAULT 'ASU';
@@ -299,16 +331,26 @@ BEGIN
       FROM sv_usrpr16
      GROUP BY R16A01;
 
-  -- Info cargo / función ejecutiva (sv_usrpq20.Q20Z89): cargo vigente hoy.
+  -- Info cargo / función ejecutiva: cargo vigente hoy en sv_usrpq20.
+  -- Q20Z89 es el código del cargo; la descripción está en
+  -- nr_infinite_tabpdat2 WHERE TABCOD='CCA' AND TABITE=Q20Z89.
   -- Q20D85 = fecha desde, Q20D86 = fecha hasta (vacía = sin vencimiento).
   -- Si hay más de un cargo vigente se toma el de fecha desde más reciente.
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_tab_cca;
+  CREATE TEMPORARY TABLE tmp_nv_tab_cca (KEY (cod)) ENGINE=MyISAM AS
+    SELECT TRIM(LEADING '0' FROM TRIM(TABITE)) AS cod, MAX(TRIM(TABNOM)) AS descripcion
+      FROM nr_infinite_tabpdat2
+     WHERE TABCOD = c_tabcod_cargo
+     GROUP BY TRIM(LEADING '0' FROM TRIM(TABITE));
+
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo_vig;
   CREATE TEMPORARY TABLE tmp_nv_cargo_vig (KEY (legajo, desde)) ENGINE=MyISAM AS
-    SELECT Q20A01 AS legajo, fn_nv_fecha(Q20D85) AS desde, TRIM(Q20Z89) AS descripcion
-      FROM sv_usrpq20
-     WHERE TRIM(IFNULL(Q20Z89, '')) <> ''
-       AND fn_nv_fecha(Q20D85) <= CURDATE()
-       AND (fn_nv_fecha(Q20D86) IS NULL OR fn_nv_fecha(Q20D86) >= CURDATE());
+    SELECT c.Q20A01 AS legajo, fn_nv_fecha(c.Q20D85) AS desde, t.descripcion
+      FROM sv_usrpq20 c
+      JOIN tmp_nv_tab_cca t ON t.cod = TRIM(LEADING '0' FROM TRIM(c.Q20Z89))
+     WHERE TRIM(IFNULL(c.Q20Z89, '')) NOT IN ('', '0')
+       AND fn_nv_fecha(c.Q20D85) <= CURDATE()
+       AND (fn_nv_fecha(c.Q20D86) IS NULL OR fn_nv_fecha(c.Q20D86) >= CURDATE());
 
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_cargo_ult;
   CREATE TEMPORARY TABLE tmp_nv_cargo_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
@@ -353,7 +395,7 @@ BEGIN
   -- De este acto salen estado_fe, desde_fe (= P06U47) y tipo_designacion.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
   CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
-    SELECT P06A01 AS legajo, MAX(P06U47) AS desde
+    SELECT P06A01 AS legajo, MAX(fn_nv_fecha(P06U47)) AS desde
       FROM sv_usrpp06
      WHERE P06D08 <> 0
      GROUP BY P06A01;
@@ -361,11 +403,11 @@ BEGIN
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe;
   CREATE TEMPORARY TABLE tmp_nv_fe (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo,
-           fn_nv_fecha(u.desde)                          AS desde_fe,
+           u.desde                                       AS desde_fe,
            MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS descripcion
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
-        ON p.P06A01 = u.legajo AND p.P06U47 = u.desde AND p.P06D08 <> 0
+        ON p.P06A01 = u.legajo AND fn_nv_fecha(p.P06U47) = u.desde AND p.P06D08 <> 0
       LEFT JOIN tmp_nv_tab_fe t
         ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
      GROUP BY u.legajo, u.desde;
@@ -430,7 +472,9 @@ BEGIN
   )
   SELECT
     -- Dependencias (presupuestaria y física con sus niveles superiores)
-    LEFT(TRIM(q.IDCDEP), 10),  TRIM(q.IDDDEP),
+    -- Sin dependencia presupuestaria se informa la física
+    LEFT(COALESCE(NULLIF(TRIM(q.IDCDEP), ''), TRIM(q.IDCDES)), 10),
+    IF(IFNULL(TRIM(q.IDCDEP), '') = '', TRIM(q.IDDDES), TRIM(q.IDDDEP)),
     LEFT(TRIM(q.IDCDES), 10),  TRIM(q.IDDDES),
     LEFT(TRIM(q.IDCDGS), 10),  TRIM(q.IDDDGS),
     LEFT(TRIM(q.IDCSSS), 10),  TRIM(q.IDDSSS),
@@ -486,7 +530,8 @@ BEGIN
     fn_nv_entero(q.IDPROG)                                     AS programa,
     fn_nv_entero(q.IDACTI)                                     AS actividad,
 
-    -- info_cargo y funcion_ejecutiva llevan el mismo dato (sv_usrpq20.Q20Z89)
+    -- info_cargo y funcion_ejecutiva llevan el mismo dato: descripción (CCA)
+    -- del cargo vigente de sv_usrpq20
     IFNULL(cg.descripcion, '')                                 AS info_cargo,
     IFNULL(cg.descripcion, '')                                 AS funcion_ejecutiva,
     -- Nivel FE en romanos (si viene 1..6 se convierte, si ya viene I..VI queda)
@@ -551,7 +596,8 @@ BEGIN
 
     -- nr_infinite_tabpdat2 WHERE TABCOD='CAR' AND TABITE=IDSICA
     -- (se ignoran ceros a la izquierda: '01' = 1). Sin descripción -> SIN_DATOS.
-    COALESCE(sc.descripcion, 'SIN_DATOS')                      AS situacion_cargo,
+    -- El sistema destino llama ACTIVO a lo que en SV3000 es NORMAL.
+    COALESCE(REPLACE(sc.descripcion, 'NORMAL', 'ACTIVO'), 'SIN_DATOS') AS situacion_cargo,
     IFNULL(fc.funcion, '')                                     AS funcion_contratado,
     'SV3000'                                                   AS clave,
     'SV3000'                                                   AS origen,
@@ -613,7 +659,7 @@ BEGIN
                       NULL)
    WHERE id = v_log_id;
 
-  DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_cargo_vig, tmp_nv_cargo_ult,
+  DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_tab_cca, tmp_nv_cargo_vig, tmp_nv_cargo_ult,
        tmp_nv_cargo, tmp_nv_nivfe,
        tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
 END$$

@@ -107,3 +107,36 @@ SELECT n.legajo, n.apellido, n.nombre, n.mail_laboral
    AND SUBSTRING_INDEX(n.mail_laboral, '@', 1) NOT LIKE
        CONCAT(LEFT(n.nombre, 1), REPLACE(n.apellido, ' ', ''), '%')
  ORDER BY n.apellido, n.nombre;
+
+-- 11. Fechas con dato en el origen que NO se pudieron convertir.
+--     Si aparece alguna, el formato no está contemplado en fn_nv_fecha:
+--     pasar un par de ejemplos del valor original para agregarlo.
+SELECT 'qrydatosbi.IDFNAC' AS campo, IDFNAC AS valor, COUNT(*) AS casos
+  FROM qrydatosbi WHERE TRIM(IFNULL(IDFNAC, '')) NOT IN ('', '0') AND fn_nv_fecha(IDFNAC) IS NULL GROUP BY IDFNAC
+UNION ALL
+SELECT 'qrydatosbi.IDFING', IDFING, COUNT(*)
+  FROM qrydatosbi WHERE TRIM(IFNULL(IDFING, '')) NOT IN ('', '0') AND fn_nv_fecha(IDFING) IS NULL GROUP BY IDFING
+UNION ALL
+SELECT 'qrydatosbi.IDTFEC', IDTFEC, COUNT(*)
+  FROM qrydatosbi WHERE TRIM(IFNULL(IDTFEC, '')) NOT IN ('', '0') AND fn_nv_fecha(IDTFEC) IS NULL GROUP BY IDTFEC
+UNION ALL
+SELECT 'sv_usrpp06.P06U47', P06U47, COUNT(*)
+  FROM sv_usrpp06 WHERE TRIM(IFNULL(P06U47, '')) NOT IN ('', '0') AND fn_nv_fecha(P06U47) IS NULL GROUP BY P06U47
+UNION ALL
+SELECT 'sv_usrpq20.Q20D85', Q20D85, COUNT(*)
+  FROM sv_usrpq20 WHERE TRIM(IFNULL(Q20D85, '')) NOT IN ('', '0') AND fn_nv_fecha(Q20D85) IS NULL GROUP BY Q20D85
+UNION ALL
+SELECT 'sv_usrpa01.A01A41', A01A41, COUNT(*)
+  FROM sv_usrpa01 WHERE TRIM(IFNULL(A01A41, '')) NOT IN ('', '0') AND fn_nv_fecha(A01A41) IS NULL GROUP BY A01A41
+ORDER BY campo, casos DESC;
+
+-- 12. Códigos de cargo (sv_usrpq20.Q20Z89) sin descripción en tabpdat2 'CCA'
+SELECT TRIM(c.Q20Z89) AS q20z89, COUNT(*) AS registros
+  FROM sv_usrpq20 c
+  LEFT JOIN nr_infinite_tabpdat2 t
+    ON t.TABCOD = 'CCA'
+   AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(c.Q20Z89))
+ WHERE TRIM(IFNULL(c.Q20Z89, '')) NOT IN ('', '0')
+   AND t.TABITE IS NULL
+ GROUP BY TRIM(c.Q20Z89)
+ ORDER BY registros DESC;

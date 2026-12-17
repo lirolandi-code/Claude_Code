@@ -28,7 +28,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 
 | Campo destino | Origen |
 |---|---|
-| codigo/descrip dep_presu, dep_fisica, _dirgen, _subsec, _sec | `IDCDEP/IDDDEP`, `IDCDES/IDDDES`, `IDCDGS/IDDDGS`, `IDCSSS/IDDSSS`, `IDCSES/IDDSES` |
+| codigo/descrip dep_presu, dep_fisica, _dirgen, _subsec, _sec | `IDCDEP/IDDDEP` (si `IDCDEP` está vacío, se usa la física `IDCDES/IDDDES`), `IDCDES/IDDDES`, `IDCDGS/IDDDGS`, `IDCSSS/IDDSSS`, `IDCSES/IDDSES` |
 | legajo | `IDLEGA` |
 | empleabilidad, vinculacion | `IDCVIN` traducido con la tabla **`nv_map_vinculo`**. Si el código no está en la tabla: empleabilidad `OTROS` y vinculacion = `IDDVIN` (descripción del vínculo) |
 | tipo_designacion | último acto administrativo de `sv_usrpp06` (`P06D08<>0`, mayor `P06U47`): `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06U80`. Sin acto: el valor por defecto del vínculo en `nv_map_vinculo` |
@@ -42,7 +42,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 | compensacion | `sv_usrpr16.R16F61`: `U` = `20`, `T` = `10`. Ley Marco sin compensación cargada = `7,5`. Resto vacío |
 | jurisdiccion, saf | fijos `50`, `357` |
 | programa, actividad | `IDPROG`, `IDACTI` |
-| info_cargo, funcion_ejecutiva | `sv_usrpq20.Q20Z89` del cargo vigente hoy (`Q20D85` ≤ hoy y `Q20D86` vacía o ≥ hoy; si hay varios, el de `Q20D85` más reciente) |
+| info_cargo, funcion_ejecutiva | descripción en `nr_infinite_tabpdat2` (`TABCOD='CCA' AND TABITE=Q20Z89`) del cargo vigente hoy en `sv_usrpq20` (`Q20D85` ≤ hoy y `Q20D86` vacía o ≥ hoy; si hay varios, el de `Q20D85` más reciente) |
 | nivel_fe | `sv_usrpo10.O10O16` (en números romanos) |
 | estado_fe, desde_fe | último acto de `sv_usrpp06` (`P06D08<>0`, mayor `P06U47`): estado = `nr_infinite_tabpdat2.TABNOM` con `TABCOD='ASU' AND TABITE=P06U80`; desde = `P06U47`. Solo para agentes con función ejecutiva (`nivel_fe` informado) |
 | adscripcion / comision / licencia | `sip400_bronovp182` vigente hoy: `Adde` / `Coms` / cualquier otra novedad salvo `Ato` y `ATP` |
@@ -52,7 +52,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 | estado, tipo_financiamiento, auditoria | fijos `DEFINITIVO`, `INTERNO`, `PRUEBA` |
 | antiguedad, rango_antiguedad | `IDANTI`; `IDRANT` si ya trae el texto esperado, si no se calcula |
 | antiguedad_anos/meses_mecon, anos_de_aporte, fecha_de_ingreso | `IDAAME`, `IDMMME`, `IDAPOR`, `IDFING` |
-| situacion_cargo | `nr_infinite_tabpdat2.TABNOM` con `TABCOD='CAR' AND TABITE=IDSICA` (sin descripción → `SIN_DATOS`) |
+| situacion_cargo | `nr_infinite_tabpdat2.TABNOM` con `TABCOD='CAR' AND TABITE=IDSICA`, reemplazando NORMAL por ACTIVO (sin descripción → `SIN_DATOS`) |
 | funcion_contratado | `sv_usrps08.S08J07` vigente hoy |
 | clave, origen, origen_info | fijos `SV3000`, `SV3000`, `A000000000` |
 | mail_laboral | `IDMAIL` (en mayúsculas) |
@@ -73,3 +73,7 @@ Filas que se cargan: las de `qrydatosbi` con `IDSICA > 0 AND IDSICA < 7`, con do
 ## Pendiente
 
 - **`nv_map_vinculo`**: revisar la equivalencia de cada código `IDCVIN`. La consulta 2 de `02_validaciones.sql` lista los códigos sin equivalencia con su `IDDVIN`, y la 2b es una plantilla para darlos de alta.
+
+## Fechas
+
+Todas las fechas pasan por `fn_nv_fecha`, que reconoce: `AAAA-MM-DD` (y con `/` o `.`), `DD/MM/AAAA`, `DD-MM-AAAA`, `DD/MM/AA`, `AAAAMMDD`, `DDMMAAAA`, el formato AS400 `CYYMMDD` (`650211` = 1965-02-11, `1240315` = 2024-03-15) y números con decimales en cero. Si una fecha no se puede convertir queda en `NULL`; la consulta 11 de `02_validaciones.sql` lista esos casos con el valor original.
