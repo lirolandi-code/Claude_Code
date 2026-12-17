@@ -163,8 +163,8 @@ BEGIN
   -- TABCOD de nr_infinite_tabpdat2 con la descripción de situación de cargo
   -- (TABITE = qrydatosbi.IDSICA).
   DECLARE c_tabcod_sit_cargo VARCHAR(10) DEFAULT 'CAR';
-  -- TABCOD de nr_infinite_tabpdat2 con la descripción del estado de la FE
-  -- (TABITE = sv_usrpp06.P06J07).
+  -- TABCOD de nr_infinite_tabpdat2 con la descripción del acto
+  -- administrativo (TABITE = sv_usrpp06.P06U80).
   DECLARE c_tabcod_estado_fe VARCHAR(10) DEFAULT 'ASU';
   -- Si la carga nueva trae menos de este % de filas que la vigente, se aborta
   -- y se conserva la tabla anterior (protege ante un qrydatosbi incompleto).
@@ -249,9 +249,10 @@ BEGIN
      WHERE TABCOD = c_tabcod_estado_fe
      GROUP BY TRIM(LEADING '0' FROM TRIM(TABITE));
 
-  -- Estado y fecha desde de la FE: último registro (MAX(P06U47)) de
-  -- sv_usrpp06 con P06D08 <> 0. Estado = P06J07 descripto con
-  -- nr_infinite_tabpdat2 WHERE TABCOD='ASU' AND TABITE=P06J07.
+  -- Último acto administrativo de cada legajo: registro de sv_usrpp06 con
+  -- P06D08 <> 0 y la fecha P06U47 más reciente. Su código P06U80 se describe
+  -- con nr_infinite_tabpdat2 WHERE TABCOD='ASU' AND TABITE=P06U80.
+  -- De este acto salen estado_fe, desde_fe (= P06U47) y tipo_designacion.
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe_ult;
   CREATE TEMPORARY TABLE tmp_nv_fe_ult (KEY (legajo, desde)) ENGINE=MyISAM AS
     SELECT P06A01 AS legajo, MAX(P06U47) AS desde
@@ -259,27 +260,16 @@ BEGIN
      WHERE P06D08 <> 0
      GROUP BY P06A01;
 
-  -- Del mismo acto administrativo sale el tipo de designación:
-  -- P06U80 descripto con nr_infinite_tabpdat2 WHERE TABCOD='ASU'.
-  -- MySQL 5.7 no permite usar dos veces la misma tabla temporal en una
-  -- consulta ("Can't reopen table"), por eso se usa una copia para P06U80.
-  DROP TEMPORARY TABLE IF EXISTS tmp_nv_tab_fe2;
-  CREATE TEMPORARY TABLE tmp_nv_tab_fe2 LIKE tmp_nv_tab_fe;
-  INSERT INTO tmp_nv_tab_fe2 SELECT * FROM tmp_nv_tab_fe;
-
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_fe;
   CREATE TEMPORARY TABLE tmp_nv_fe (KEY (legajo)) ENGINE=MyISAM AS
     SELECT u.legajo,
            fn_nv_fecha(u.desde)                          AS desde_fe,
-           MAX(COALESCE(t.descripcion, TRIM(p.P06J07)))  AS estado_fe,
-           MAX(COALESCE(d.descripcion, TRIM(p.P06U80)))  AS tipo_designacion
+           MAX(COALESCE(t.descripcion, TRIM(p.P06U80)))  AS descripcion
       FROM tmp_nv_fe_ult u
       JOIN sv_usrpp06 p
         ON p.P06A01 = u.legajo AND p.P06U47 = u.desde AND p.P06D08 <> 0
       LEFT JOIN tmp_nv_tab_fe t
-        ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06J07))
-      LEFT JOIN tmp_nv_tab_fe2 d
-        ON d.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
+        ON t.cod = TRIM(LEADING '0' FROM TRIM(p.P06U80))
      GROUP BY u.legajo, u.desde;
 
   -- Función del contratado vigente hoy (sv_usrps08.S08J07)
@@ -354,10 +344,12 @@ BEGIN
     -- (patrón observado en los registros de ejemplo).  >>> VALIDAR
     CASE
       WHEN mv.vinculacion = 'PLANTA PERMANENTE'
-           AND fe.estado_fe LIKE 'ASIGNACION DE FUNCIONES%'
+           AND IFNULL(TRIM(nf.nivel_fe), '') NOT IN ('', '0')
+           AND fe.descripcion LIKE 'ASIGNACION DE FUNCIONES%'
         THEN 'ASIGNACION DE FUNCIONES'
       WHEN mv.vinculacion = 'PLANTA PERMANENTE'
-           AND fe.estado_fe = 'SIN ESTABILIDAD'
+           AND IFNULL(TRIM(nf.nivel_fe), '') NOT IN ('', '0')
+           AND fe.descripcion = 'SIN ESTABILIDAD'
         THEN 'DESIGNACION PERMANENTE CON RESERVA PP'
       -- Código sin equivalencia: se usa la descripción del vínculo (IDDVIN)
       ELSE LEFT(COALESCE(mv.vinculacion, NULLIF(TRIM(q.IDDVIN), ''), 'OTROS'), 250)
@@ -387,7 +379,7 @@ BEGIN
 
     -- Tipo de designación del último acto administrativo (sv_usrpp06.P06U80).
     -- Sin acto, el valor por defecto del vínculo en nv_map_vinculo.
-    COALESCE(NULLIF(fe.tipo_designacion, ''), mv.tipo_designacion, '') AS tipo_designacion,
+    COALESCE(NULLIF(fe.descripcion, ''), mv.tipo_designacion, '') AS tipo_designacion,
     50                                                         AS jurisdiccion,
     357                                                        AS saf,
     fn_nv_entero(q.IDPROG)                                     AS programa,
@@ -402,10 +394,12 @@ BEGIN
         THEN ELT(CAST(nf.nivel_fe AS UNSIGNED), 'I','II','III','IV','V','VI')
       ELSE LEFT(UPPER(nf.nivel_fe), 3)
     END, '')                                                   AS nivel_fe,
-    IFNULL(fe.estado_fe, '')                                   AS estado_fe,
-    -- desde_fe solo cuando el acto tiene estado de FE (P06J07); un acto
-    -- que solo informa el tipo de designación no lleva fecha de FE.
-    IF(IFNULL(fe.estado_fe, '') <> '', fe.desde_fe, NULL)      AS desde_fe,
+    -- estado_fe / desde_fe solo para agentes con función ejecutiva
+    -- (nivel_fe informado), como en los registros de ejemplo.
+    IF(IFNULL(TRIM(nf.nivel_fe), '') NOT IN ('', '0'),
+       IFNULL(fe.descripcion, ''), '')                         AS estado_fe,
+    IF(IFNULL(TRIM(nf.nivel_fe), '') NOT IN ('', '0'),
+       fe.desde_fe, NULL)                                      AS desde_fe,
     ''                                                         AS jefatura,   -- en blanco hasta definir origen
 
     IF(IFNULL(nv.adscripcion, 0) = 1, 'SI', 'NO')              AS adscripcion,
@@ -413,11 +407,11 @@ BEGIN
     IF(IFNULL(nv.licencia, 0)    = 1, 'SI', 'NO')              AS licencia,
     -- dtpp / pnp: SI si el tipo de designación lo indica o si el vínculo
     -- está marcado así en nv_map_vinculo.
-    IF(COALESCE(NULLIF(fe.tipo_designacion, ''), mv.tipo_designacion)
+    IF(COALESCE(NULLIF(fe.descripcion, ''), mv.tipo_designacion)
          = 'DESIGNACION TRANSITORIA EN PLANTA PERMANENTE'
        OR mv.dtpp = 'SI', 'SI', 'NO')                          AS dtpp,
     LEFT(IFNULL(es.escalafon, ''), 10)                         AS escalafon,
-    IF(COALESCE(NULLIF(fe.tipo_designacion, ''), mv.tipo_designacion)
+    IF(COALESCE(NULLIF(fe.descripcion, ''), mv.tipo_designacion)
          = 'PLANTA NO PERMANENTE'
        OR mv.pnp = 'SI', 'SI', 'NO')                           AS pnp,
     'NO'                                                       AS proyd,
@@ -520,7 +514,7 @@ BEGIN
 
   DROP TEMPORARY TABLE IF EXISTS tmp_nv_comp, tmp_nv_cargo_vig, tmp_nv_cargo_ult,
        tmp_nv_cargo, tmp_nv_nivfe,
-       tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_tab_fe2, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
+       tmp_nv_tab_car, tmp_nv_tab_fe, tmp_nv_fe_ult, tmp_nv_fe, tmp_nv_func, tmp_nv_esc, tmp_nv_nov;
 END$$
 
 DELIMITER ;

@@ -46,15 +46,15 @@ SELECT TRIM(q.IDSICA) AS idsica, t.TABNOM, COUNT(*) AS agentes
    AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(q.IDSICA))
  GROUP BY TRIM(q.IDSICA), t.TABNOM;
 
--- 6. Estado de la FE: códigos de sv_usrpp06.P06J07 y su descripción en
+-- 6. Actos administrativos (sv_usrpp06.P06U80) y su descripción en
 --    tabpdat2 'ASU'. Una descripción NULL indica un código sin alta en ASU.
-SELECT TRIM(p.P06J07) AS p06j07, t.TABNOM, COUNT(*) AS registros
+SELECT TRIM(p.P06U80) AS p06u80, t.TABNOM, COUNT(*) AS registros
   FROM sv_usrpp06 p
   LEFT JOIN nr_infinite_tabpdat2 t
     ON t.TABCOD = 'ASU'
-   AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(p.P06J07))
+   AND TRIM(LEADING '0' FROM TRIM(t.TABITE)) = TRIM(LEADING '0' FROM TRIM(p.P06U80))
  WHERE p.P06D08 <> 0
- GROUP BY TRIM(p.P06J07), t.TABNOM
+ GROUP BY TRIM(p.P06U80), t.TABNOM
  ORDER BY registros DESC;
 
 -- 7. Distribución de los campos con valores de lista, para comparar contra
